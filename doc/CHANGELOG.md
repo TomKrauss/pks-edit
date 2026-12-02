@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.11.0] - unreleased
 
 ### Improved
+- HTML Rendering improved: block level tags with style annotation are now correctly rendered with 
+  the given style. Also `line-decoration: underline` and `line-decoration: strike-through` work now
+  correctly.
 
 ### Fixed
 - Window Activation when restoring history file was sometimes wrong in combination with Wysiwyg windows.

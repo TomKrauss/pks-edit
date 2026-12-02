@@ -323,6 +323,7 @@ typedef struct tagFONT_ATTRIBUTES {
 	short	strikeout : 1;
 	short	italic : 1;
 	short	underline : 1;
+	short	forcedUnderline : 1;
 	short	rollover : 1;
 	short	focussed : 1;
 	short	superscript : 1;
@@ -503,6 +504,7 @@ typedef struct tagMDR_ELEMENT_FORMAT {
 #define ATTR_SUPER		0x200
 #define ATTR_SUB		0x400
 #define ATTR_EMOJI		0x800
+#define ATTR_FORCED_UNDERLINE	0x1000
 
 /*
  * Draws an emoji with the specified attributes.
@@ -740,7 +742,7 @@ static HFONT mdr_createFont(HDC hdc, const FONT_ATTRIBUTES* pAttrs, float fZoom)
 	}
 	_lf.lfItalic = (BYTE)pAttrs->italic;
 	_lf.lfStrikeOut = (BYTE)pAttrs->strikeout;
-	_lf.lfUnderline = pAttrs->rollover && pAttrs->underline;
+	_lf.lfUnderline = pAttrs->forcedUnderline || (pAttrs->rollover && pAttrs->underline);
 	return CreateFontIndirect(&_lf);
 }
 
@@ -1775,6 +1777,9 @@ static TEXT_RUN* mdr_appendRun(TEXT_RUN** pRuns, MDR_ELEMENT_FORMAT* pFormat, si
 	if (mAttrs & (ATTR_LINK|ATTR_UNDERLINE)) {
 		pRun->tr_attributes.underline = 1;
 	}
+	if (mAttrs & (ATTR_FORCED_UNDERLINE)) {
+		pRun->tr_attributes.forcedUnderline = 1;
+	}
 	if (pFSD->fsd_styleName) {
 		pRun->tr_attributes.fgColor = theme_textStyleForeground(pTheme, pFSD->fsd_styleName, NO_COLOR);
 		free((char*)pFSD->fsd_styleName);
@@ -2432,10 +2437,10 @@ static void mdr_parseStyle(FONT_STYLE_DELTA* pFSD, const char* pszStyleSpec) {
 				} else if (strcmp("text-align", szAttribute) == 0) {
 					pFSD->fsd_textAlign = mdr_parseTextAlignment(szAttrValue);
 				} else if (strcmp("text-decoration", szAttribute) == 0) {
-					if (strcmp("underline", szAttrValue)) {
-						pFSD->fsd_logicalStyles |= ATTR_UNDERLINE;
+					if (strcmp("underline", szAttrValue) == 0) {
+						pFSD->fsd_logicalStyles |= ATTR_FORCED_UNDERLINE;
 					}
-					else if (strcmp("line-through", szAttrValue)) {
+					else if (strcmp("line-through", szAttrValue) == 0) {
 						pFSD->fsd_logicalStyles |= ATTR_STRIKE;
 					}
 				}
@@ -3131,6 +3136,7 @@ static void mdr_onBlockLevelTag(INPUT_STREAM* pStream, HTML_PARSER_STATE* pState
 	MDR_ELEMENT_TYPE mType = pTag->ht_descriptor->tm_blockElement;
 	if (pTag->ht_isClose && pTag->ht_isOpen) {
 		if (!pState->hps_blockLevel) {
+
 			pState->hps_part = mdr_newPart(pStream, pState, mType, pTag->ht_descriptor->tm_elementLevel);
 			mdr_endPart(pState);
 		}
@@ -3271,6 +3277,12 @@ MARKDOWN_RENDERER_DATA* mdr_parseHTML(INPUT_STREAM* pStream, HWND hwndParent, co
 					mdr_endRun(pStream, &state, FALSE);
 				}
 				mdr_onHtmlTag(pStream, &state, &tag, &fsdNext);
+				if (tag.ht_isOpen) {
+					*state.hps_currentStyle = fsdNext;
+				}
+				if (tag.ht_isClose) {
+					mdr_resetFontStyleDelta(state.hps_currentStyle);
+				}
 			}
 			continue;
 		} else if (c == '\n' && pStream->is_peekc(pStream, 0) == '\n' && state.hps_table == 0) {
