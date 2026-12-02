@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `*` characters in shell wildcard matches will be optimized now to simply `.*` rather than interpreted
   as `.*.*.*....*`.
 - Don’t continue saving when encryption setup fails.
+- A failure to search for very longs strings in files was fixed. A no match is now correctly reported and performing
+  a repeated search for the same string will work correctly now instead of throwing an exception.
 
 ## [2.10.1] - 2025-03-30
 

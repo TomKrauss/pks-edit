@@ -151,11 +151,13 @@ typedef struct tagMATCHER {
 			char m_c2;
 		} m_caseChar;
 		struct tagBOYER {
-			char m_length;
+			// the length of the string to match. currently limited to 255 bytes.
+			unsigned char m_length;
 			char m_chars[1];
 		} m_boyer;
 		struct tagSTRING {
-			char m_length;
+			// the length of the string to match. currently limited to 255 bytes. If the string is longer, it will be split into multiple STRING matchers.
+			unsigned char m_length;
 			char m_chars[1];
 		} m_string;
 		struct tagALTERNATIVE {
@@ -1010,10 +1012,18 @@ static int regex_compileSimpleStringMatch(RE_OPTIONS* pOptions, RE_PATTERN* pRes
 		if (pOptions->flags & RE_IGNCASE) {
 			while (*pExpression) {
 				char c = *pExpression++;
+				if ((char*)pMatcher >= pOptions->endOfPatternBuf) {
+					pResult->errorCode = IDS_MSGRECOMPLEXEXPR;
+					return 0;
+				}
 				pMatcher = (MATCHER*)regex_compileSingleChar(pMatcher, pOptions->flags, c);
 			}
 		} else {
 			int nLen = (int)strlen(pExpression);
+			if ((char*)pMatcher >= pOptions->endOfPatternBuf-nLen) {
+				pResult->errorCode = IDS_MSGRECOMPLEXEXPR;
+				return 0;
+			}
 			pMatcher->m_param.m_string.m_length = nLen;
 			memcpy(pMatcher->m_param.m_string.m_chars, pExpression, nLen);
 			pMatcher->m_type = STRING;

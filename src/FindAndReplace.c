@@ -291,7 +291,7 @@ static int find_expressionInCurrentFileStartingFrom(FTABLE* fp, CARET cCaret, in
 	lp = cCaret.linePointer;
 	col = cCaret.offset;
 	if (dir > 0) {
-		if (P_EQ(&lp->lbuf[col], pMatch->loc1) && P_NE(pMatch->loc2, pMatch->loc1))
+		if (P_EQ(&lp->lbuf[col], pMatch->loc1) && pMatch->loc2 && P_NE(pMatch->loc2, pMatch->loc1))
 			col = (long)(pMatch->loc2 - lp->lbuf);
 		else col++;
 		if (pMatch->circf || col > lp->len) {
