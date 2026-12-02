@@ -213,7 +213,7 @@ int bl_hideSelectionInCurrentWindow(WINFO* wp)	 {
 /*--------------------------------------------------------------------------
  * DialogCharInput()
  */
-int DialogCharInput(int promptfield, unsigned char c)
+static int DialogCharInput(int promptfield, unsigned char c)
 { 	static unsigned char _c;
 	RECORDED_FORM_ITEM_DESCRIPTOR recordedFormItems[] = {C_PUSH_CHARACTER_LITERAL, &_c};
 	RECORDED_FORM_DESCRIPTOR recordedForm = { DIM(recordedFormItems), P_MAYOPEN, recordedFormItems	};
@@ -915,7 +915,7 @@ static int showWindowList(int nTitleId)
 		winlist_drawFileInfo,
 		winlist_command 
 	};
-	char	dmod[40],dsaved[40], dcreated[40], nbytes[20],nlines[20], nwords[20];
+	char	dmod[40] = { 0 }, dsaved[40] = { 0 }, dcreated[40] = { 0 }, nbytes[20] = { 0 }, nlines[20] = { 0 }, nwords[20] = { 0 };
 	int		nRet;
 
 	dlist.li_param = ww_getCurrentEditorWindow();
@@ -1210,11 +1210,10 @@ static void doctypes_getColumnParameters(NMLVDISPINFO* plvdi) {
 }
 
 static void doctype_initListView(HWND hwnd) {
-	LVCOLUMN lvc;
+	LVCOLUMN lvc = {.iSubItem = 0};
 
 	ListView_SetExtendedListViewStyleEx(hwnd, LVS_EX_FULLROWSELECT, LVS_EX_FULLROWSELECT);
 	lvc.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT | LVCF_SUBITEM;
-	lvc.iSubItem = 0;
 	lvc.pszText = "Type";
 	lvc.cx = dpisupport_getSize(100);
 	lvc.fmt = LVCFMT_LEFT;
@@ -1339,7 +1338,7 @@ static dlg_updateStatusline(EDIT_CONFIGURATION* linp, char* status) {
 
 int dlg_configureEditorModes(void) {
 	int scrollmin, mindelta, cursafter, flags;
-	char 	status[256];
+	char 	status[256] = { 0 };
 	COLORREF bgcolor = RGB(0,0,0);
 	char 	tabDisplayFillCharacter;
 	int  	dispmode;
