@@ -725,7 +725,9 @@ EXPORT int ft_writefileMode(FTABLE *fp, int flags)
 		return 1;
 	nl = linp->nl;
 	cr = linp->cr;
-	ft_initializeEncryption(linp, pw, fp->fname, 1);
+	if (!ft_initializeEncryption(linp, pw, fp->fname, 1) && (linp->workmode & O_CRYPTED) != 0) {
+		return 0;
+	}
 
 	if (!quiet) {
 		char* printedFilename = ft_getBasenameOf(fp);

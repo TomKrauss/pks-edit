@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A crash was fixed, which occurred when enteringvery long shell wildcard expressions. Also entering multiple
   `*` characters in shell wildcard matches will be optimized now to simply `.*` rather than interpreted
   as `.*.*.*....*`.
+- Don’t continue saving when encryption setup fails.
 
 ## [2.10.1] - 2025-03-30
 
