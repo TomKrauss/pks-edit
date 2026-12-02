@@ -1863,7 +1863,7 @@ static BOOL mdr_parseLinkUrl(const char* pszBaseURL, char* pszBuf, char** pszLin
 		return FALSE;
 	}
 	if (bAuto) {
-		if (pszBuf[nLen - 1] == '>') {
+		if (pszBuf[nLen + nStart - 1] == '>') {
 			nLen--;
 		} else {
 			bAuto = FALSE;
