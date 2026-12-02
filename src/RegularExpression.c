@@ -627,15 +627,25 @@ static int regex_calculateMinMatchLen(unsigned char* pExpression, unsigned char*
  * precompile shell meta format to a regular expression
  * wildcards are: *, ?
  */
-static void regex_compileShellPattern(char* dest, char* src) {
+static int regex_compileShellPattern(char* dest, char* src, char* pDestEnd) {
+	char lastWildCard = 0;
+	pDestEnd--;
 	while (*src) {
+		if (dest >= pDestEnd) {
+			return 0;
+		}
 		switch (*src) {
-		case '?': *dest++ = '.'; break;
-		case '*': *dest++ = '.', *dest++ = '*'; break;
+		case '?': 
+			*dest++ = '.'; lastWildCard = '?'; break;
+		case '*': 
+			if (lastWildCard != '*') {
+				*dest++ = '.', *dest++ = '*'; lastWildCard = '*';
+			}
+			break;
 		case '.': case '[': case ']': case '$': case '^':
 		case '{': case '}': case '(': case ')':
 		case '+': case '<': case '>': case '|':
-			*dest++ = '\\', *dest++ = *src; break;
+			*dest++ = '\\', *dest++ = *src; lastWildCard = 0;  break;
 		case '\\':
 			if (src[1] > '0' && src[1] <= '9' || src[1] == 'T') {
 				src++;
@@ -652,6 +662,7 @@ static void regex_compileShellPattern(char* dest, char* src) {
 		src++;
 	}
 out: *dest = 0;
+	return 1;
 }
 
 /*
@@ -1044,7 +1055,10 @@ int regex_compile(RE_OPTIONS* pOptions, RE_PATTERN* pResult) {
 
 	regex_compileCharacterClasses((unsigned char*)0);
 	if (pOptions->flags & RE_SHELLWILD) {
-		regex_compileShellPattern(shellbuf, pInput);
+		if (!regex_compileShellPattern(shellbuf, pInput, &shellbuf[sizeof shellbuf])) {
+			pResult->errorCode = IDS_MSGRECOMPLEXEXPR;
+			return 0;
+		}
 		pInput = shellbuf;
 	}
 	memset(pResult, 0, sizeof * pResult);
