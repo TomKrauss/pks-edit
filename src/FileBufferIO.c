@@ -98,7 +98,7 @@ char* ft_magicName(BOM_TYPE type) {
 static MAGIC* ft_findMagic(char* szMagic, int nBytes) {
 	MAGIC* pMagic = _magicMarkers;
 	while (pMagic->m_size) {
-		if (pMagic->m_size < nBytes && memcmp(szMagic, pMagic->m_bytes, pMagic->m_size) == 0) {
+		if (pMagic->m_size <= nBytes && memcmp(szMagic, pMagic->m_bytes, pMagic->m_size) == 0) {
 			return pMagic;
 		}
 		pMagic++;
