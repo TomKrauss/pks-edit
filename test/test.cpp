@@ -241,6 +241,16 @@ namespace pkseditTests
 			expr = "xxababc";
 			Assert::AreEqual(1, regex_match(&pattern, (unsigned char*)expr, NULL, &match));
 			Assert::AreEqual(2, (int)(match.loc1 - expr));
+
+			options = createOptions("\\1([a-z]{2,3})", RE_DOREX);
+			Assert::AreEqual(0, regex_compile(options, &pattern));
+
+			options = createOptions("([a-z]{2,3})\\2", RE_DOREX);
+			Assert::AreEqual(0, regex_compile(options, &pattern));
+
+			options = createOptions("([a-z]{2,3})\\1", RE_DOREX);
+			Assert::AreEqual(1, regex_compile(options, &pattern));
+
 			expr = "xxabfabc";
 			options = createOptions("([a-z]{2,3}).*\\1", RE_DOREX);
 			Assert::AreEqual(1, regex_compile(options, &pattern));
@@ -252,6 +262,22 @@ namespace pkseditTests
 			char extracted[30];
 			Assert::AreEqual(1, regex_getPatternString(extracted, &pattern));
 			Assert::AreEqual("/*", extracted);
+
+			char* patternString = (char*) calloc(1024, sizeof(char));
+			Assert::IsNotNull(patternString, 0);
+			for (int i = 0; i < 1023; i++) {
+				patternString[i] = 'x';
+			}
+			options = createOptions(patternString, 0);
+			// too long, should not crash, but return an error.
+			Assert::AreEqual(0, regex_compile(options, &pattern));
+			options = createOptions(patternString, RE_IGNCASE);
+			// too long, should not crash, but return an error.
+			Assert::AreEqual(0, regex_compile(options, &pattern));
+			options = createOptions(patternString, RE_SHELLWILD);
+			// too long, should not crash, but return an error.
+			Assert::AreEqual(0, regex_compile(options, &pattern));
+			free(patternString);
 		}
 		TEST_METHOD(RegularExpressionsOtherFunctions) {
 			RE_OPTIONS* options;

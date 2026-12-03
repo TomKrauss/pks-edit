@@ -1222,7 +1222,11 @@ static unsigned char* regex_matchNextSingleElement(unsigned char* pszBeginOfLine
 		unsigned char* bbeg;
 		int nRef = pMatcher->m_param.m_reference;
 		bbeg = pResult->braslist[nRef];
-		size_t nOffset = pResult->braelist[nRef] - bbeg;
+		unsigned char* nOffsetEnd = pResult->braelist[nRef];
+		if (bbeg == 0 || nOffsetEnd == 0) {
+			return 0;
+		}
+		size_t nOffset = nOffsetEnd - bbeg;
 		e2 = &stringToMatch[nOffset];
 		if (e2 <= endOfStringToMatch && memcmp(stringToMatch, bbeg, nOffset) == 0) {
 			return e2;
