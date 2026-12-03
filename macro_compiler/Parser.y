@@ -104,6 +104,7 @@ extern STRING_BUF*    _yyCurrentComment;
 extern void		yyerror(const char* s, ...);
 extern void		yywarning(char* s, ...);
 extern void		yyrequire(const char* pszNamespace);
+extern void		yyRunOnCompile(const char* pMethodName);
 int				function_getIndexOfFunction(const void *ep);
 extern int macro_lookupNamespace(const char* pszNamespacename);
 extern void bytecode_emitGotoInstruction(BYTECODE_BUFFER* pBuffer, char *prefix, int level, int bratyp);
@@ -290,7 +291,7 @@ static void parser_defineVariable(const char* pszName, SYMBOL_TYPE sType, intptr
 	if (pContext && pContext != sym_getGlobalCompilerContext()) {
 		yyerror("Redefinition of variable %s", pszName);
 	}
-	if (sType == PKS_VT_STRING && !tVal) {
+	if (sType == S_STRING && !tVal) {
 		tVal = (intptr_t)"";
 	}
 	if (_bInHeader) {
@@ -345,6 +346,20 @@ static void parser_processNativeMethodAnnotations(char** pszLib, char** pszMacro
 			*pszLib = (char*)hashmap_get(pAnnotation->a_values, "lib");
 			*pszMacroCName = (char*)hashmap_get(pAnnotation->a_values, "name");
 			*pszSignature = (char*)hashmap_get(pAnnotation->a_values, "signature");
+		}
+		pAnnotation = pAnnotation->a_next;
+	}
+}
+
+static void parser_processMethodAnnotations(char* pszMethod) {
+	ANNOTATION* pAnnotation = _currentMethodAnnotations;
+	while(pAnnotation) {
+		if (strcmp("@RunOnCompile", pAnnotation->a_name) == 0) {
+			char* pMethod = (char*)hashmap_get(pAnnotation->a_values, "method");
+			if (pMethod == 0) {
+				pMethod = pszMethod;
+			}
+			yyRunOnCompile(pMethod);
 		}
 		pAnnotation = pAnnotation->a_next;
 	}
@@ -679,6 +694,7 @@ macro_definition: { init_macroDefinition(); }
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lreturnid,0);
 				bytecode_destroyAutoLabelNamePrefix(lreturnid,0);
 				macro_validateMacroName($2.ident.s, -1, 1);
+				parser_processMethodAnnotations($2.ident.s);
 				YY_EMIT(C_STOP, (GENERIC_DATA){1});
 				_compilerConfiguration->cb_showStatus("Defining macro %.200s",$2.ident.s);
 				bytecode_optimizeInstructions(_currentBytecodeBuffer);
@@ -1171,6 +1187,7 @@ type_cast:	'(' type_name ')'	{
 			}
 
 type_name:   T_TYPE_IDENTIFIER {
+				$$.ident.type = $1.ident.type;
 				$$.ident.arraySize = 0;
 			}
 			| T_TYPE_IDENTIFIER array_size	{	

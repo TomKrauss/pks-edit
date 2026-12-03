@@ -1,0 +1,15 @@
+namespace test_all;
+
+require "test1";
+require "test_assignment";
+require "test_expressions";
+
+/*
+ * Aggregates all our PKS-Edit MacroC test files and runs them, when being compiled.
+ */
+
+@RunOnCompile()
+void main() {
+	Suite();
+}
+

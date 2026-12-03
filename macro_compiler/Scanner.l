@@ -173,6 +173,13 @@ static COMPILER_INPUT_STREAM	*_compilerInputStream;
 STRING_BUF * _yyCurrentComment;
 PKS_TYPE_DESCRIPTOR* _currentTypeDescriptor;
 
+void yyRunOnCompile(const char* pMethodName) {
+	if (_compilerConfiguration->cb_runOnCompile) {
+		free(_compilerConfiguration->cb_runOnCompile);
+	}
+	_compilerConfiguration->cb_runOnCompile = _strdup(pMethodName);
+}
+
 void yyrequire(const char* pszNamespace) {
 	int nIndex = _compilerConfiguration->cb_numberOfDependencies;
 	if (strcmp(pszNamespace, yy_getCurrentInputFilename()) == 0) {

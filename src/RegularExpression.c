@@ -712,7 +712,7 @@ static MATCHER* regex_compileSubExpression(RE_OPTIONS* pOptions, RE_PATTERN* pRe
 					pPatternRun += sizeof(MATCH_RANGE);
 				}
 				pLastPattern->m_range = 1;
-			} else if (c == '?') {
+			} else if (c == '?' && pRange != 0) {
 				// non gridy operator - e.g. {2,5}?
 				pRange->m_lazy = 1;
 				continue;

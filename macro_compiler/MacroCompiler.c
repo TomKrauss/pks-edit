@@ -188,6 +188,10 @@ static int compiler_compileWithParams(COMPILER_CONFIGURATION* pConfig) {
 	}
 	if (bTopLevel && pConfig->cb_dependencies) {
 		arraylist_destroyStringList(pConfig->cb_dependencies);
+		if (pConfig->cb_runOnCompile) {
+			macro_executeByName(pConfig->cb_runOnCompile);
+			free(pConfig->cb_runOnCompile);
+		}
 	}
 	return nRet;
 }

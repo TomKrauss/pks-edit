@@ -17,6 +17,7 @@
 # ifndef SYMBOLS_H
 
 typedef enum {
+	S_STRING = 3,
 	S_KEYWORD = 9,
 	S_EDFUNC = 10,
 	S_TYPE_IDENTIFIER = 11,

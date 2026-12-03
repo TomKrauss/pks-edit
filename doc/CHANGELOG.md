@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.11.0] - unreleased
 
+### Added
+- The new PKS-MacroC method annotation `@RunOnCompile` can be attached to a method in a PKS-MacroC
+  file to run this method, when the file is loaded.
+
 ### Improved
 - HTML Rendering improved: block level tags with style annotation are now correctly rendered with 
   the given style. Also `line-decoration: underline` and `line-decoration: strike-through` work now
