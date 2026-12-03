@@ -763,6 +763,31 @@ namespace pkseditTests
 	TEST_CLASS(strings)
 	{
 	public:
+		TEST_METHOD(strmaxcpy_test) {
+			char* pBuffer = (char*)malloc(10);
+			strmaxcpy(pBuffer, "abc", 10);
+			Assert::AreEqual(pBuffer, "abc");
+			strmaxcpy(pBuffer, "0123456789", 10);
+			// last byte must be 0, so only 9 chars are copied
+			Assert::AreEqual(pBuffer, "012345678");
+			free(pBuffer);
+		}
+		TEST_METHOD(string_concatPathAndFilename_test) {
+			char* pBuffer = (char*)malloc(100);
+			string_concatPathAndFilename(pBuffer, "abc", "x.c");
+			Assert::AreEqual(pBuffer, "abc\\x.c");
+			string_concatPathAndFilename(pBuffer, "", "x.c");
+			Assert::AreEqual("x.c", pBuffer);
+			free(pBuffer);
+		}
+		TEST_METHOD(string_strcasestr_test) {
+			char *pResult = string_strcasestr("abcdefg", "cde");
+			Assert::AreEqual(pResult, "cdefg");
+			pResult = string_strcasestr("abcdefg", "CDE");
+			Assert::AreEqual(pResult, "cdefg");
+			pResult = string_strcasestr("abcdefg", "CDX");
+			Assert::AreEqual(pResult, 0);
+		}
 		TEST_METHOD(stringbufTest) {
 			STRING_BUF* pBuf;
 			pBuf = stringbuf_create(13);

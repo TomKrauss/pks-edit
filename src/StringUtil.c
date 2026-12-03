@@ -64,13 +64,13 @@ char* string_strcasestr(const char* p1, const char* p2) {
 	}
 }
 /*
- * Copies a string into a destrination string - at max nMax characters.
- * Returns the pointer to the end of the string.
+ * Copies a string into a destrination string - at max nMax characters-1.
+ * The last byte copied is always 0. The function returns a pointer to the end of the string.
  */
 char* strmaxcpy(char* pszDest, const char* pszSource, int nMax) {
 	LPSTR		pszEnd;
 	
-	pszEnd = pszDest + nMax;
+	pszEnd = pszDest + nMax-1;
 	while(pszDest < pszEnd) {
 		if ((*pszDest = *pszSource) == 0) {
 			return pszDest;
@@ -92,14 +92,16 @@ static int string_isdirSeparator(unsigned char c) {
 /*--------------------------------------------------------------------------
  * string_concatPathAndFilename()
  * concat file and dirname and make sure there is one(1!) SLASH between
- * the both
+ * the both. If the pathname is empty, only the filename is copied to the destination buffer.
  */
 void string_concatPathAndFilename(char *dest, const char *pathname, const char *fname) {
 	if (*pathname) {
-		while (*pathname)
+		while (*pathname) {
 			*dest++ = *pathname++;
-		if (!string_isdirSeparator(dest[-1]))
+		}
+		if (!string_isdirSeparator(dest[-1])) {
 			*dest++ = DIRSEPARATOR;
+		}
 	}
 	while((*dest++ = *fname++) != 0);
 }
