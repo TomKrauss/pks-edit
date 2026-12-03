@@ -118,6 +118,7 @@ static int ft_appendFileChanges(WINFO* wp) {
 	fro.fro_fileReadOffset = fp->fileSize;
 	fro.fro_useDefaultDocDescriptor = 1;
 	if (ft_readfileWithOptions(&ftAppend, &fro) == 0) {
+		file_closeFile(&fd);
 		return 0;
 	}
 	fp->fileSize = ftAppend.fileSize;
@@ -828,7 +829,7 @@ FTABLE* ft_openBackupfile(FTABLE* fp) {
 static int ft_openMultipleFiles(const char* pszMultiFiles, int codepage) {
 	char fullpath[EDMAXPATHLEN];
 
-	strcpy(fullpath, pszMultiFiles);
+	strmaxcpy(fullpath, pszMultiFiles, sizeof fullpath-1);
 	int nOffs = (int)strlen(fullpath);
 	fullpath[nOffs++] = '\\';
 	int nFilesOffset = nOffs;
@@ -849,7 +850,7 @@ static int ft_openMultipleFiles(const char* pszMultiFiles, int codepage) {
 	pszRun = pszMultiFiles;
 	while (pszRun[nFilesOffset]) {
 		pszRun = &pszRun[nFilesOffset];
-		strcpy(&fullpath[nOffs], pszRun);
+		strmaxcpy(&fullpath[nOffs], pszRun, sizeof fullpath - nOffs - 1);
 		nFilesOffset = (int)(strlen(pszRun) + 1);
 		if (ft_openFileWithoutFileselector(fullpath, 0L, &(FT_OPEN_OPTIONS) { NULL, codepage }) == NULL) {
 			return 0;
@@ -926,10 +927,10 @@ static int ft_changesDiscarded(WINFO* wp, struct tagPOSITION* pPosition) {
 	caret_placeCursorInCurrentFile(wp, pPosition->ln, pPosition->col);
 	return 1;
 }
-int ft_rereadFileAndDiscardChanges(FTABLE *fp, EDIT_CONFIGURATION *pEditorConfiguration) {
-	long   	ln,col;
+int ft_rereadFileAndDiscardChanges(FTABLE* fp, EDIT_CONFIGURATION* pEditorConfiguration) {
+	long   	ln, col;
 
-	if  (fp == 0) {
+	if (fp == 0) {
 		return 0;
 	}
 	WINFO* wp = WIPOI(fp);
@@ -939,9 +940,11 @@ int ft_rereadFileAndDiscardChanges(FTABLE *fp, EDIT_CONFIGURATION *pEditorConfig
 			return 1;
 	}
 
-	ln = wp->caret.ln;
-	col = wp->caret.offset;
-	caret_moveToLine(wp, 0);
+	if (wp != 0) {
+		ln = wp->caret.ln;
+		col = wp->caret.offset;
+		caret_moveToLine(wp, 0);
+	}
 	fp->nlines = 0;
 	ft_bufdestroy(fp);
 
@@ -949,7 +952,9 @@ int ft_rereadFileAndDiscardChanges(FTABLE *fp, EDIT_CONFIGURATION *pEditorConfig
 	    !doctypes_assignDocumentTypeDescriptor(fp, pEditorConfiguration, NULL) ||
 	    !ft_readfile(fp,fp->documentDescriptor, fp->codepageInfo.cpi_codepage, 0)) {
 		fp->flags = 0;
-		ww_close(wp);
+		if (wp != 0) {
+			ww_close(wp);
+		}
 		return 0;
 	}
 	ln_removeFlag(fp->firstl, fp->lastl, LNMODIFIED);
@@ -1123,7 +1128,7 @@ void ft_setOutputFilename(FTABLE* fp, char* pNewName) {
 	if (strcmp(fp->fname, pNewName) == 0) {
 		return;
 	}
-	strcpy(oldName, pNewName);
+	strcpy(oldName, fp->fname);
 	PROPERTY_CHANGE change = {
 		.prop_type = FT_NAME,
 		.prop_oldValue.v_string = oldName,
@@ -1134,7 +1139,7 @@ void ft_setOutputFilename(FTABLE* fp, char* pNewName) {
 }
 
 /*
- * Assign a new nCommand to display for a file.
+ * Assign a new name to display for a file.
  */
 void ft_setTitle(FTABLE* fp, const char* pNewName) {
 	char oldName[256];

@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Don’t continue saving when encryption setup fails.
 - A failure to search for very longs strings in files was fixed. A no match is now correctly reported and performing
   a repeated search for the same string will work correctly now instead of throwing an exception.
+- NO-ISSUE: some potential bugs fixed causing file handle leaks and possible overflows opening multiple files.
 
 ## [2.10.1] - 2025-03-30
 
