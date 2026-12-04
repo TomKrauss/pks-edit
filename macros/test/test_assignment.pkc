@@ -2,9 +2,7 @@ namespace test_assignment;
 
 require "unittest";
 
-void x() {
-}
-
+!
 
 /*
  * Check, whether type conversion is correctly performed during assignments.

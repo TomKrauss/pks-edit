@@ -410,7 +410,7 @@ EXPORT int caret_placeCursorAndValidate(WINFO *wp, long *ln, long offset, long *
 		o    = 0;
 	}
 	long maxcol = wp->renderer->r_calculateMaxColumn(wp, *ln, lp);
-	if (o > maxcol) {
+	if (o > maxcol && maxcol >= 0) {
 		o = maxcol;
 	}
 

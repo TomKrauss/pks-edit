@@ -267,6 +267,7 @@ static unsigned char *yystralloc(_YYSTYPE* pYYVal, unsigned char *s)
 {	unsigned char *d;
 
 	if ((d = _strdup(s)) == 0) {
+		pYYVal->ident.stringIsAlloced = FALSE;
 		if (yyerr.failpt) {
 			longjmp(*yyerr.failpt,ERR_SPACE);
 		}
@@ -452,7 +453,7 @@ WS		[ \t]
 					}
 				}
 			}
-			yylval.ident.stringIsAlloced = FALSE;
+			yylval.ident.stringIsAlloced = TRUE;
 			yylval.ident.s = unquotealloc(yytext,yyleng);
 			return T_STRING;
 }
@@ -525,6 +526,7 @@ retIdent:			yystralloc(&yylval, yytext);
 
 				if (t == S_TYPE_IDENTIFIER) {
 					yylval.ident.type = VALUE_TYPE(sym);
+					yylval.ident.stringIsAlloced = FALSE;
 					return T_TYPE_IDENTIFIER;
 				}
 

@@ -3,9 +3,11 @@ namespace test_expressions;
 
 require "unittest";
 
-void x() {
-}
+!
 
+/*
+ * Test some floating point operations.
+ */
 static void Test-Floats() {
 	float ff = 2.3d;
 	string x;
@@ -14,8 +16,16 @@ static void Test-Floats() {
 	x = "And the result is: " + ff;
 	//MessageBox(MB_OKCANCEL, x);
 	AssertEquals(x, "And the result is: 1.35");
+	ff = 2.0d;
+	ff = ff * 2;
+	x = "And the result is: " + ff;
+	println(x);
+	AssertEquals(x, "And the result is: 4.00");
 }
 
+/*
+ * Testing some mathematical expressions.
+ */
 static void Test-Expr() {
 	boolean bb = true;
 	int k = 23456234;

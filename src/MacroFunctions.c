@@ -120,6 +120,9 @@ long long macroc_clearConsole() {
 	ft_setFlags(fp, fp->flags & ~F_MODIFIED);
 	wp->caret.linePointer = fp->firstl;
 	wp->caret.ln = 0;
+	wp->caret.offset = 0;
+	wp->cachedLineIndex = 0;
+	wp->lpMinln = fp->firstl;
 	render_repaintAllForFile(fp);
 	return 1;
 }

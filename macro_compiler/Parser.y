@@ -84,6 +84,8 @@ static 		void finalize_native(void);
 static 		void init_macroDefinition(void);
 static 		void finalize_macroDefinition(void);
 static 		void freeitem(char **p);
+static		void freeident(YYIDENT *pIdent);
+
 static void 	bytecode_emitPushParameterInstruction(long long lValue);
 static int	_currentNamespaceIndex;
 
@@ -423,7 +425,7 @@ namespace:  {
 			}
 			| T_NAMESPACE T_IDENT ';' {
 				_currentNamespaceIndex = macro_lookupNamespace($2.ident.s);
-				freeitem(&$2.ident.s);
+				freeident(&$2.ident);
 			}
 
 prerequisites:
@@ -431,7 +433,7 @@ prerequisites:
 
 require:	T_REQUIRE T_STRING ';' {
 				yyrequire($2.ident.s);
-				freeitem(&$2.ident.s);
+				freeident(&$2.ident);
 			}
 
 global_declarations:
@@ -500,9 +502,7 @@ constdef:	{ _bDefiningConst = 1; } variable_identifier T_ASSIGN constant_literal
 				BOOL bString = ($4.v.type == PKS_VT_STRING);
 				sym_createSymbol(_currentIdentifierContext, $2.ident.s,
 					S_CONSTANT, $4.v.type, $4.v.data, 0);
-				if ($2.ident.stringIsAlloced) {
-					freeitem(&$2.ident.s);
-				}
+				freeident(&$2.ident);
 				if (bString) {
 					freeitem(&$4.v.data.string);
 				}
@@ -540,7 +540,7 @@ variable_reference:
 				yyerror("Using undeclared variable %s", $1.ident.s);
 				// auto-correct by introducing variable
 				sym_createSymbol(_currentIdentifierContext, $1.ident.s, _bInHeader ? S_VARIABLE : S_LOCAL_VARIABLE, PKS_VT_NUMBER, (GENERIC_DATA) {0}, 0);
-				freeitem(&$1.ident.s);
+				freeident(&$1.ident);
 				$$.ident = $1.ident;
 			}
 
@@ -585,22 +585,18 @@ global_var: scope var_decl
 var_decl:	type_name variable_identifier assignment_expression {
 				parser_defineVariable($2.ident.s, $1.ident.type, 0, $1.ident.arraySize);
 				parser_emitAssignment(&$2.ident);
-				if ($2.ident.stringIsAlloced) {
-					freeitem(&$2.ident.s);
-				}
+				freeident(&$2.ident);
 				YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});
 			} | type_name variable_identifier {
 				parser_defineVariable($2.ident.s, $1.ident.type, 0, $1.ident.arraySize);
-				if ($2.ident.stringIsAlloced) {
-					freeitem(&$2.ident.s);
-				}
+				freeident(&$2.ident);
 			}
 
 optional_description:
 			|
 			T_STRING {
 				yywarning("Old Style macro descriptions not supported any more. Use C-Syntax style comments to describe macros.");
-				freeitem(&$1.ident.s);
+				freeident(&$1.ident);
 			}
 
 argument_list:
@@ -627,7 +623,7 @@ argument_declaration: type_name variable_identifier {
 					sym_createSymbol(_currentIdentifierContext, $2.ident.s, S_LOCAL_VARIABLE, PKS_VT_NUMBER, (GENERIC_DATA) {_nparam}, _localVariableIndex);
 					bytecode_defineVariable(_currentBytecodeBuffer, $2.ident.s,C_DEFINE_PARAMETER, $1.ident.type,_nparam, _localVariableIndex++);
 				}
-				freeitem(&$2.ident.s);
+				freeident(&$2.ident);
 				_nparam++;
 			} | T_ELLIPSIS {
 				if (_bInNativeDefinition) {
@@ -639,7 +635,8 @@ annotations:
 			| annotation annotations
 
 annotation: T_ANNOTATION {
-				start_annotation($1.ident.s);
+				start_annotation(_strdup($1.ident.s));
+				freeident(&$1.ident);
 			} '(' annotation_values ')' 
 
 annotation_value: T_IDENT T_ASSIGN T_STRING {
@@ -682,7 +679,7 @@ native_function_definition:
 							C_0FUNC, (GENERIC_DATA){ FUNC_RegisterNative}, 6);
 					// register right away as well, so we can use it.
 					function_registerNativeFunction(pszMacroCName, $3.ident.s, pszLib, pszSignature, stringbuf_getString(_yyCurrentComment), pszArgs);
-					freeitem(&$3.ident.s);
+					freeident(&$3.ident);
 					finalize_native();
 				} | error {
 					finalize_native();
@@ -713,7 +710,7 @@ macro_definition: { init_macroDefinition(); }
 				_macroParam.mp_namespaceIdx = _currentNamespaceIndex;
 				_compilerConfiguration->cb_insertNewMacro(&_macroParam);
 				memset(&_macroParam, 0, sizeof _macroParam);
-				freeitem(&$2.ident.s);
+				freeident(&$2.ident);
 				stringbuf_reset(_yyCurrentComment);
 				bytecode_closeOpenLabels();
 				finalize_macroDefinition();
@@ -878,7 +875,7 @@ value:		T_VARIABLE {
 			| string {
 				YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=$1.ident.s});
 				$$.v.type = C_PUSH_STRING_LITERAL;
-				freeitem(&$1.ident.s);
+				freeident(&$1.ident);
 			}
 			| simple_literal {	$$.ident.type = $1.ident.type;	}
 			| T_IDENT {
@@ -891,8 +888,8 @@ string:		T_STRING {	$$.ident = $1.ident; }
 			| string T_STRING { 
 				if (($$.ident.s = malloc(strlen($1.ident.s)+strlen($2.ident.s)+1)) != 0) {
 					strcat(strcpy($$.ident.s,$1.ident.s),$2.ident.s);
-					freeitem(&$1.ident.s);
-					freeitem(&$2.ident.s);
+					freeident(&$1.ident);
+					freeident(&$2.ident);
 				} else {
 					yyerror("String too long: buffer overflow");
 					$$.ident = $2.ident;
@@ -943,13 +940,13 @@ case_condition:
 
 label:		T_IDENT ':' {
 				bytecode_createBranchLabel(_currentBytecodeBuffer, $1.ident.s);
-				freeitem(&$1.ident.s);
+				freeident(&$1.ident);
 			}
 
 goto_expression:
 			T_GOTO T_IDENT {
 				_currentBytecodeBuffer->bb_current = bytecode_emitGotoLabelInstruction($2.ident.s,_currentBytecodeBuffer,BRA_ALWAYS);
-				freeitem(&$2.ident.s);
+				freeident(&$2.ident);
 			}
 
 switch_expression:		
@@ -976,7 +973,7 @@ for_loop_expression:
 			} local_block {
 				if ($2.ident.s && $2.ident.stringIsAlloced) {
 					sym_remove(_currentIdentifierContext, $2.ident.s);
-					freeitem(&$2.ident.s);
+					freeident(&$2.ident);
 				}
 				parser_flushBuffer(_breaklevel);
 				_breaklevel--;
@@ -1004,7 +1001,7 @@ opt_for_initializer:
 			| type_name variable_identifier {
 				parser_defineVariable($2.ident.s, $1.ident.type, (intptr_t)0, $1.ident.arraySize);
 			} assignment_expression {
-				$$.ident.s = $2.ident.s;
+				$$.ident = $2.ident;
 			}
 
 for_clause:	for_to_clause {
@@ -1015,6 +1012,7 @@ for_clause:	for_to_clause {
 			}
 			| error {
 				$$.ident.s = 0;
+				$$.ident.stringIsAlloced = FALSE;
 				yyerror("Illegal for-loop expression.");
 				yyerrok;
 			}
@@ -1024,7 +1022,7 @@ in_clause_begin: type_name variable_identifier {
 				parser_newForeachCursor();
 				YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=_localVariableIndex});
 				parser_defineVariable($2.ident.s, $1.ident.type, (intptr_t)0, $1.ident.arraySize);
-				$$.ident.s = $2.ident.s;
+				$$.ident = $2.ident;
 				$$.ident.type = $1.ident.type;
 			} 
 			|
@@ -1115,7 +1113,7 @@ call_expression: T_FUNC '(' {
 					_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, $1.ident.operation,(GENERIC_DATA){.intValue = $1.ident.heapIndex}, *_currentFunctionCallParamIndexP);
 				} else {
 					_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, $1.ident.operation,(GENERIC_DATA){.string = $1.ident.s}, *_currentFunctionCallParamIndexP);
-					freeitem(&$1.ident.s);
+					freeident(&$1.ident);
 				}
 				_currentFunctionCallParamIndexP--;
 			}
@@ -1155,7 +1153,7 @@ map_associate:
 			T_STRING ':' { 
 				YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=$1.ident.s});
 				$$.v.type = C_PUSH_STRING_LITERAL;
-				freeitem(&$1.ident.s);
+				freeident(&$1.ident);
 				(*_currentFunctionCallParamIndexP) += 2;
 			} value
 
@@ -1165,8 +1163,7 @@ function_id_or_pointer:
 				if ($2.ident.isLocalVar) {
 					$$.ident.heapIndex = $2.ident.heapIndex;
 				} else {
-					$$.ident.s = _strdup($2.ident.s);
-					$$.ident.stringIsAlloced = 1;
+					$$.ident = $2.ident;
 				}
 			}
 			|
@@ -1296,10 +1293,21 @@ void YYtrace(char *fmt, ...)
 #endif
 
 /*---------------------------------*/
+/* freeident()					*/
+/*---------------------------------*/
+static void freeident(YYIDENT *pIdent) {
+	if (pIdent->stringIsAlloced) {
+		free(pIdent->s);
+		pIdent->s = 0;
+		pIdent->stringIsAlloced = FALSE;
+	}
+}
+
+
+/*---------------------------------*/
 /* freeitem()					*/
 /*---------------------------------*/
-static void freeitem(char **p)
-{
+static void freeitem(char **p) {
 	if (*p) {
 		free(*p);
 		*p = 0;

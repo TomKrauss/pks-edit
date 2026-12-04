@@ -48,6 +48,8 @@ typedef union yytype {
 	unsigned char	needsPop;
 } _YYSTYPE;
 
+typedef struct tagPARSE_IDENTIFIER YYIDENT;
+
 #define MAX_TYPE_PROPERTIES			32	// cannot declare enums with more enum values and structs with more properties for now.
 extern PKS_TYPE_DESCRIPTOR* _currentTypeDescriptor;
 

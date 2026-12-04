@@ -928,7 +928,7 @@ static int ft_changesDiscarded(WINFO* wp, struct tagPOSITION* pPosition) {
 	return 1;
 }
 int ft_rereadFileAndDiscardChanges(FTABLE* fp, EDIT_CONFIGURATION* pEditorConfiguration) {
-	long   	ln, col;
+	long   	ln = 0, col = 0;
 
 	if (fp == 0) {
 		return 0;

@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A failure to search for very longs strings in files was fixed. A no match is now correctly reported and performing
   a repeated search for the same string will work correctly now instead of throwing an exception.
 - NO-ISSUE: some potential bugs fixed causing file handle leaks and possible overflows opening multiple files.
+- NO-ISSUE: memory leaks in the PKS-MacroC compiler fixed
+- fixed potential crash with the debug console.
 
 ## [2.10.1] - 2025-03-30
 
