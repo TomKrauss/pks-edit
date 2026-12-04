@@ -55,6 +55,9 @@ char* string_strcasestr(const char* p1, const char* p2) {
 			}
 			unsigned char c1 = (unsigned char)p1[i];
 			if (tolower(c1) != tolower(c2)) {
+				if (c1 == 0) {
+					return NULL;
+				}
 				break;
 			}
 		}
@@ -110,12 +113,15 @@ void string_concatPathAndFilename(char *dest, const char *pathname, const char *
  * string_getBaseFilename()
  * return pointer to filename component of a pathName
  */
-char *string_getBaseFilename(const char *fullname)
-{	register const char *f = fullname;
+char *string_getBaseFilename(const char *fullname) {	
+	register const char *f = fullname;
 	register char c;
 
-	while ((c = *fullname++) != 0) 
-		if (string_isdirSeparator(c)) f = fullname;
+	while ((c = *fullname++) != 0) {
+		if (string_isdirSeparator(c)) {
+			f = fullname;
+		}
+	}
 	return (char*)f;
 }
 

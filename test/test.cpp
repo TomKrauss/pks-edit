@@ -785,8 +785,16 @@ namespace pkseditTests
 			Assert::AreEqual(pResult, "cdefg");
 			pResult = string_strcasestr("abcdefg", "CDE");
 			Assert::AreEqual(pResult, "cdefg");
+			pResult = string_strcasestr("ABCDEFG", "cde");
+			Assert::AreEqual(pResult, "CDEFG");
 			pResult = string_strcasestr("abcdefg", "CDX");
 			Assert::AreEqual(pResult, 0);
+			pResult = string_strcasestr("abcdefg", "Cdefgh");
+			Assert::AreEqual(pResult, 0);
+			pResult = string_strcasestr("abcdefg", "Cdefg");
+			Assert::AreEqual(pResult, "cdefg");
+			pResult = string_strcasestr("abcdefg", "abc");
+			Assert::AreEqual(pResult, "abcdefg");
 		}
 		TEST_METHOD(stringbufTest) {
 			STRING_BUF* pBuf;
