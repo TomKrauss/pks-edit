@@ -79,7 +79,7 @@ static void Test-FileIO() {
 	s = FileReadLine(fp);
 	AssertTrue(size(s) > 1);
 
-	// not necessary - would be closed by garbagge collector.
+	// not necessary - would be closed by garbage collector.
 	FileClose(fp);
 
 	fp = FileOpen("FileWhichDoesNotExist.c", "r");
@@ -318,11 +318,12 @@ static void Test-Arrays() {
 	string[] arrayWithMap = [1, 2, {"a": "b"}];
 	string[] mixedArray2;
 	string[] extracted;
+	string result;
 	int[10] intArray;
 	int i = 0;
 
 	AssertEquals("are", myArray[3]);
-	AssertEquals("hello, world, how, are, you, doing", (string)myArray, "Coercing array to string failed.");
+	AssertEquals("[hello, world, how, are, you, doing]", (string)myArray, "Coercing array to string failed.");
 	myArray = myArray + "lastword";
 	AssertEquals(7, size(myArray));
 	AssertEquals("lastword", myArray[6]);
@@ -334,8 +335,9 @@ static void Test-Arrays() {
 
 	extracted = myArray[1..4];
 	AssertEquals(4, size(extracted));
-	AssertEquals("world, how, are, you", (string)extracted);
-
+	AssertEquals("[world, how, are, you]", (string)extracted);
+	result = join(extracted, "##");
+	AssertEquals("world##how##are##you", result);
 	intArray[i] = 42;
 	AssertEquals(42, intArray[i]);
 
@@ -347,7 +349,7 @@ static void Test-Arrays() {
 	mixedArray2 += 1;
 	mixedArray2 += false;
 	mixedArray2 += "a";
-	AssertEquals("1, false, a", (string)mixedArray2);
+	AssertEquals("[1, false, a]", (string)mixedArray2);
 
 	AssertEquals(3, size(nestedArray), "Nested array should have size 3");
 	AssertEquals(2, size(nestedArray[2]), "Inner array of nested array should have size 2");
@@ -357,11 +359,13 @@ static void Test-Arrays() {
 
 	i = 12;
 	mixedArray2 = [i,i,"hello"];
-	AssertEquals("12, 12, hello", (string)mixedArray2);
+	AssertEquals("[12, 12, hello]", (string)mixedArray2);
 	i = size(mixedArray2);
 	mixedArray = [1, 2, ...mixedArray2];
 	AssertEquals(i+2, size(mixedArray));
-	AssertEquals("1, 2, 12, 12, hello", (string)mixedArray);
+	AssertEquals("[1, 2, 12, 12, hello]", (string)mixedArray);
+
+	AssertEquals("[1, 2, [a, b]]", (string)nestedArray);
 }
 
 static void Test-ArrayAdd() {
@@ -564,6 +568,21 @@ static void Test-Strings() {
 	xlated = StringReplace(myString, "\\s", "_", RE_DOREX, 10000);
 	AssertEquals("the_quick_brown_fox_jumps_over_the_lazy_dog", xlated);
 }
+
+
+static void Test-StringCoercion() {
+	string x = "x";
+	char c = 'a';
+	string y;
+	
+	y = x * 10;
+	AssertEquals("xxxxxxxxxx", y);
+	y = y + 1;
+	AssertEquals("xxxxxxxxxx1", y);
+	y = c * 10;
+	AssertEquals("aaaaaaaaaa", y);
+}
+
 
 static void Test-Size() {
 	range r;

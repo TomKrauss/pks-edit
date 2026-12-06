@@ -1500,6 +1500,13 @@ native string interpreter_typeOf(auto object);
 native int interpreter_size(auto stringOrArrayOrMap);
 
 /*
+ * Join the elements of an array into a string. One may specify a delimiter as second argument.
+ * If the delimiter is ommitted, a default delimiter of ", " is used.
+ */
+@Method(name="join", signature="sas")
+native string macroc_join(string[] array, ...);
+
+/*
  * Format printf similar to sprintf in C. See PKS-Edit printf format for details
  * on supported formats.
  */

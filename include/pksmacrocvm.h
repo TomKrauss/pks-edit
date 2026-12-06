@@ -341,6 +341,10 @@ extern int interpreter_getParameterSize(unsigned char typ, const char* s);
  * Generic coercion function to coerce PKS Edit values.
  */
 extern PKS_VALUE interpreter_coerce(EXECUTION_CONTEXT* pContext, PKS_VALUE nValue, PKS_VALUE_TYPE tTargetType);
+/*
+ * Joins the elements of an array into a String given the delimiter between the elements - by default ", ".
+ */
+extern char* interpreter_joinArray(char* pBuf, char* pBufEnd, PKS_VALUE v, const char* delimiter);
 
 typedef struct tagCOM_1FUNC {
 	unsigned char	typ;			// Used with bytecde C_1FUNC - carries one explicit param to pass
@@ -536,7 +540,7 @@ extern int memory_setNestedObject(PKS_VALUE vTarget, int nIndex, PKS_VALUE vElem
  * allocating more objects not yet referenced or the objects just created might
  * get disposed to early.
  */
-void memory_garbaggeCollect(EXECUTION_CONTEXT* pContext);
+void memory_garbageCollect(EXECUTION_CONTEXT* pContext);
 
 /*
  * Free the allocated object memory and all objects remaining in the memory.

@@ -10,11 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The new PKS-MacroC method annotation `@RunOnCompile` can be attached to a method in a PKS-MacroC
   file to run this method, when the file is loaded.
+- The new PKS-MacroC method 'join' allows to join the elements of an array into a string 
+  using a given delimiter. The default delimiter is ", ".
 
 ### Improved
 - HTML Rendering improved: block level tags with style annotation are now correctly rendered with 
   the given style. Also `line-decoration: underline` and `line-decoration: strike-through` work now
   correctly.
+
+### Changed
+- Arrays coerced to strings will now be joined enclosed in '[' and ']' to consistently 
+  print nested arrays as well. In order to create a joined string of the elements not enclosed in
+  '[' and ']', one may use the new PKS-MacroC method `join` instead.
 
 ### Fixed
 - Window Activation when restoring history file was sometimes wrong in combination with Wysiwyg windows.

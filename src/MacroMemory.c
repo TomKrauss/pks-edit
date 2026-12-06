@@ -39,6 +39,8 @@ typedef struct tagOBJECT_DATA {
 
 typedef struct tagOBJECT_MEMORY {
 	int om_capacity;						// The number of available objects.
+	int om_watermark;						// The watermark to reach before next GC 
+											// for the number of objects allocated since the last garbage collection.
 	int om_freeSlot;						// last free slot where new objects are inserted
 	OBJECT_DATA** om_objects;				// list of allocated objects to be released, when execution halts.
 } OBJECT_MEMORY;
@@ -99,6 +101,7 @@ static void memory_create() {
 		int nCapacity = INITIAL_OT_SIZE;
 		pMemory->om_objects = calloc(nCapacity, sizeof(PKS_VALUE));
 		pMemory->om_capacity = nCapacity;
+		pMemory->om_watermark = nCapacity - (nCapacity / 8);
 	}
 }
 
@@ -183,9 +186,9 @@ static void memory_markObjects(EXECUTION_CONTEXT* pContext) {
  * allocating more objects not yet referenced or the objects just created might
  * get disposed to early.
  */
-void memory_garbaggeCollect(EXECUTION_CONTEXT* pContext) {
+void memory_garbageCollect(EXECUTION_CONTEXT* pContext) {
 	OBJECT_MEMORY* pMemory = &_objectSpace;
-	if (!pMemory->om_objects || pMemory->om_freeSlot < pMemory->om_capacity - (INITIAL_OT_SIZE/8)) {
+	if (!pMemory->om_objects || pMemory->om_freeSlot < pMemory->om_watermark) {
 		return;
 	}
 	memory_markObjects(pContext);
@@ -226,6 +229,7 @@ static int memory_nextFreeSlot(OBJECT_MEMORY* pMemory) {
 	}
 	idx = pMemory->om_capacity;
 	pMemory->om_capacity = nNewCapacity;
+	pMemory->om_watermark = pMemory->om_capacity - (INITIAL_OT_SIZE / 8);
 	return idx;
 }
 

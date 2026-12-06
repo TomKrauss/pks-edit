@@ -27,8 +27,6 @@
 
 extern long long number(char* s);
 
-static void interpreter_asString(char* pBuf, char* pBufEnd, PKS_VALUE v);
-
 /*--------------------------------------------------------------------------
  * macro_isParameterStringType()
  */
@@ -36,54 +34,79 @@ int macro_isParameterStringType(unsigned char typ) {
 	return typ == C_PUSH_STRING_LITERAL || typ == C_PUSH_VARIABLE;
 }
 
-static void interpreter_printString(char* pTargetBuf, size_t nSize, PKS_VALUE nValue) {
+/*
+ * Return FALSE, if printing the string into the target buffer fails.
+ */
+static BOOL interpreter_printString(char* pTargetBuf, size_t nSize, PKS_VALUE nValue) {
 	if (nValue.pkv_type == PKS_VT_FLOAT) {
+		if (nSize < 20) {
+			return FALSE;
+		}
 		sprintf(pTargetBuf, "%.2lf", nValue.pkv_data.doubleValue);
 	}
 	else if (nValue.pkv_type == PKS_VT_CHAR) {
+		if (nSize < 5) {
+			return FALSE;
+		}
 		sprintf(pTargetBuf, "%c", nValue.pkv_data.uchar);
 	}
 	else if (nValue.pkv_type == PKS_VT_BOOLEAN) {
+		if (nSize < 5) {
+			return FALSE;
+		}
 		sprintf(pTargetBuf, "%s", nValue.pkv_data.booleanValue ? "true" : "false");
 	}
 	else if (nValue.pkv_type == PKS_VT_STRING) {
 		const char* pszS = memory_accessString(nValue);
 		size_t nLen = memory_size(nValue);
-		if (nLen +3 < nSize) {
+		if (nLen + 3 < nSize) {
 			strcpy(pTargetBuf, pszS);
+		} else {
+			return FALSE;
 		}
-	}
-	else if (nValue.pkv_type == PKS_VT_OBJECT_ARRAY) {
-		interpreter_asString(pTargetBuf, &pTargetBuf[nSize], nValue);
-	}
-	else {
+	} else if (nValue.pkv_type == PKS_VT_OBJECT_ARRAY && nSize > 2) {
+		char* pBufEnd = &pTargetBuf[nSize];
+		*pTargetBuf++ = '[';
+		pTargetBuf = interpreter_joinArray(pTargetBuf, pBufEnd, nValue, ", ");
+		if (pTargetBuf < pBufEnd - 1) {
+			*pTargetBuf++ = ']';
+			*pTargetBuf = 0;
+		} else {
+			return FALSE;
+		}
+	} else {
+		if (nSize < 10) {
+			return FALSE;
+		}
 		sprintf(pTargetBuf, "%lld", nValue.pkv_data.longValue);
 	}
+	return TRUE;
 }
 
-static void interpreter_asString(char* pBuf, char* pBufEnd, PKS_VALUE v) {
+/*
+ * Joins the elements of an array into a String given the delimiter between the elements - by default ", ".
+ */
+char* interpreter_joinArray(char* pBuf, char* pBufEnd, PKS_VALUE v, const char* delimiter) {
 	size_t nSize = memory_size(v);
 	int i = 0;
-	while (i < nSize && pBuf < pBufEnd - 4) {
+	size_t delimLen = strlen(delimiter);
+	while (i < nSize && pBuf < pBufEnd - 2 - delimLen) {
 		if (i > 0) {
-			*pBuf++ = ',';
-			*pBuf++ = ' ';
+			strcat(pBuf, delimiter);
+			pBuf += delimLen;
 		}
 		PKS_VALUE nNested = memory_getNestedObject(v, i);
-		char buf[200];
-		interpreter_printString(buf, sizeof buf, nNested);
-		size_t len = strlen(buf);
-		if (pBuf + len > pBufEnd - 1) {
-			if (pBuf + 3 < pBufEnd - 1) {
-				strcpy(pBuf, "...");
-			}
+		if (!interpreter_printString(pBuf, pBufEnd - pBuf, nNested)) {
+			strcpy(pBuf, "...");
+			pBuf += 3;
 			break;
 		}
-		strcpy(pBuf, buf);
+		size_t len = strlen(pBuf);
 		pBuf += len;
 		i++;
 	}
 	*pBuf = 0;
+	return pBuf;
 }
 
 /*
@@ -130,7 +153,7 @@ PKS_VALUE interpreter_coerce(EXECUTION_CONTEXT* pContext, PKS_VALUE nValue, PKS_
  * strmatch()
  */
 static int strmatch(const char *s1,const char *s2) {	
-	char ebuf[512];
+	char ebuf[1024];
 	ebuf[0] = 0;
 	const char *eol;
 	RE_PATTERN pattern;
@@ -243,7 +266,8 @@ notimpl:		interpreter_raiseError("Test: Operator 0x%x not implemented",op);
 }
 
 /**
- * Evaluate expressions like 7 * "xy" or 4 * '\t'
+ * Evaluate expressions like 7 * "xy" or 4 * '\t' or "x" * 10.
+ * It is assumed, that v1 has a type convertible to a number and v2 can either be converted to a string or char.
  */
 static void interpreter_evaluateMultiplicationWithStrings(EXECUTION_CONTEXT* pContext, PKS_VALUE v1, PKS_VALUE v2) {
 	char *buf;
@@ -344,14 +368,8 @@ void interpreter_evaluateBinaryExpression(EXECUTION_CONTEXT* pContext, COM_BINOP
 	v1 = interpreter_popStackValue(pContext);
 	v2 = (PKS_VALUE) {
 		.pkv_type = PKS_VT_NIL
-
 	};
 	op = sp->op;
-	if (!IS_UNARY_OPERATOR(op)) {
-		v2 = v1;
-		v1 = interpreter_popStackValue(pContext);
-	}
-
 	if (op == BIN_CAST) {
 		if (sp->targetType == v1.pkv_type) {
 			interpreter_pushValueOntoStack(pContext, v1);
@@ -359,6 +377,9 @@ void interpreter_evaluateBinaryExpression(EXECUTION_CONTEXT* pContext, COM_BINOP
 		}
 		interpreter_pushValueOntoStack(pContext, interpreter_coerce(pContext, v1, sp->targetType));
 		return;
+	} else if (op != BIN_NOT) {
+		v2 = v1;
+		v1 = interpreter_popStackValue(pContext);
 	}
 	if (op == BIN_RANGE) {
 		interpreter_createRange(pContext, v1, v2);
@@ -366,6 +387,10 @@ void interpreter_evaluateBinaryExpression(EXECUTION_CONTEXT* pContext, COM_BINOP
 	}
 	if (op == BIN_MUL && (v2.pkv_type == PKS_VT_CHAR || v2.pkv_type == PKS_VT_STRING)) {
 		interpreter_evaluateMultiplicationWithStrings(pContext, v1, v2);
+		return;
+	}
+	if (op == BIN_MUL && (v1.pkv_type == PKS_VT_CHAR || v1.pkv_type == PKS_VT_STRING)) {
+		interpreter_evaluateMultiplicationWithStrings(pContext, v2, v1);
 		return;
 	}
 	if (op == BIN_AT && v2.pkv_type == PKS_VT_NUMBER && v1.pkv_type != PKS_VT_STRING) {

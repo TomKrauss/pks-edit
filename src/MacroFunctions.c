@@ -128,6 +128,28 @@ long long macroc_clearConsole() {
 }
 
 /*
+ * Join an array, given the macroc array and an optional delimiter.
+ */
+PKS_VALUE macroc_join(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	if (!macroc_expectNumberOfArgs(1, nArgs, "join")) {
+		return NIL;
+	}
+	PKS_VALUE arg1 = pValues[0];
+	if (arg1.pkv_type != PKS_VT_OBJECT_ARRAY) {
+		return NIL;
+	}
+	const char* pszDelim = ", ";
+	if (nArgs > 1) {
+		PKS_VALUE argDelimiter = pValues[1];
+		if (argDelimiter.pkv_type == PKS_VT_STRING) {
+			pszDelim = memory_accessString(argDelimiter);
+		}
+	}
+	interpreter_joinArray(_linebuf, &_linebuf[LINEBUFSIZE], arg1, pszDelim);
+	return memory_createObject(pContext, PKS_VT_STRING, 0, _linebuf);
+}
+
+/*
  * Convert a text to upper / lower / toggle case.
  */
 static char* macroc_convertChars(const char* pszString, CC_OPERATION operation) {

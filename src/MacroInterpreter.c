@@ -1097,7 +1097,7 @@ static int macro_interpretByteCodesContext(EXECUTION_CONTEXT* pContext, MACRO* m
 			if (pContext->ec_stackCurrent > pContext->ec_stackFrame) {
 				pContext->ec_stackCurrent--;
 			}
-			memory_garbaggeCollect(pContext);
+			memory_garbageCollect(pContext);
 			break;
 		case C_SPREAD:
 			nArgumentDelta += interpreter_spread(pContext);
