@@ -1,0 +1,9 @@
+
+
+void TestFloatArray() {
+	float[] floatArray = [1.0, 2.0];
+	float result;
+	
+	result = fold(floatArray);
+	println(result);
+}

@@ -12,10 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file to run this method, when the file is loaded.
 - The new PKS-MacroC method 'join' allows to join the elements of an array into a string 
   using a given delimiter. The default delimiter is ", ".
+- The new PKS-MacroC method 'fold' allows to fold (sum up) the elements in an array 
+  using a given start value or 0.
 - 'join' may be applied to objects of type `string` and of type `range` as well.
 - The new keyword `null` was added to PKSMacroC to allow for checking for null values.
 - PKS-MacroC coercion of MAP_ENTRY and null values to `string` (toString of the named values) will
   now show expected results.
+- float[] array is now partially really supported in PKS-MacroC. Before, defining a float array worked
+  but gave wrong results. Note, that in this case the internal precision, which can be used is C float
+  rather than C double for now.
 
 ### Improved
 - HTML Rendering improved: block level tags with style annotation are now correctly rendered with 

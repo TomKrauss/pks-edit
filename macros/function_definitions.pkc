@@ -1500,11 +1500,18 @@ native string interpreter_typeOf(auto object);
 native int interpreter_size(auto stringOrArrayOrMap);
 
 /*
- * Join the elements of an array into a string. One may specify a delimiter as second argument.
+ * Join the elements of an iterable object (String Array Range) into a string. One may specify a delimiter as second argument.
  * If the delimiter is ommitted, a default delimiter of ", " is used.
  */
 @Method(name="join", signature="sas")
-native string macroc_join(string[] array, ...);
+native string macroc_join(auto[] iterable, ...);
+
+/*
+ * Fold (sum up) the elements in an iterable object (String, Array, Range). One may specify a start value as second argument.
+ * If the start value is ommitted, 0 is used as start value.
+ */
+@Method(name="fold", signature="sai")
+native string macroc_fold(auto[] iterable, ...);
 
 /*
  * Format printf similar to sprintf in C. See PKS-Edit printf format for details

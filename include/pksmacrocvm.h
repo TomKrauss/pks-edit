@@ -347,6 +347,11 @@ extern PKS_VALUE interpreter_coerce(EXECUTION_CONTEXT* pContext, PKS_VALUE nValu
  */
 extern char* interpreter_joinIterable(char* pBuf, char* pBufEnd, PKS_VALUE iterable, const char* delimiter);
 
+/*
+ * Fold (add the value of all) the elements of an array given a start value (by default 0).
+ */
+extern PKS_VALUE interpreter_foldIterable(PKS_VALUE iterable, PKS_VALUE vStart);
+
 typedef struct tagCOM_1FUNC {
 	unsigned char	typ;			// Used with bytecde C_1FUNC - carries one explicit param to pass
 	unsigned char	funcnum;		// index into editor function table _functionTable

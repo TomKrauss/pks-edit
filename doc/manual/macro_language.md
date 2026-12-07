@@ -214,7 +214,8 @@ expressions, which are similar to literals but support also enclusion of variabl
   Examples are "hello\nworld" or "this is my \"favorite\" movie"
 - arrays may be specified using array _constructor_ expressions. The individual elements are enclosed in 
  `[`and `]` and seperated  by `,`. Examples: `[ "hello", "world" ]` or `[ true, 42, "oscar"]`. Note, that this syntax supports also enclosing
- expressions and the use of variables as in `[var1, 1+2]`.
+ expressions and the use of variables as in `[var1, 1+2]`. Note, that arrays of `float` values are supported but
+  do not provide the full C double value precision for the values store in the array.
 - Maps may also be specified using a _constructor_ statement. They are enclosed in curly brackets and the key and values are associated using `:` (JSON like syntax) as in:
   `{ "key": 42, "key": "valueforKey2", ...}`
 

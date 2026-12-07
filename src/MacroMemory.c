@@ -500,7 +500,10 @@ int memory_setNestedPointer(PKS_VALUE vTarget, int nIndex, TYPED_OBJECT_POINTER 
  * Set a nested object of a value at slot nIndex.
  */
 int memory_setNestedObject(PKS_VALUE vTarget, int nIndex, PKS_VALUE vElement) {
-	return memory_setNestedPointer(vTarget, nIndex, MAKE_TYPED_OBJECT_POINTER(vElement.pkv_isPointer, vElement.pkv_type, vElement.pkv_data.val));
+	long long top = vElement.pkv_type == PKS_VT_FLOAT ? 
+		MAKE_TYPED_OBJECT_POINTER(vElement.pkv_isPointer, vElement.pkv_type, (float)vElement.pkv_data.doubleValue) :
+		MAKE_TYPED_OBJECT_POINTER(vElement.pkv_isPointer, vElement.pkv_type, vElement.pkv_data.val);
+	return memory_setNestedPointer(vTarget, nIndex, top);
 }
 
 static PKS_VALUE memory_asValue(TYPED_OBJECT_POINTER top) {
@@ -516,12 +519,17 @@ static PKS_VALUE memory_asValue(TYPED_OBJECT_POINTER top) {
 	if (t == 0) {
 		t = PKS_VT_NIL;
 	}
-	return (PKS_VALUE) {
+	PKS_VALUE ret = (PKS_VALUE){
 		.pkv_type = t,
 			.pkv_isPointer = 0,
-			.pkv_managed = 0,
-			.pkv_data.longValue = (long)(intptr_t)TOP_DATA_POINTER(top)
+			.pkv_managed = 0 
 	};
+	if (t == PKS_VT_FLOAT) {
+		ret.pkv_data.doubleValue = (float)(intptr_t)TOP_DATA_POINTER(top);
+	} else {
+		ret.pkv_data.longValue = (long)(intptr_t)TOP_DATA_POINTER(top);
+	};
+	return ret;
 }
 
 /*

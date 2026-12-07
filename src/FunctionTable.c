@@ -77,6 +77,7 @@ bl_moveSelectionUpDown(long),
 EdShowClipboard(long ), EdSaveAllFiles(), EdSetExtendSelectionMode(long ), EdFindOnInternet(), macroc_print(const char*), macroc_println(const char*), macroc_clearConsole(),
 interpreter_typeOf(), interpreter_foreach(), interpreter_size(), interpreter_createArray(), interpreter_createMap(), interpreter_registerType(), macroc_toupper(), macroc_fileOpen(), macroc_fileClose(), macroc_fileReadLine(), macroc_fileWriteLine(), macroc_indexOf(), macroc_stringTokenize(), macroc_tolower(), macro_getFunctionNamesMatching(), macroc_fileTest(),
 macroc_fileListFiles(), edit_replaceText(), edit_getAllEditors(), edit_getCaretPosition(), macroc_pathCreateFromSegments(), macroc_join(),
+macroc_fold(),
 edit_getSelectedLineRange(), edit_getLineLen(), edit_setCaret(), edit_getLineText(),macroc_findPattern(), edit_replaceLines(), edit_replaceSpacesWithTabs(), edit_replaceTabsWithSpaces(), op_changeEditorOption();
 
 /*
@@ -324,6 +325,7 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*173*/(long long (*)())edit_getCaretPosition, -1, 0, "EditorGetCaretPosition", NULL, "P" },
 {/*174*/  EdOpenExplorerInCurrentDirectory, -1, EW_NEEDSCURRF, "EdOpenExplorerInCurrentDirectory", NULL,  "i" },
 {/*175*/macroc_join, -1, 0, "join", NULL, "P" },
+{/*176*/macroc_fold, -1, 0, "fold", NULL, "P" },
 0
 };
 

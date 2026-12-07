@@ -128,7 +128,26 @@ long long macroc_clearConsole() {
 }
 
 /*
- * Join an array, given the macroc array and an optional delimiter.
+ * Fold an array with numbers, given the macroc iterable and an optional start value.
+ */
+PKS_VALUE macroc_fold(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	if (!macroc_expectNumberOfArgs(1, nArgs, "fold")) {
+		return NIL;
+	}
+	PKS_VALUE arg1 = pValues[0];
+	double value = 0;
+	PKS_VALUE argStartValue = {
+		.pkv_type = PKS_VT_NUMBER,
+		.pkv_data.longValue = 0
+	};
+	if (nArgs > 1) {
+		argStartValue = pValues[1];
+	}
+	return interpreter_foldIterable(arg1, argStartValue);
+}
+
+/*
+ * Join an iterable object, given the macroc array and an optional delimiter.
  */
 PKS_VALUE macroc_join(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
 	if (!macroc_expectNumberOfArgs(1, nArgs, "join")) {

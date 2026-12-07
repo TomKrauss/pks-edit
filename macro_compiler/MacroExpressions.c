@@ -148,6 +148,22 @@ static BOOL interpreter_iterate(PKS_VALUE value, BOOL (*callback)(PKS_VALUE valu
 	return TRUE;
 }
 
+typedef struct tag_FOLD_PARAMS {
+	double fp_value;
+	BOOL   fp_isFloat;
+} FOLD_PARAMS;
+
+static BOOL interpreter_foldCallback(PKS_VALUE value, int idx, void* pContext) {
+	FOLD_PARAMS* pParams = (FOLD_PARAMS*)pContext;
+	if (value.pkv_type == PKS_VT_FLOAT) {
+		pParams->fp_value += value.pkv_data.doubleValue;
+		pParams->fp_isFloat = TRUE;
+	} else if (value.pkv_type == PKS_VT_NUMBER) {
+		pParams->fp_value += (double)value.pkv_data.longValue;
+	}
+	return TRUE;
+}
+
 typedef struct tag_JOIN_PARAMS {
 	char* jp_buffer;
 	char* jp_bufferEnd;
@@ -179,6 +195,30 @@ static BOOL interpreter_joinCallback(PKS_VALUE value, int idx, void* pContext) {
 	else {
 		return FALSE;
 	}
+}
+
+/*
+ * Fold (add the value of all) the elements of an array given a start value (by default 0).
+ */
+PKS_VALUE interpreter_foldIterable(PKS_VALUE iterable, PKS_VALUE vStart) {
+	double value = 0;
+	if (vStart.pkv_type == PKS_VT_FLOAT) {
+		value = vStart.pkv_data.doubleValue;
+	} else if (vStart.pkv_type == PKS_VT_NUMBER) {
+		value = (double)vStart.pkv_data.longValue;
+	}
+	FOLD_PARAMS pParams = {
+		.fp_value = value,
+		.fp_isFloat = vStart.pkv_type == PKS_VT_FLOAT
+	};
+	interpreter_iterate(iterable, interpreter_foldCallback, &pParams);
+	return pParams.fp_isFloat ? (PKS_VALUE) {
+		.pkv_type =  PKS_VT_FLOAT,
+		.pkv_data.doubleValue = pParams.fp_value
+	} : (PKS_VALUE) {
+			.pkv_type = PKS_VT_NUMBER,
+			.pkv_data.longValue = (long long) pParams.fp_value
+		};
 }
 
 /*
@@ -234,7 +274,9 @@ PKS_VALUE interpreter_coerce(EXECUTION_CONTEXT* pContext, PKS_VALUE nValue, PKS_
 	if (tTargetType == PKS_VT_STRING) {
 		char buf[200];
 		interpreter_printString(buf, sizeof buf, nValue);
-		return interpreter_allocateString(pContext, buf);
+		if (pContext != NULL) {
+			return interpreter_allocateString(pContext, buf);
+		}
 	}
 	return nValue;
 }

@@ -317,6 +317,8 @@ static void Test-Arrays() {
 	string[] nestedArray = [1, 2, ["a", "b"]];
 	string[] arrayWithMap = [1, 2, {"a": "b"}];
 	string[] mixedArray2;
+	int[] values = [1, 3, 2];
+	float[] floatValues = [1.0, 3.1, 2.1];
 	string[] extracted;
 	string result;
 	int[10] intArray;
@@ -332,6 +334,9 @@ static void Test-Arrays() {
 	myArray = [...myArray, ...array2];
 	AssertEquals(9, size(myArray));
 	AssertEquals("two", myArray[8]);
+
+	AssertEquals(6, fold(values));
+	AssertEquals(6.2, fold(floatValues));
 
 	extracted = myArray[1..4];
 	AssertEquals(4, size(extracted));
@@ -481,6 +486,8 @@ static void Test-Ranges() {
 	AssertEquals(27, breakVal, "Values produced by range iteration with increment");
 	AssertEquals(4, size(0..6..2), "Wrong range size calculation.");
 	AssertEquals("1x2x3x4", join(r, "x"));
+	r = 2..6..2;
+	AssertEquals(14, fold(r, 2));
 }
 
 
