@@ -358,15 +358,22 @@ int EdLineDelete(WINFO* wp, EDIT_LINE_OPTIONS control)
 		caret_placeCursorInCurrentFile(wp, wp->caret.ln, 0L);
 	}
 	clfirst = wp->caret.linePointer;
-	clast   = clfirst->next;
+	clast = clfirst->next;
+	if (clast == NULL) {
+		return 0;
+	}
 	if (!clast->next) {
 		if (control & ELO_APPEND) return 0;
 		clast = clast->prev;
-		if ((lastlinelen = clast->len) == 0L) return 0;
-	} else lastlinelen = 0;
-	//bl_append(_undobuf,clfirst,clast,0,0);
+		lastlinelen = clast->len;
+	} else {
+		lastlinelen = 0;
+	}
 	ln_delete(fp,clfirst);
 
+	if (wp->caret.ln >= fp->nlines) {
+		caret_placeCursorInCurrentFile(wp, (long)(fp->nlines-1),0L);
+	}
 	if (lastlinelen) {
 		render_repaintFromLineTo(fp,wp->caret.ln,wp->maxln);
 	} else {
@@ -1413,7 +1420,7 @@ long long edit_replaceSelectedRange(WINFO* wp, long nLineFrom, long nLineTo, ARR
 		if (i >= nLines) {
 			LINE* lpnext = lp->next;
 			ln_delete(fp, lp);
-			lp = lp->next;
+			lp = lpnext;
 			i++;
 			continue;
 		}
@@ -1422,7 +1429,7 @@ long long edit_replaceSelectedRange(WINFO* wp, long nLineFrom, long nLineTo, ARR
 		if (lp == fp->lastl) {
 			ln_createAndAdd(fp, pszText, (int)nLen, 0);
 		} else {
-			if (memcmp(lp->lbuf, pszText, nLen) != 0) {
+			if (lp->len != nLen || memcmp(lp->lbuf, pszText, nLen) != 0) {
 				lp = ln_modify(fp, lp, lp->len, (int)nLen);
 				if (!lp) {
 					break;
