@@ -27,6 +27,12 @@
 
 extern long long number(char* s);
 
+typedef struct tagITERABLE_ITERATOR {
+	PKS_VALUE iterable;
+	int idxCurrent;
+	int idxLast;
+} ITERABLE_ITERATOR;
+
 /*--------------------------------------------------------------------------
  * macro_isParameterStringType()
  */
@@ -50,11 +56,35 @@ static BOOL interpreter_printString(char* pTargetBuf, size_t nSize, PKS_VALUE nV
 		}
 		sprintf(pTargetBuf, "%c", nValue.pkv_data.uchar);
 	}
-	else if (nValue.pkv_type == PKS_VT_BOOLEAN) {
+	else if (nValue.pkv_type == PKS_VT_NIL) {
+		if (nSize < 5) {
+			return FALSE;
+		}
+		strcpy(pTargetBuf, "null");
+	} else if (nValue.pkv_type == PKS_VT_BOOLEAN) {
 		if (nSize < 5) {
 			return FALSE;
 		}
 		sprintf(pTargetBuf, "%s", nValue.pkv_data.booleanValue ? "true" : "false");
+	}
+	else if (nValue.pkv_type == PKS_VT_MAP_ENTRY) {
+		PKS_VALUE key = memory_getNestedObject(nValue, 0);
+		PKS_VALUE value = memory_getNestedObject(nValue, 1);
+		if (!interpreter_printString(pTargetBuf, nSize, key)) {
+			return FALSE;
+		}
+		size_t nLen = strlen(pTargetBuf);
+		pTargetBuf += nLen;
+		nSize -= nLen;
+		if (nSize < 5) {
+			return FALSE;
+		}
+		strcpy(pTargetBuf, ": ");
+		nSize -= 2;
+		pTargetBuf += 2;
+		if (!interpreter_printString(pTargetBuf, nSize, value)) {
+			return FALSE;
+		}
 	}
 	else if (nValue.pkv_type == PKS_VT_STRING) {
 		const char* pszS = memory_accessString(nValue);
@@ -64,10 +94,10 @@ static BOOL interpreter_printString(char* pTargetBuf, size_t nSize, PKS_VALUE nV
 		} else {
 			return FALSE;
 		}
-	} else if (nValue.pkv_type == PKS_VT_OBJECT_ARRAY && nSize > 2) {
+	} else if (nValue.pkv_type == PKS_VT_RANGE || (nValue.pkv_type == PKS_VT_OBJECT_ARRAY && nSize > 2)) {
 		char* pBufEnd = &pTargetBuf[nSize];
 		*pTargetBuf++ = '[';
-		pTargetBuf = interpreter_joinArray(pTargetBuf, pBufEnd, nValue, ", ");
+		pTargetBuf = interpreter_joinIterable(pTargetBuf, pBufEnd, nValue, ", ");
 		if (pTargetBuf < pBufEnd - 1) {
 			*pTargetBuf++ = ']';
 			*pTargetBuf = 0;
@@ -83,30 +113,90 @@ static BOOL interpreter_printString(char* pTargetBuf, size_t nSize, PKS_VALUE nV
 	return TRUE;
 }
 
+static BOOL interpreter_iterate(PKS_VALUE value, BOOL (*callback)(PKS_VALUE value, int idx, void* pContext), void* pContext) {
+	if (value.pkv_type == PKS_VT_OBJECT_ARRAY) {
+		size_t nSize = memory_size(value);
+		for (int i = 0; i < nSize; i++) {
+			PKS_VALUE vElement = memory_getNestedObject(value, i);
+			if (!callback(vElement, i, pContext)) {
+				return FALSE;
+			}
+		}
+	} else if (value.pkv_type == PKS_VT_STRING) {
+		const char* pszString = memory_accessString(value);
+		int i = 0;
+		while (*pszString) {
+			PKS_VALUE vChar = (PKS_VALUE){.pkv_type = PKS_VT_CHAR, .pkv_data.uchar = *pszString++};
+			if (!callback(vChar, i, pContext)) {
+				return FALSE;
+			}
+			i++;
+		}
+	} else if (value.pkv_type == PKS_VT_RANGE) {
+		int nMult = value.pkv_data.range.r_increment != 0 ? value.pkv_data.range.r_increment : 1;
+		int idx = 0;
+		for (int i = value.pkv_data.range.r_start; i <= value.pkv_data.range.r_end; i += nMult) {
+			PKS_VALUE vNum = (PKS_VALUE){.pkv_type = PKS_VT_NUMBER, .pkv_data.intValue = i};
+			if (!callback(vNum, idx, pContext)) {
+				return FALSE;
+			}
+			idx++;
+		}
+	} else {
+		return callback(value, 0, pContext);
+	}
+	return TRUE;
+}
+
+typedef struct tag_JOIN_PARAMS {
+	char* jp_buffer;
+	char* jp_bufferEnd;
+	const char* jp_delimiter;
+	size_t jp_delimiterSize;
+} JOIN_PARAMS;
+
+static BOOL interpreter_joinCallback(PKS_VALUE value, int idx, void* pContext) {
+	JOIN_PARAMS* pParams = (JOIN_PARAMS*)pContext;
+	char* pBufEnd = pParams->jp_bufferEnd;
+	char* pBuf = pParams->jp_buffer;
+	if (pBuf < pBufEnd - 2 - pParams->jp_delimiterSize) {
+		if (idx > 0) {
+			strcat(pBuf, pParams->jp_delimiter);
+			pBuf += pParams->jp_delimiterSize;
+		}
+		if (!interpreter_printString(pBuf, pBufEnd - pBuf, value)) {
+			strcpy(pBuf, "...");
+			pBuf += 3;
+			pParams->jp_buffer = pBuf;
+			return FALSE;
+		}
+		while(*pBuf) {
+			pBuf++;
+		}
+		pParams->jp_buffer = pBuf;
+		return TRUE;
+	}
+	else {
+		return FALSE;
+	}
+}
+
 /*
  * Joins the elements of an array into a String given the delimiter between the elements - by default ", ".
  */
-char* interpreter_joinArray(char* pBuf, char* pBufEnd, PKS_VALUE v, const char* delimiter) {
-	size_t nSize = memory_size(v);
+char* interpreter_joinIterable(char* pBuf, char* pBufEnd, PKS_VALUE iterable, const char* delimiter) {
+	size_t nSize = memory_size(iterable);
 	int i = 0;
 	size_t delimLen = strlen(delimiter);
-	while (i < nSize && pBuf < pBufEnd - 2 - delimLen) {
-		if (i > 0) {
-			strcat(pBuf, delimiter);
-			pBuf += delimLen;
-		}
-		PKS_VALUE nNested = memory_getNestedObject(v, i);
-		if (!interpreter_printString(pBuf, pBufEnd - pBuf, nNested)) {
-			strcpy(pBuf, "...");
-			pBuf += 3;
-			break;
-		}
-		size_t len = strlen(pBuf);
-		pBuf += len;
-		i++;
-	}
-	*pBuf = 0;
-	return pBuf;
+	JOIN_PARAMS pParams = {
+		.jp_buffer = pBuf,
+		.jp_bufferEnd = pBufEnd,
+		.jp_delimiter = delimiter,
+		.jp_delimiterSize = strlen(delimiter)
+	};
+	interpreter_iterate(iterable, interpreter_joinCallback, &pParams);
+	pParams.jp_buffer[0] = 0;
+	return pParams.jp_buffer;
 }
 
 /*

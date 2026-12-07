@@ -341,6 +341,9 @@ static int decompile_printParameter(STRING_BUF* pBuf, unsigned char *sp, PARAMET
 			});
 			stringbuf_appendString(pBuf, szTemp);
 			return 1;
+		case C_PUSH_NULL_LITERAL:
+			stringbuf_appendString(pBuf, "null");
+			return 1;
 		case C_PUSH_NEW_INSTANCE:
 			sprintf(szTemp, "new %s()", types_nameFor(((COM_INT1*)sp)->c_valueType));
 			stringbuf_appendString(pBuf, szTemp);
@@ -745,6 +748,7 @@ static void decompile_macroInstructions(STRING_BUF* pBuf, DECOMPILE_OPTIONS* pOp
 		case C_PUSH_INTEGER_LITERAL: decompile_print(pBuf, "pushIntLiteral %d", ((COM_INT1*)sp)->val); break;
 		case C_PUSH_FLOAT_LITERAL: decompile_print(pBuf, "pushFloatLiteral %f", ((COM_FLOAT1*)sp)->val); break;
 		case C_PUSH_BOOLEAN_LITERAL: decompile_print(pBuf, "pushBooleanLiteral %d", ((COM_CHAR1*)sp)->val); break;
+		case C_PUSH_NULL_LITERAL: decompile_print(pBuf, "pushNull"); break;
 		case C_ASSIGN_LOCAL_VAR: decompile_print(pBuf, "assignLocalVar %d", ((COM_CHAR1*)sp)->val); break;
 		case C_PUSH_LOCAL_VARIABLE: decompile_print(pBuf, "pushLocalVar %d", ((COM_CHAR1*)sp)->val); break;
 		case C_PUSH_CHARACTER_LITERAL: decompile_print(pBuf, "pushCharLiteral %d", ((COM_CHAR1*)sp)->val); break;

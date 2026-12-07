@@ -130,6 +130,8 @@ static PKS_VALUE interpreter_getValueForOpCode(EXECUTION_CONTEXT* pContext, unsi
 	switch (typ) {
 	case C_FORM_START:
 		return (PKS_VALUE) { .pkv_type = PKS_VT_NUMBER, .pkv_data.longValue = (long long)pInstructionPointer};
+	case C_PUSH_NULL_LITERAL:
+		return (PKS_VALUE) { .pkv_type = PKS_VT_NIL };
 	case C_PUSH_BOOLEAN_LITERAL:
 		return (PKS_VALUE) { .pkv_type = PKS_VT_BOOLEAN, .pkv_data.uchar = ((COM_CHAR1*)pInstructionPointer)->val};
 	case C_PUSH_SMALL_INT_LITERAL:
@@ -470,6 +472,7 @@ int interpreter_getParameterSize(unsigned char typ, const char *s)
 		case C_PUSH_LOCAL_VARIABLE:
 		case C_ASSIGN_LOCAL_VAR:
 		case C_PUSH_BOOLEAN_LITERAL:
+		case C_PUSH_NULL_LITERAL:
 			return sizeof(COM_CHAR1);
 		case C_1FUNC:
 			return sizeof(COM_1FUNC);
@@ -1123,6 +1126,7 @@ static int macro_interpretByteCodesContext(EXECUTION_CONTEXT* pContext, MACRO* m
 			continue;
 		}
 		case C_PUSH_BOOLEAN_LITERAL:
+		case C_PUSH_NULL_LITERAL:
 		case C_PUSH_LONG_LITERAL:
 		case C_PUSH_LOCAL_VARIABLE:
 		case C_PUSH_SMALL_INT_LITERAL:

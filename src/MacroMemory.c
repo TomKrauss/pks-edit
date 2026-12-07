@@ -272,6 +272,9 @@ static OBJECT_DATA* memory_createObjectData(EXECUTION_CONTEXT* pContext, PKS_VAL
 			}
 		}
 		pData = calloc(1, sizeof(OBJECT_DATA) + sizeof(OBJECT_DATA*));
+		if (pData == NULL) {
+			interpreter_raiseError("out of memory.");
+		}
 		pData->od_data.objects[0] = MAKE_TYPED_OBJECT_POINTER(0, 0, arraylist_create(nArraySize));
 	}
 	else if (types_isValueType(sType)) {
@@ -511,7 +514,7 @@ static PKS_VALUE memory_asValue(TYPED_OBJECT_POINTER top) {
 		};
 	}
 	if (t == 0) {
-		t = PKS_VT_BOOLEAN;
+		t = PKS_VT_NIL;
 	}
 	return (PKS_VALUE) {
 		.pkv_type = t,

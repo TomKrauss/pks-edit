@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file to run this method, when the file is loaded.
 - The new PKS-MacroC method 'join' allows to join the elements of an array into a string 
   using a given delimiter. The default delimiter is ", ".
+- 'join' may be applied to objects of type `string` and of type `range` as well.
+- The new keyword `null` was added to PKSMacroC to allow for checking for null values.
+- PKS-MacroC coercion of MAP_ENTRY and null values to `string` (toString of the named values) will
+  now show expected results.
 
 ### Improved
 - HTML Rendering improved: block level tags with style annotation are now correctly rendered with 

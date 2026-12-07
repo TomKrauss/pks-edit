@@ -85,6 +85,7 @@
             "boolean",
             "require",
             "new",
+			"null",
             "true",
             "false",
             "float"

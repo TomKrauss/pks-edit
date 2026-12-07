@@ -106,6 +106,7 @@ static struct kw {
 	T_STATIC,	"static",
 	T_TRUE,		"true",
 	T_FALSE,	"false",
+	T_NULL,		"null",
 	-1,			0
 };
 

@@ -81,6 +81,7 @@ unsigned char *bytecode_emitInstruction(BYTECODE_BUFFER* pBuffer, unsigned char 
 		case C_ASSIGN_SLOT:
 		case C_SET_STACKFRAME:
 		case C_PUSH_BOOLEAN_LITERAL:
+		case C_PUSH_NULL_LITERAL:
 		case C_ASSIGN_LOCAL_VAR:
 		case C_PUSH_LOCAL_VARIABLE:
 		case C_PUSH_CHARACTER_LITERAL:

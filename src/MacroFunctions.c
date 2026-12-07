@@ -135,9 +135,6 @@ PKS_VALUE macroc_join(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs
 		return NIL;
 	}
 	PKS_VALUE arg1 = pValues[0];
-	if (arg1.pkv_type != PKS_VT_OBJECT_ARRAY) {
-		return NIL;
-	}
 	const char* pszDelim = ", ";
 	if (nArgs > 1) {
 		PKS_VALUE argDelimiter = pValues[1];
@@ -145,7 +142,7 @@ PKS_VALUE macroc_join(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs
 			pszDelim = memory_accessString(argDelimiter);
 		}
 	}
-	interpreter_joinArray(_linebuf, &_linebuf[LINEBUFSIZE], arg1, pszDelim);
+	interpreter_joinIterable(_linebuf, &_linebuf[LINEBUFSIZE], arg1, pszDelim);
 	return memory_createObject(pContext, PKS_VT_STRING, 0, _linebuf);
 }
 

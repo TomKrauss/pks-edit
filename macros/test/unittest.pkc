@@ -39,7 +39,7 @@ void Suite() {
 	if (errorCount > 0) {
 		println("Error: total status is ****FAILURE****.  " + errorCount + " test cases failed.");
 	} else {
-		println("Congratulations: all test cases succesfully executed");
+		println("Congratulations: all test cases executed successfully.");
 	}
 	t = GetTickCount() - t;
 	println(sprintf("Total test suite execution time is: %d[ms]", t));
@@ -75,6 +75,36 @@ static void AssertEquals(auto expected, auto result, string msg) {
 			msg = "assertion failed";
 		}
 		Fail("Error: Failure in " + currentMethodExecuted + ":" + msg + " " + expected + "(expected) is not equals to " + result);
+	} else {
+		successCount++;
+	}
+}
+
+/*
+ * Asserts that the expected parameter is null. If not display
+ * msg (if specified) or a generic error message and fail.
+ */
+static void AssertNull(auto result, string msg) {
+	if (result != null) {
+		if (!msg) {
+			msg = "assertion failed";
+		}
+		Fail("Error: Failure in " + currentMethodExecuted + ":" + msg + " " + result + " is not null as expected.");
+	} else {
+		successCount++;
+	}
+}
+
+/*
+ * Asserts that the expected parameter is not null. If not display
+ * msg (if specified) or a generic error message and fail.
+ */
+static void AssertNotNull(auto result, string msg) {
+	if (result == null) {
+		if (!msg) {
+			msg = "assertion failed";
+		}
+		Fail("Error: Failure in " + currentMethodExecuted + ":" + msg + " " + result + " is null but was expected to be not null.");
 	} else {
 		successCount++;
 	}

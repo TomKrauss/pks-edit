@@ -683,6 +683,7 @@ static struct kw {
 	T_STATIC,	"static",
 	T_TRUE,		"true",
 	T_FALSE,	"false",
+	T_NULL,		"null",
 	-1,			0
 };
 
@@ -992,9 +993,9 @@ int yywrap(void )
 	return 1;
 }
 
-#line 995 "lex.yy.c"
+#line 996 "lex.yy.c"
 
-#line 997 "lex.yy.c"
+#line 998 "lex.yy.c"
 
 #define INITIAL 0
 #define IN_COMMENT 1
@@ -1212,9 +1213,9 @@ YY_DECL
 		}
 
 	{
-#line 433 "scanner.l"
+#line 434 "scanner.l"
 
-#line 1217 "lex.yy.c"
+#line 1218 "lex.yy.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -1283,7 +1284,7 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 434 "scanner.l"
+#line 435 "scanner.l"
 {	
 	if (!_yyCurrentComment) {
 		_yyCurrentComment = stringbuf_create(512);
@@ -1295,12 +1296,12 @@ YY_RULE_SETUP
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 442 "scanner.l"
+#line 443 "scanner.l"
 return '-';
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 443 "scanner.l"
+#line 444 "scanner.l"
 {
 			int c;
 
@@ -1322,7 +1323,7 @@ YY_RULE_SETUP
 case 4:
 /* rule 4 can match eol */
 YY_RULE_SETUP
-#line 460 "scanner.l"
+#line 461 "scanner.l"
 {	/* Character literal */
 			if (yytext[1] == '\\') {
 				yylval.num = quotedchar(yytext[2]);
@@ -1334,30 +1335,30 @@ YY_RULE_SETUP
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 468 "scanner.l"
+#line 469 "scanner.l"
 {		BEGIN(INITIAL);	}
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 469 "scanner.l"
+#line 470 "scanner.l"
 {
 			stringbuf_appendString(_yyCurrentComment, yytext);	
 }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 472 "scanner.l"
+#line 473 "scanner.l"
 // eat the lone star
 	YY_BREAK
 case 8:
 /* rule 8 can match eol */
 YY_RULE_SETUP
-#line 473 "scanner.l"
+#line 474 "scanner.l"
 {		if (stringbuf_size(_yyCurrentComment) > 0) stringbuf_appendString(_yyCurrentComment, "\r\n");}
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 474 "scanner.l"
+#line 475 "scanner.l"
 {
 				yylval.num = number(yytext);
 				return T_NUM;
@@ -1365,7 +1366,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 478 "scanner.l"
+#line 479 "scanner.l"
 {
 				yylval.num = number(yytext);
 				return T_NUM;
@@ -1373,7 +1374,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 482 "scanner.l"
+#line 483 "scanner.l"
 {
 				yylval.num = number(yytext);
 				return T_NUM;
@@ -1381,17 +1382,17 @@ YY_RULE_SETUP
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 486 "scanner.l"
+#line 487 "scanner.l"
 return T_ELLIPSIS;
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 487 "scanner.l"
+#line 488 "scanner.l"
 return T_DOTDOT;
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 488 "scanner.l"
+#line 489 "scanner.l"
 {
 				int bFloat;
 				numberOrFloat(yytext, &yylval, &bFloat);
@@ -1400,12 +1401,12 @@ YY_RULE_SETUP
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 493 "scanner.l"
+#line 494 "scanner.l"
 {	;	}
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 494 "scanner.l"
+#line 495 "scanner.l"
 {	if (_currentTypeDescriptor) {
 					if (!_yyCurrentComment) {
 						_yyCurrentComment = stringbuf_create(512);
@@ -1416,33 +1417,33 @@ YY_RULE_SETUP
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 501 "scanner.l"
+#line 502 "scanner.l"
 {	;	}
 	YY_BREAK
 case 18:
 /* rule 18 can match eol */
 YY_RULE_SETUP
-#line 502 "scanner.l"
+#line 503 "scanner.l"
 {	;	}	/* skip comments and white space */
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 503 "scanner.l"
+#line 504 "scanner.l"
 {	;	}	/* skip comments and white space */
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 504 "scanner.l"
+#line 505 "scanner.l"
 {	return T_PLUSPLUS; }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 505 "scanner.l"
+#line 506 "scanner.l"
 {	return T_MINUSMINUS; }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 506 "scanner.l"
+#line 507 "scanner.l"
 {
 				yystralloc(&yylval, yytext);
 				return T_ANNOTATION;
@@ -1450,7 +1451,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 510 "scanner.l"
+#line 511 "scanner.l"
 {	SYMBOL 	sym;
 				char *	key;
 				SYMBOL_TYPE t;
@@ -1530,95 +1531,95 @@ retIdent:			yystralloc(&yylval, yytext);
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 586 "scanner.l"
+#line 587 "scanner.l"
 return T_EQ;
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 587 "scanner.l"
+#line 588 "scanner.l"
 return T_NE;
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 588 "scanner.l"
+#line 589 "scanner.l"
 return T_SHIFT_LEFT;
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 589 "scanner.l"
+#line 590 "scanner.l"
 return T_SHIFT_RIGHT;
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 590 "scanner.l"
+#line 591 "scanner.l"
 return T_POWER_TO;
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 591 "scanner.l"
+#line 592 "scanner.l"
 return T_LE;
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 592 "scanner.l"
+#line 593 "scanner.l"
 return T_GE;
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 593 "scanner.l"
+#line 594 "scanner.l"
 return T_SH_ASSIGN_MULT;
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 594 "scanner.l"
+#line 595 "scanner.l"
 return T_SH_ASSIGN_PLUS;
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 595 "scanner.l"
+#line 596 "scanner.l"
 return T_SH_ASSIGN_MINUS;
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 596 "scanner.l"
+#line 597 "scanner.l"
 return T_SH_ASSIGN_DIV;
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 597 "scanner.l"
+#line 598 "scanner.l"
 return T_SH_ASSIGN_MOD;
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 598 "scanner.l"
+#line 599 "scanner.l"
 return T_NMATCH;
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 599 "scanner.l"
+#line 600 "scanner.l"
 return T_AND;
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 600 "scanner.l"
+#line 601 "scanner.l"
 return T_OR;
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 601 "scanner.l"
+#line 602 "scanner.l"
 return T_ASSIGN;
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 602 "scanner.l"
+#line 603 "scanner.l"
 return yytext[0];
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 603 "scanner.l"
+#line 604 "scanner.l"
 ECHO;
 	YY_BREAK
-#line 1621 "lex.yy.c"
+#line 1622 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(IN_COMMENT):
 	yyterminate();
@@ -2636,4 +2637,4 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 603 "scanner.l"﻿
+#line 604 "scanner.l"

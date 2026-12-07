@@ -297,6 +297,7 @@ typedef enum {
 	C_PUSH_LOCAL_VARIABLE = 0x19,			// push local var onto stack
 	C_FORM_START = 0x1A, 					// formular with parameters ...
 	C_PUSH_NEW_INSTANCE = 0x1C,				// create a new instance of an object.
+	C_PUSH_NULL_LITERAL = 0x1D,				// Push null aka Nil.
 
 	// Define parameters and variables
 	C_DEFINE_PARAMETER = 0x20,				// create symbol with type and value
@@ -344,7 +345,7 @@ extern PKS_VALUE interpreter_coerce(EXECUTION_CONTEXT* pContext, PKS_VALUE nValu
 /*
  * Joins the elements of an array into a String given the delimiter between the elements - by default ", ".
  */
-extern char* interpreter_joinArray(char* pBuf, char* pBufEnd, PKS_VALUE v, const char* delimiter);
+extern char* interpreter_joinIterable(char* pBuf, char* pBufEnd, PKS_VALUE iterable, const char* delimiter);
 
 typedef struct tagCOM_1FUNC {
 	unsigned char	typ;			// Used with bytecde C_1FUNC - carries one explicit param to pass

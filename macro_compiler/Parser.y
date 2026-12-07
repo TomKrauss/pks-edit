@@ -21,7 +21,7 @@
 %token T_NAMESPACE T_TYPEDEF T_ENUM T_STRUCT T_REQUIRE T_FOR T_ANNOTATION T_NATIVE 
 %token T_NEW T_STATIC T_VOID T_TYPE_IDENTIFIER T_ELLIPSIS
 %token T_IDENT T_NUM T_FLOATING_POINT_NUMBER T_STRING T_CHARACTER T_CONST
-%token T_TRUE T_FALSE 
+%token T_TRUE T_FALSE T_NULL
 %token T_FUNC T_DOTDOT T_PLUSPLUS T_MINUSMINUS
 %token T_IF T_ELSE T_WHILE T_GOTO
 %token T_SH_ASSIGN_PLUS T_SH_ASSIGN_MINUS T_SH_ASSIGN_MULT T_SH_ASSIGN_DIV T_SH_ASSIGN_MOD
@@ -1205,6 +1205,11 @@ boolean_literal: T_TRUE {
 			$$.v.data.booleanValue = 0;
 		}
 
+null_literal: T_NULL {
+			$$.v.type = C_PUSH_NULL_LITERAL; 
+			$$.v.data.booleanValue = 0;
+		}
+
 float_literal: T_FLOATING_POINT_NUMBER {
 				$$.v.type = C_PUSH_FLOAT_LITERAL; 
 				$$.v.data.doubleValue = $1.v.data.doubleValue;
@@ -1249,6 +1254,14 @@ simple_literal:	integer_literal {
 					$$.v = $1.v;
 				}
 				$$.ident.type = PKS_VT_CHAR;
+			}
+			| null_literal { 
+				if (!_bDefiningConst) {
+					YY_EMIT(C_PUSH_NULL_LITERAL, $1.v.data);
+				} else {
+					$$.v = $1.v;
+				}
+				$$.ident.type = PKS_VT_NIL;
 			}
 			| boolean_literal { 
 				if (!_bDefiningConst) {

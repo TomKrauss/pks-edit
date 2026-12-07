@@ -428,6 +428,8 @@ static void Test-Maps() {
 
 	entry.key = 4711;
 	AssertEquals(4711, entry.key);
+	AssertEquals("4711: null", (string)entry);
+	AssertNull(entry.value);
 	AssertEquals(2, size(entry));
 	AssertEquals(2, size(demoMap));
 	AssertEquals(2, size(MapKeys(demoMap)));
@@ -461,6 +463,7 @@ static void Test-Maps() {
 static void Test-Ranges() {
 	int count = 0;
 	int breakVal;
+	range r = 1..4;
 	for (int i : 1..17) {
 		count++;
 	}
@@ -477,6 +480,7 @@ static void Test-Ranges() {
 	AssertEquals(3, count, "Range iteration with increment");
 	AssertEquals(27, breakVal, "Values produced by range iteration with increment");
 	AssertEquals(4, size(0..6..2), "Wrong range size calculation.");
+	AssertEquals("1x2x3x4", join(r, "x"));
 }
 
 
@@ -541,6 +545,7 @@ static void Test-EditorHandles() {
 static void Test-Strings() {
 	string myString = "heLLo WORld";
 	string subString;
+	string joinString = "join";
 	string xlated;
 	string[] tokens;
 	char x;
@@ -567,6 +572,8 @@ static void Test-Strings() {
 	myString = "the quick brown fox jumps over the lazy dog";
 	xlated = StringReplace(myString, "\\s", "_", RE_DOREX, 10000);
 	AssertEquals("the_quick_brown_fox_jumps_over_the_lazy_dog", xlated);
+	
+	AssertEquals("j..o..i..n", join(joinString, ".."));
 }
 
 
@@ -574,6 +581,7 @@ static void Test-StringCoercion() {
 	string x = "x";
 	char c = 'a';
 	string y;
+	range r = 1..6..2;
 	
 	y = x * 10;
 	AssertEquals("xxxxxxxxxx", y);
@@ -581,6 +589,7 @@ static void Test-StringCoercion() {
 	AssertEquals("xxxxxxxxxx1", y);
 	y = c * 10;
 	AssertEquals("aaaaaaaaaa", y);
+	AssertEquals("[1, 3, 5]", (string)r);
 }
 
 
