@@ -469,6 +469,7 @@ static void Test-Ranges() {
 	int count = 0;
 	int breakVal;
 	range r = 1..4;
+	auto[] array = [1,2,3,4,5,6];
 	for (int i : 1..17) {
 		count++;
 	}
@@ -488,6 +489,9 @@ static void Test-Ranges() {
 	AssertEquals("1x2x3x4", join(r, "x"));
 	r = 2..6..2;
 	AssertEquals(14, fold(r, 2));
+	r = 2..-6..-2;
+	AssertEquals(size(r), 5);
+	AssertEquals(-10, fold(r, 0));
 }
 
 
@@ -633,6 +637,8 @@ static void Test-Binary-Expressions() {
 	AssertEquals("ad", ("abcd" - "bc"));
 	AssertEquals("xxxxxxx", (7 * 'x'));
 	AssertEquals("xyxyxy", (3 * "xy"));
+	// This works currently, but should be treated illegal on a long term run.
+	AssertEquals("xyxyxy", (-3 * "xy"));
 	AssertEquals(11, 1 | 0xA);
 	AssertEquals(15, 1 | 2 | 4 | 8);
 	AssertEquals(0, 1 & 0xA);

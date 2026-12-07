@@ -135,8 +135,8 @@ static BOOL interpreter_iterate(PKS_VALUE value, BOOL (*callback)(PKS_VALUE valu
 	} else if (value.pkv_type == PKS_VT_RANGE) {
 		int nMult = value.pkv_data.range.r_increment != 0 ? value.pkv_data.range.r_increment : 1;
 		int idx = 0;
-		for (int i = value.pkv_data.range.r_start; i <= value.pkv_data.range.r_end; i += nMult) {
-			PKS_VALUE vNum = (PKS_VALUE){.pkv_type = PKS_VT_NUMBER, .pkv_data.intValue = i};
+		for (int i = value.pkv_data.range.r_start; nMult < 0 ? i >= value.pkv_data.range.r_end : i <= value.pkv_data.range.r_end; i += nMult) {
+			PKS_VALUE vNum = (PKS_VALUE){.pkv_type = PKS_VT_NUMBER, .pkv_data.longValue = i};
 			if (!callback(vNum, idx, pContext)) {
 				return FALSE;
 			}
@@ -405,6 +405,9 @@ static void interpreter_evaluateMultiplicationWithStrings(EXECUTION_CONTEXT* pCo
 	char *buf;
 	v1 = interpreter_coerce(pContext, v1, PKS_VT_NUMBER);
 	int l1 = v1.pkv_data.intValue;
+	if (l1 < 0) {
+		l1 = -l1;
+	}
 	int nMult = v2.pkv_type == PKS_VT_CHAR ? 1 : (int)memory_size(v2);
 	buf = calloc(1, (size_t)l1*nMult+5);
 	if (!buf) {
@@ -462,12 +465,18 @@ static void interpreter_extractArrayElementsAndPush(EXECUTION_CONTEXT* pContext,
 		int idxStart = vIndex.pkv_data.range.r_start;
 		int idxEnd = vIndex.pkv_data.range.r_end;
 		int iIncr = vIndex.pkv_data.range.r_increment;
-		if (iIncr <= 0) {
-			iIncr = 1;
+		if (iIncr == 0) {
+			iIncr = idxEnd < idxStart ? -1 : 1;
 		}
-		PKS_VALUE vResult = memory_createObject(pContext, PKS_VT_OBJECT_ARRAY, (idxEnd-idxStart)/iIncr +1, 0);
-		while (idxStart <= idxEnd && idxStart < nMax) {
-			memory_addObject(pContext, &vResult, memory_getNestedObject(vSource, idxStart));
+		int nSlots = (idxEnd - idxStart) / iIncr + 1;
+		if (nSlots < 0) {
+			interpreter_raiseError("Illegal array range extraction. Would create a negative number of elements.");
+		}
+		PKS_VALUE vResult = memory_createObject(pContext, PKS_VT_OBJECT_ARRAY, nSlots, 0);
+		while ((iIncr > 0 && idxStart <= idxEnd) || (iIncr < 0 && idxStart >= idxEnd)) {
+			if (idxStart >= 0 && idxStart < nMax) {
+				memory_addObject(pContext, &vResult, memory_getNestedObject(vSource, idxStart));
+			}
 			idxStart += iIncr;
 		}
 		interpreter_pushValueOntoStack(pContext, vResult);
