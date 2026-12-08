@@ -304,8 +304,7 @@ int rsc_create(char *fname, int trunc)
 /*--------------------------------------------------------------------------
  * rsc_open()
  */
-RSCFILE *rsc_open(char *fn, int mode)
-{
+RSCFILE *rsc_open(char *fn, int mode) {
 	int 		fd;
 	RSCHEADER	hdr;
 	RSCFILE	*rp;
@@ -317,11 +316,16 @@ RSCFILE *rsc_open(char *fn, int mode)
 		return 0;
 	}
 
-	if (rsc_loadheader(fd,&hdr) < 0)
+	if (rsc_loadheader(fd, &hdr) < 0) {
+		Fclose(fd);
 		return 0;
+	}
 
 	if ((rp = (RSCFILE *)malloc(sizeof *rp)) == 0 ||
 	    (rp->rf_hdr = (RSCHEADER *)malloc(sizeof *rp->rf_hdr)) == 0) {
+		if (rp != 0) {
+			free(rp);
+		}
 		Fclose(fd);
 		return 0;
 	}

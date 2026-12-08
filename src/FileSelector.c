@@ -218,11 +218,13 @@ int fsel_selectFile(FILE_SELECT_PARAMS* pFSParams) {
 
 	pszExt = malloc(EDMAXPATHLEN);
 	if (pszExt == NULL) {
+		free(pFSParams->fsp_filters);
 		return FALSE;
 	}
 	pszFileName = malloc(EDMAXPATHLEN);
 	pszPath = malloc(EDMAXPATHLEN);
 	if (pszPath == NULL) {
+		free(pFSParams->fsp_filters);
 		free(pszExt);
 		free(pszFileName);
 		return FALSE;
