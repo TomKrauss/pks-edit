@@ -725,8 +725,8 @@ static void analyzer_getJsonCaretContext(WINFO* wp, ANALYZER_CARET_CONTEXT* pCar
 				}
 			}
 			if (nFound > 0 && (tokens[nFound].type == JSMN_STRING || tokens[nFound].type == JSMN_PRIMITIVE)) {
-				offset = tokens[nFound].end + 1;
-				if (offset < nSize &&pMem[offset] == ':') {
+				size_t endOffset = tokens[nFound].end + 1;
+				if (endOffset > 0 && endOffset < nSize &&pMem[endOffset] == ':') {
 					analyzer_getTokenContents(pCaretContext->ac_token, pMem, &tokens[nFound], sizeof(pCaretContext->ac_token) - 1);
 					strcpy(pCaretContext->ac_tokenStart, pCaretContext->ac_token);
 					pCaretContext->ac_tokenStart[offset - tokens[nFound].start] = 0;

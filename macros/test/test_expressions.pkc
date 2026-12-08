@@ -30,7 +30,7 @@ static void Test-Expr() {
 	boolean bb = true;
 	int k = 23456234;
 	// Gives a compile error: integer overflow
-	//int llll = 87498237498237498237427349324;
+	//int llll = 8749823749823749823742734923424243243243324;
 	int i = 2+0177;
 	int j = 0xB*4*i;
 	int l = 5%4;
@@ -45,7 +45,7 @@ static void Test-Expr() {
 
 	// will result in a runtime error
 	// z = z % div0;
-	
+
 	div0 = 12;
 	z = z % div0;
 	AssertEquals(z, 11);
