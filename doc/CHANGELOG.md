@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   '[' and ']', one may use the new PKS-MacroC method `join` instead.
 
 ### Fixed
+- A crash potentially saving huge macros with e.g. long comments was fixed.
 - fixed illegal state after deleting last non empty line in a file with delete line.
 - Window Activation when restoring history file was sometimes wrong in combination with Wysiwyg windows.
 - A crash was fixed, which occurred when entering very long shell wildcard expressions. Also entering multiple

@@ -292,7 +292,7 @@ static int macro_writeMacroBindingsToFile(int whichresource, char *name)
 
 	if (whichresource & (RSC_MACROS|RSC_SINGLEMACRO)) {
 		if (rsc_put(fd,"MACROS","",0,rsc_wrmacros,_selectedMacroName) == 0) {
-			error_showErrorById(IDS_MSGNODISKSPACE);
+			error_showErrorById(IDS_MSGMACROS_TOO_BIG);
 			ret = 0;
 			goto done;
 		}

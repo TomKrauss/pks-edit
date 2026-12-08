@@ -96,10 +96,10 @@ char *rsc_rdmacros(char *name, unsigned char *p, unsigned char *pend)
  */
 long rsc_wrmacros(int fd,long offset, void* pMacroName)
 {
-	int 		offs,i;
-	long		total;
-	char* buf; 
-	long maxbytes;
+	size_t 		offs,i;
+	size_t		total;
+	size_t		maxbytes;
+	char* buf;
 	MACRO  	*mp;
 	MACRODATA *pMacroData;
 	unsigned char *datap,*comment;
@@ -110,18 +110,23 @@ long rsc_wrmacros(int fd,long offset, void* pMacroName)
 	maxbytes = 128000;
 	buf = calloc(1, maxbytes);
 	pMacrosAndNamespaces = macro_getNamespacesAndMacros();
-	int nMax = (int) arraylist_size(pMacrosAndNamespaces);
+	size_t nMax = (size_t) arraylist_size(pMacrosAndNamespaces);
 
 	for (i = 0; i < nMax; i++) {
-		mp = arraylist_get(pMacrosAndNamespaces, i);
+		mp = arraylist_get(pMacrosAndNamespaces, (int)i);
 		if (pMacroName == 0 || strcmp(pMacroName, MAC_NAME(mp)) == 0) {
-			int nCommentlen = mp->mc_comment ? (unsigned short)strlen(mp->mc_comment) + 1 : 0;
-			int nNewOffs = offs + sizeof(MACRODATA) + mp->mc_bytecodeLength + nCommentlen;
+			size_t nCommentlen = mp->mc_comment ? (size_t)strlen(mp->mc_comment) + 1 : 0;
+			if (nCommentlen > 65535) {
+				total = -1;
+				goto done;
+			}
+			size_t nMacroSize = sizeof(MACRODATA) + mp->mc_bytecodeLength + nCommentlen;
+			size_t nNewOffs = offs + nMacroSize;
 			if (nNewOffs >= maxbytes) {
 				total += offs;
-				int nFlush = offs;
+				size_t nFlush = offs;
 				offs = 0;
-				if (nFlush == 0 || ft_flushBuffer((int)fd, buf, nFlush, offs) < 1) {
+				if (nFlush == 0 || nMacroSize >= maxbytes || ft_flushBuffer((int)fd, buf, (int)nFlush, (int)offs) < 1) {
 					total = -1;
 					goto done;
 				}
@@ -129,7 +134,7 @@ long rsc_wrmacros(int fd,long offset, void* pMacroName)
 			pMacroData = (MACRODATA *) &buf[offs];
 			pMacroData->cmdbyte = mp->mc_isNamespace ? CMD_NAMESPACE : CMD_MACRO;
 			pMacroData->namelen = (unsigned char)strlen(MAC_NAME(mp))+1;
-			pMacroData->commentlen = nCommentlen;
+			pMacroData->commentlen = (unsigned short) nCommentlen;
 			pMacroData->namespaceIdx = mp->mc_namespaceIdx;
 			pMacroData->returnType = mp->mc_returnType;
 			pMacroData->macroScope = mp->mc_scope;
@@ -143,17 +148,17 @@ long rsc_wrmacros(int fd,long offset, void* pMacroName)
 			datap = comment+pMacroData->commentlen;
 			pMacroData->bytecodeLength = mp->mc_bytecodeLength;
 			memmove(datap, mp->mc_bytecodes, mp->mc_bytecodeLength);
-			offs += (mp->mc_bytecodeLength + (int)(datap-(unsigned char *)pMacroData));
+			offs += (mp->mc_bytecodeLength + (size_t)(datap-(unsigned char *)pMacroData));
 		}
 	}
 	total += offs;
-	if (ft_flushBuffer(fd, buf, offs, 0) < 1) {
+	if (ft_flushBuffer(fd, buf, (int)offs, 0) < 1) {
 		return -1;
 	}
 done: 
 	free(buf);
 	arraylist_destroy(pMacrosAndNamespaces);
-	return total;
+	return (long)total;
 }
 
 /*--------------------------------------------------------------------------
@@ -243,8 +248,9 @@ int rsc_put(int fd, char *itemtyp, char *itemname, int replace,
 		/* not really a replace ............... */
 	}
 
-	if (offset < 0 || (size = (*wrfunc)(fd,offset,pParam)) < 0)
+	if (offset < 0 || (size = (*wrfunc)(fd, offset, pParam)) < 0) {
 		return 0;
+	}
 
 	ep = &h.rs_ent[nItem];
 	strcpy(ep->en_typ,itemtyp);

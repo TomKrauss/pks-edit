@@ -133,7 +133,6 @@
 #define IDS_MSGNORANGESELECTED          136
 #define IDS_MSGREADERROR                137
 #define IDS_MSGWRAPPEDLINES             138
-#define IDS_MSGNODISKSPACE              139
 #define IDS_MSGCLEARBUFFERS             140
 #define IDS_MSGNOUNDOBLOCK              141
 #define IDS_MSGOPEN                     142
@@ -149,6 +148,7 @@
 #define IDM_HLPOVERVIEW                 152
 #define IDM_HLPONKEYS                   153
 #define IDM_HLPONHLP                    154
+#define IDS_MSGMACROS_TOO_BIG           155
 #define IDS_MSGRENOTNULL                160
 #define IDM_DOCTYPES                    160
 #define IDS_MSGRECOMPLEXEXPR            161

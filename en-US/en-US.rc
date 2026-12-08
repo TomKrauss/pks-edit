@@ -1390,7 +1390,7 @@ BEGIN
     IDS_MSGNORANGESELECTED  "No text selection"
     IDS_MSGREADERROR        "!Error during read"
     IDS_MSGWRAPPEDLINES     "File %s: Long Lines have been wrapped"
-    IDS_MSGNODISKSPACE      "!No space left on the device"
+    IDS_MSGMACROS_TOO_BIG   "!Macros too big for the available memory"
     IDS_MSGCLEARBUFFERS     "Do you want to empty all clipboard-\nand undo-buffers"
     IDS_MSGNOUNDOBLOCK      "The undo-buffer is not defined"
     IDS_MSGOPEN             "!Cannot open %s. Error: %s"

@@ -1440,6 +1440,7 @@ BEGIN
     IDS_MSGNOUNDOBLOCK      "Der Undoblock existiert nicht"
     IDS_MSGOPEN             "!Kann Datei %s nicht öffnen. Fehler: %s."
     IDS_MSGNOHELP           "!Keine Hilfe für\ndiese Situation verfügbar"
+    IDS_MSGMACROS_TOO_BIG   "!Makros zu groß für den verfügbaren Speicher"
 END
 
 STRINGTABLE
