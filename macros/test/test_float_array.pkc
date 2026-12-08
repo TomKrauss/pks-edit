@@ -1,12 +1,14 @@
 
 
 void TestFloatArray() {
+	int bigValue = 5000050000;
 	float[] floatArray = [1.0, 2.0];
 	float[] myArray = ["a", "b", "c"];
 	float result;
 	auto[] extracted;
-	
+
 	range r = 2..-6..-2;
+	println("" + bigValue);
 	println(size(r));
 	println(fold(r, 0));
 	extracted = myArray[2..-4..-2];

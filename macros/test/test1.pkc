@@ -492,6 +492,7 @@ static void Test-Ranges() {
 	r = 2..-6..-2;
 	AssertEquals(size(r), 5);
 	AssertEquals(-10, fold(r, 0));
+	AssertEquals(5000050000, fold(1..100000));
 }
 
 
