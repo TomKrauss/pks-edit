@@ -630,7 +630,9 @@ int format_calculateScreenIndentWithSyntax(WINFO* wp, LINE* lp) {
 		INDENTATION_DELTA nDelta = pFormatter->f_calculateIndentationDelta(pFormatter, &fparam, lp->lbuf, lp->len);
 		if (nDelta == ID_OUTDENT_THIS) {
 			format_calculateCodeIndent(pFormatter, &fparam, lpPrev->lbuf, lpPrev->len, &nScreenCol);
-			nScreenCol -= wp->indentation.tabsize;
+			if (nScreenCol >= wp->indentation.tabsize) {
+				nScreenCol -= wp->indentation.tabsize;
+			}
 			return nScreenCol;
 		}
 	}

@@ -8,11 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.11.0] - unreleased
 
 ### Added
-- The new PKS-MacroC method annotation `@RunOnCompile` can be attached to a method in a PKS-MacroC
-  file to run this method, when the file is loaded.
+- The method annotation `@RunOnCompile` can be attached to a method in a PKS-MacroC
+  file to run this method at file compilation time.
 - The new PKS-MacroC method `join` allows to join the elements of an array into a string 
   using a given delimiter. The default delimiter is ", ".
-- The new PKS-MacroC method `fold` allows to fold (sum up) the elements in an array 
+- The new PKS-MacroC method `fold` allows to fold (for summing) the elements in an array 
   using a given start value or 0.
 - 'join' may be applied to objects of type `string` and of type `range` as well.
 - The new keyword `null` was added to PKSMacroC to allow for checking for null values.
@@ -37,26 +37,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   '[' and ']', one may use the new PKS-MacroC method `join` instead.
 
 ### Fixed
-- NO-ISSUE: fixed illegal state after deleting last non empty line in a file with delete line.
+- fixed illegal state after deleting last non empty line in a file with delete line.
 - Window Activation when restoring history file was sometimes wrong in combination with Wysiwyg windows.
-- A crash was fixed, which occurred when enteringvery long shell wildcard expressions. Also entering multiple
+- A crash was fixed, which occurred when entering very long shell wildcard expressions. Also entering multiple
   `*` characters in shell wildcard matches will be optimized now to simply `.*` rather than interpreted
   as `.*.*.*....*`.
-- Don’t continue saving when encryption setup fails.
-- A failure to search for very longs strings in files was fixed. A no match is now correctly reported and performing
+- Don't continue saving when encryption setup fails.
+- A failure to search for very long strings in files was fixed. A no match is now correctly reported and performing
   a repeated search for the same string will work correctly now instead of throwing an exception.
-- NO-ISSUE: some potential bugs fixed causing file handle leaks and possible overflows opening multiple files.
-- NO-ISSUE: memory leaks in the PKS-MacroC compiler fixed
+- some potential bugs fixed causing file handle leaks and possible overflows opening multiple files.
+- memory leaks in the PKS-MacroC compiler fixed
 - fixed potential crash with the debug console.
 - An overflow with long literals (bigger than 2^32) in PKS-MacroC was fixed causing those values to become wrong.
+- Auto-indentation could mess up previous lines. Pressing `Enter` in a line of a Dart file where the line contained only a single `}` (closing brace character)
+  did duplicate this character for instance.
 
 ## [2.10.1] - 2025-03-30
 
 Release 2.10.1 is the huge file release fixing some bugs and some performance bottlenecks when working
-with huge files (> 1 Mio lines).
+with huge files (> 1 million lines).
 
 ### Improved
-- We greatly optimized caret navigation and scrolling performance in big,big files (more than 100000 lines).
+- We greatly optimized caret navigation and scrolling performance in big, big files (more than 100000 lines).
   Navigating to a new line in a file with 4.000.000 lines of code took about 400ms on a good machine before
   and is now as fast as navigating in a small file.
 - PKS Edit will show a progress dialog now, when large files are being read from disc.
@@ -66,7 +68,7 @@ with huge files (> 1 Mio lines).
 - A bug was fixed causing PKS Edit to crash on the first macro execution after a big, big file had been
   loaded causing an internal pointer overflow in the macro execution engine.
 - Fixed an endless loop, when one attempted to add secondary carets to empty match positions (e.g. pressing
-  Chift+Ctrl+L on an empty line).
+  `Shift+Ctrl+L` on an empty line).
 
 ## [2.10.0] - 2024-10-30
 
@@ -78,7 +80,7 @@ with huge files (> 1 Mio lines).
 - Added simple support for Wysiwyg rendering of documents formatted using [AsciiDoc](https://docs.asciidoctor.org) .
 
 ### Improved
-- Searching in Files is much faster now, when the option `ignore binary files` is selected. PKS-Edit will
+- Searching in Files is much faster now, when the option `Ignore Binary Files` is selected. PKS-Edit will
   skip in this case .git - folders and build folders resulting in some cases in a performance improvement
   by a factor of more than 100.
 - PKS MacroC `for to loops` have been improved and allow now for using previously defined variable references.

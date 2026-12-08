@@ -124,6 +124,9 @@ static int edit_insertIndent(WINFO *wp, LINE *pPreviousLine, LINE *nlp, int care
 	if (wp->workmode & WM_AUTOINDENT) {
 		// calculate indentation of line we leave
 		caretColumn = format_calculateScreenIndentWithSyntax(wp, pPreviousLine);
+		if (caretColumn < 0) {
+			caretColumn = 0;
+		}
 	}
 	
 	caretColumn += _deltaindent * wp->indentation.tabsize;
@@ -152,6 +155,9 @@ static int edit_handleBracketIndenting(WINFO *wp, int dir, LINE *lpPrev, LINE *l
 	tDelta = format_calculateIndentationDelta(wp, lpPrev->prev);
 	int currentIndent = format_calculateScreenIndent(wp, lpPrev);
 	int supposedIndent = tDelta == ID_INDENT_NEXT ? prevIndent : prevIndent - wp->indentation.tabsize;
+	if (supposedIndent < 0) {
+		supposedIndent = 0;
+	}
 	if (supposedIndent < currentIndent) {
 		int o2 = caret_screen2lineOffset(wp, &(CARET) {
 			.linePointer = lpPrev,

@@ -16,3 +16,4 @@ void TestFloatArray() {
 	result = fold(floatArray);
 	println(result);
 }
+
