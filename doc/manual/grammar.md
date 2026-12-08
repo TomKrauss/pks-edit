@@ -14,7 +14,7 @@ Basically a grammar file is used to define the following aspects of the behavior
   - _keyword rules_: these are defined using an array of identifiers having a special meaning in a language.
 - `templates`. For each grammar one may define a set of code templates to be inserted on certain events by PKS Edit.
 - `bracket pairs`. These can be defined for being checked automatically by PKS Edit.
-- `navigation patterns`. These are used to navigate hyperlinks from one file to another (e.g. to navigate into an imported
+- `navigation_patterns`. These are used to navigate hyperlinks from one file to another (e.g. to navigate into an imported
   or included file).
 - `tag sources`. These define the indices used for cross reference searches (ctags e.g. for the C programming language)
 - `code analyzers`. These are used to calculate additional suggestions for the suggestion / code completion functionality.

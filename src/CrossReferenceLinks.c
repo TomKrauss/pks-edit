@@ -1379,7 +1379,13 @@ static int xref_determineNavigationInfo(WINFO* wp, NAVIGATION_INFO_PARSE_RESULT*
 				if (match.loc1 <= pszCursor && match.loc2 >= pszCursor &&
 						regex_getCapturingGroup(&match, pPattern->filenameCapture - 1, szFileBuffer, (int)nFileBufferSize) == SUCCESS) {
 					pResult->ni_displayMode = -1;
-					pResult->ni_reference = szFileBuffer;
+					if (pPattern->filenameExpansionPattern[0] && strlen(szFileBuffer) < 128) {
+						char szTemp[130];
+						strcpy(szTemp, szFileBuffer);
+						snprintf(szFileBuffer, nFileBufferSize, pPattern->filenameExpansionPattern, szTemp);
+					} else {
+						pResult->ni_reference = szFileBuffer;
+					}
 					pResult->ni_lineNumber = 0;			// for now - to be initialized from capture group
 					return 1;
 				}

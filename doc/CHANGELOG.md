@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - HTML Rendering improved: block level tags with style annotation are now correctly rendered with 
   the given style. Also `line-decoration: underline` and `line-decoration: strike-through` work now
   correctly.
+- Editing PKS-MacroC code was improved: one can navigate require links now in files, new templates and
+  in particular a new file template for PKS-MacroC files was added. 
+- `navigation_patterns` support now the usage of a `filenameExpansionPattern` allowing to navigate into files 
+  with a modified file name - derived from the matched pattern (e.g. `%s.pkc` will add an extension to the matched pattern).
 
 ### Changed
 - Arrays coerced to strings will now be joined enclosed in '[' and ']' to consistently 

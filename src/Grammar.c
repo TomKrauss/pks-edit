@@ -168,6 +168,8 @@ static JSON_MAPPING_RULE _navigationPatternRules[] = {
 	{	RT_CHAR_ARRAY, "name",		offsetof(NAVIGATION_PATTERN, compiler), sizeof(((NAVIGATION_PATTERN*)NULL)->compiler)},
 	{	RT_ALLOC_STRING, "pattern", offsetof(NAVIGATION_PATTERN, pattern)},
 	{	RT_INTEGER, "filenameCapture",	offsetof(NAVIGATION_PATTERN, filenameCapture)},
+	{	RT_CHAR_ARRAY, "filenameExpansionPattern", offsetof(NAVIGATION_PATTERN, filenameExpansionPattern), 
+			sizeof(((NAVIGATION_PATTERN*)NULL)->filenameExpansionPattern)},
 	{	RT_INTEGER, "lineNumberCapture",	offsetof(NAVIGATION_PATTERN, lineNumberCapture)},
 	{	RT_INTEGER, "commentCapture",	offsetof(NAVIGATION_PATTERN, commentCapture)},
 	{	RT_END}

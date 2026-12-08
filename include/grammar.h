@@ -97,6 +97,7 @@ typedef struct tagNAVIGATION_PATTERN {
 	char* pattern;					// regular expression to match
 	char* filenamePattern;			// An optional filename pattern used to detect the format for parsing build outputs given in the most simple form (e.g. ".dart" or ".java"
 	int filenameCapture;			// which capturing group (starting with 1) refers to the filename
+	char filenameExpansionPattern[32]; // Optional sprintf pattern to be used to expand the filename from the filename capture.
 	int lineNumberCapture;			// which capturing group is the linenumber
 	int columnNumberCapture;		// If a column number is present, this is the capturing group of the column to select - otherwise -1.
 	int commentCapture;				// which capturing group is the section describing additional options for navigating - like a search expression
