@@ -27,36 +27,49 @@ static int costOfSubstitution(char a, char b, int ignoreCase) {
 }
 
 static int minimum(int a, int b, int c) {
-    return a < b ? (a < c ? a : c) : (b < c ? b : c);
+    return a < b ? (a < c ? a : c) : (b < c ? b
+ : c);
 }
 
  /* compare two strings s and t with ls, lt: their respective length */
-static long levenshtein_calculateOptimized(const char* s, long ls, const char* t, long lt, int nOptions) {
+static long levenshtein_calculateOptimized(const char* s, const long ls, const char* t, long lt, int nOptions) {
     int ignoreCase = nOptions & LOPT_IGNORE_CASE;
-    int** dp = calloc(sizeof (int*), ls + 1);
+    int** dp = calloc(sizeof(dp[0]), ls + 1);
     if (dp == NULL) {
         return 1000;
     }
+    int bAllocFailed = 0;
     for (int i = 0; i < ls + 1; i++) {
         dp[i] = calloc(sizeof(int), lt + 1);
-    }
-    for (int i = 0; i <= ls; i++) {
-        for (int j = 0; j <= lt; j++) {
-            if (i == 0) {
-                dp[i][j] = j;
-            } else if (j == 0) {
-                dp[i][j] = i;
-            } else {
-                dp[i][j] = minimum(dp[i - 1][j - 1]
-                    + costOfSubstitution(s[i - 1], t[j - 1], ignoreCase),
-                    dp[i - 1][j] + 1,
-                    dp[i][j - 1] + 1);
-            }
+        if (dp[i] == NULL) {
+            bAllocFailed = 1;
+            break;
         }
     }
-    int result = dp[ls][lt];
+    int result = 1000;
+    if (!bAllocFailed) {
+        for (int i = 0; i <= ls; i++) {
+            for (int j = 0; j <= lt; j++) {
+                if (i == 0) {
+                    dp[i][j] = j;
+                }
+                else if (j == 0) {
+                    dp[i][j] = i;
+                }
+                else {
+                    dp[i][j] = minimum(dp[i - 1][j - 1]
+                        + costOfSubstitution(s[i - 1], t[j - 1], ignoreCase),
+                        dp[i - 1][j] + 1,
+                        dp[i][j - 1] + 1);
+                }
+            }
+        }
+        result = dp[ls][lt];
+    }
     for (int i = 0; i < ls + 1; i++) {
-        free(dp[i]);
+        if (dp[i] != NULL) {
+            free(dp[i]);
+		}
     }
     free(dp);
     return result;
