@@ -46,8 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A failure to search for very long strings in files was fixed. A no match is now correctly reported and performing
   a repeated search for the same string will work correctly now instead of throwing an exception.
 - some potential bugs fixed causing file handle leaks and possible overflows opening multiple files.
-- memory leaks in the PKS-MacroC compiler fixed
-- fixed potential crash with the debug console.
+- Some memory leaks in the PKS-MacroC compiler were fixed.
+- We fixed a potential crash when using the debug console.
 - An overflow with long literals (bigger than 2^32) in PKS-MacroC was fixed causing those values to become wrong.
 - Auto-indentation could mess up previous lines. Pressing `Enter` in a line of a Dart file where the line contained only a single `}` (closing brace character)
   did duplicate this character for instance.

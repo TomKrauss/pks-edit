@@ -1339,8 +1339,6 @@ static void tabcontrol_openContextMenu(HWND hwnd, int x, int y) {
 		WINFO* wp = ww_getWinfoForHwnd(pPage->tp_hwnd);
 		if (wp) {
 			_selectedWindow = wp;
-			FTABLE* fp = FTPOI(wp);
-			printf(fp->fname);
 			menu_showContextMenu(wp->ww_handle, wp, "editor-tabs", x, y);
 		}
 	}

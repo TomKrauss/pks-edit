@@ -121,7 +121,7 @@ long rsc_wrmacros(int fd,long offset, void* pMacroName)
 				total += offs;
 				int nFlush = offs;
 				offs = 0;
-				if (ft_flushBuffer((int)fd, buf, (int)nFlush, offs) < 1) {
+				if (nFlush == 0 || ft_flushBuffer((int)fd, buf, nFlush, offs) < 1) {
 					total = -1;
 					goto done;
 				}

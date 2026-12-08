@@ -131,7 +131,7 @@ static void arraylist_ensureFits(ARRAY_LIST* pList, size_t nNewsize) {
 			if (nNewCapacity > 2000) {
 				nNewCapacity = nNewCapacity * 5 / 4;
 			} else {
-				nNewCapacity *= 3 / 2;
+				nNewCapacity = nNewCapacity * 3 / 2;
 			}
 		}
 		else {
