@@ -109,6 +109,9 @@ long rsc_wrmacros(int fd,long offset, void* pMacroName)
 	total = 0;
 	maxbytes = 128000;
 	buf = calloc(1, maxbytes);
+	if (buf == NULL) {
+		return -1;
+	}
 	pMacrosAndNamespaces = macro_getNamespacesAndMacros();
 	size_t nMax = (size_t) arraylist_size(pMacrosAndNamespaces);
 

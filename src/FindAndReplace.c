@@ -175,7 +175,7 @@ static int stepback(UCHAR *sp, RE_PATTERN *pPattern, int currcol, int maxLen, RE
 	register int 		i;
 	int				col = 0;
 	int				nLen;
-	char *			brsave[18];
+	char* brsave[18] = { 0 };
 
 	while (regex_match(pPattern, &sp[col], &sp[maxLen], pMatch)) {
 		col = (int)(pMatch->loc2 - sp);
@@ -845,6 +845,7 @@ success:	olen = (int)(match.loc2 - match.loc1);
 		if ((newlen = regex_replaceSearchString(&_currentReplacementPattern, pReplacement,MAXLINELEN, &match)) < 0) {
 			ln_errorLineTooLong();
 			free(pReplacement);
+			pReplacement = NULL;
 			break;
 		}
 		q = pReplacement;
@@ -898,7 +899,10 @@ advance:	if (delta <= 0 && olen <= 0)	/* empty expr. glitch */
 	}
 
 endrep:
-	free(pReplacement);
+	if (pReplacement) {
+		free(pReplacement);
+		pReplacement = NULL;
+	}
 	if (!(query || scope == RNG_ONCE)) {
 		progress_closeMonitor(0);
 	}
