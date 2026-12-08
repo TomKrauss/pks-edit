@@ -124,7 +124,7 @@ static void arraylist_resize(ARRAY_LIST* pList, size_t nNewCapacity) {
 	pList->li_capacity = nNewCapacity;
 }
 
-static void arraylist_ensureFits(ARRAY_LIST* pList, size_t nNewsize) {
+static int arraylist_ensureFits(ARRAY_LIST* pList, size_t nNewsize) {
 	if (nNewsize >= pList->li_capacity) {
 		size_t nNewCapacity = pList->li_capacity;
 		if (nNewCapacity > 200) {
@@ -138,14 +138,18 @@ static void arraylist_ensureFits(ARRAY_LIST* pList, size_t nNewsize) {
 			nNewCapacity *= 2;
 		}
 		arraylist_resize(pList, nNewCapacity);
+		return nNewsize < pList->li_capacity;
 	}
+	return 1;
 }
 
 /*---------------------------
  * Adds one element to the array list (at the end). 
  */
 void arraylist_add(ARRAY_LIST* pList, void* pElement) {
-	arraylist_ensureFits(pList, pList->li_size+1);
+	if (!arraylist_ensureFits(pList, pList->li_size+1)) {
+		return;
+	}
 	buf_t* pBuffer = pList->li_buffer;
 	(*pBuffer)[pList->li_size++] = pElement;
 }
@@ -154,7 +158,9 @@ void arraylist_add(ARRAY_LIST* pList, void* pElement) {
  * Insert one element into the array list (at a given index).
  */
 void arraylist_insertAt(ARRAY_LIST* pList, void* pElement, int nIndex) {
-	arraylist_ensureFits(pList, pList->li_size+1);
+	if (!arraylist_ensureFits(pList, pList->li_size+1)) {
+		return;
+	}
 	buf_t* pBuffer = pList->li_buffer;
 	if (nIndex >= 0 && nIndex < pList->li_size) {
 		memmove(&(*pBuffer)[nIndex + 1], &(*pBuffer)[nIndex], (pList->li_size - nIndex)*sizeof pElement);
@@ -173,6 +179,9 @@ void arraylist_insertAt(ARRAY_LIST* pList, void* pElement, int nIndex) {
  * If it is contained multiple times in the list, remove only the 1st occurrence.
  */
 int arraylist_removeAt(ARRAY_LIST* pList, int idx) {
+	if (idx < 0 || idx >= pList->li_size) {
+		return 0;
+	}
 	buf_t* pBuffer = pList->li_buffer;
 	if (idx < pList->li_size - 1) {
 		memmove((*pBuffer) + idx, (*pBuffer) + idx + 1, (pList->li_size - idx - 1) * sizeof(void*));
@@ -215,7 +224,9 @@ void arraylist_set(ARRAY_LIST* pList, int nIndex, void *pElement) {
 		return;
 	}
 	buf_t* pBuffer = pList->li_buffer;
-	arraylist_ensureFits(pList, nIndex);
+	if (!arraylist_ensureFits(pList, nIndex)) {
+		return;
+	}
 	(*pBuffer)[nIndex] = pElement;
 	if (nIndex >= pList->li_size) {
 		pList->li_size = (size_t)nIndex+1;
