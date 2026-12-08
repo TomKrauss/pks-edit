@@ -156,7 +156,7 @@ long rsc_wrmacros(int fd,long offset, void* pMacroName)
 	}
 	total += offs;
 	if (ft_flushBuffer(fd, buf, (int)offs, 0) < 1) {
-		return -1;
+		total = -1;
 	}
 done: 
 	free(buf);

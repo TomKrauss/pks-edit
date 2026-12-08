@@ -418,7 +418,6 @@ static HBITMAP CreateHBITMAP(IWICBitmapSource* ipBitmap) {
     BITMAPINFO bminfo;
     ZeroMemory(&bminfo, sizeof(bminfo));
     void* pvImageBits = NULL;
-    HDC hdcScreen = GetDC(NULL);
 
     // get image attributes and check for valid image
 
@@ -427,6 +426,7 @@ static HBITMAP CreateHBITMAP(IWICBitmapSource* ipBitmap) {
     if (FAILED(ipBitmap->GetSize(&width, &height)) || width == 0 || height == 0) {
         return NULL;
     }
+    HDC hdcScreen = GetDC(NULL);
 
     const UINT cbStride = width * 4;
     const UINT cbImage = cbStride * height;

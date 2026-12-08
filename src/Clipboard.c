@@ -56,7 +56,7 @@ static void clp_setclipboarddata(HANDLE hMem)
 static HANDLE clp_makebufferhandle(char* whichBuffer, BOOL bExit) {
 	size_t 	size;
 	PASTE *	bp;
-	HANDLE 	hMem;
+	HANDLE 	hMem = 0;
 	char *	lpMem;
 	int  nl = '\n';
 	int  cr = '\r';
@@ -74,6 +74,9 @@ static HANDLE clp_makebufferhandle(char* whichBuffer, BOOL bExit) {
 	}
 	if ((hMem = GlobalAlloc(GHND, (DWORD)size+1)) == 0 ||
 	    (lpMem = GlobalLock(hMem)) == 0) {
+		if (hMem != NULL) {
+			GlobalFree(hMem);
+		}
 		error_showErrorById(IDS_MSGNOSPCE);
 		return 0;
 	}
@@ -103,8 +106,10 @@ EXPORT int clp_setdata(char* whichBuffer, BOOL bExit)
 
 	hMem = clp_makebufferhandle(whichBuffer, bExit);
 
-	/* give away the handle ... */
-	SetClipboardData(CF_TEXT,hMem);
+	/* give away the handle or free it, if we cannot give it away */
+	if (hMem &&!SetClipboardData(CF_TEXT, hMem)) {
+		GlobalFree(hMem);
+	}
 	return 1;
 }
 

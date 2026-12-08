@@ -162,6 +162,12 @@ int EdExecute(long flags, LPSTR cmdline, LPSTR lpWorkingDirectory, LPSTR errfile
 	}
 	if (!CreateProcess(NULL, cmdline, NULL, NULL, TRUE, dwCreationFlags, NULL, lpWorkingDirectory, &si, &pi)) {
 		exec_error(cmdline, (int) GetLastError());
+		if (bProducer) {
+			CloseHandle(hStdout);
+		}
+		if (bConsumer) {
+			CloseHandle(hStdin);
+		}
 		return 0;
 	}
 
