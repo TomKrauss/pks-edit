@@ -1,3 +1,17 @@
+/*
+ * unittest.pkc
+ *
+ * Contains utilities to implement and execute PKS-MacroC test cases.
+ *
+ * author: Tom
+ * created: 2026
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ */
+
+
 namespace unittest;
 
 static int errorCount;
@@ -6,11 +20,11 @@ static int testcaseCount;
 static string currentMethodExecuted;
 
 /**
- * Our PKSMacroC test suite. Tests as well language features like expression evaluation
- * or working with PKSMacroC values as also some primitive functions and operations like
- * sprintf or the like, which are useful in the context of writing PKSMacroC scripts.
+ * Our PKSMacroC test suite. This will by default run every static method named "Test-...".
+ * In the tests run, one may use the Assertion, Fail, and Success messages from this file.
  *
- * Note, that the 1st macro definition in a file may not be static.
+ * @return true - if no tests failed, false otherwise.
+ *
  */
 void Suite() {
 	int assertionCount;
@@ -43,6 +57,7 @@ void Suite() {
 	}
 	t = GetTickCount() - t;
 	println(sprintf("Total test suite execution time is: %d[ms]", t));
+	return errorCount == 0;
 
 }
 
@@ -129,13 +144,18 @@ static void AssertFalse(auto expected, string msg) {
 static void Run-TestCase(string function) {
 	int t = GetTickCount();
 	int nAssertions = successCount + errorCount;
+	string assertions;
 	currentMethodExecuted = function;
 	println(sprintf("\n#################### %D %t: starting test case '%s'...", function));
 	*function();
 	testcaseCount++;
 	t = GetTickCount() - t;
 	nAssertions = (successCount + errorCount)-nAssertions;
-	println(sprintf("Finished with " + nAssertions + " assertions. Total time %d[ms]", t));
+	assertions = "assertion";
+	if (nAssertions > 1) {
+		assertions += "s";
+	}
+	println(sprintf("Finished with " + nAssertions + " " + assertions + ". Total time %d[ms]", t));
 }
 
 

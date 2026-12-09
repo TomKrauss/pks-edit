@@ -186,6 +186,9 @@ static int compiler_compileWithParams(COMPILER_CONFIGURATION* pConfig) {
 			}
 		}
 	}
+	if (bTopLevel) {
+		compile_showSummary(pConfig, pConfig->cb_numberOfErrors, pConfig->cb_numberOfWarnings);
+	}
 	if (bTopLevel && pConfig->cb_dependencies) {
 		arraylist_destroyStringList(pConfig->cb_dependencies);
 	}
@@ -216,7 +219,6 @@ int compiler_compileCurrentDocument() {
 		};
 		config.cb_stream = &cis;
 		int nRet = compiler_compileWithParams(&config);
-		compile_showSummary(&config, config.cb_numberOfErrors, config.cb_numberOfWarnings);
 		return nRet;
 	}
 

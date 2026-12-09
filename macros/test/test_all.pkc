@@ -1,15 +1,34 @@
+/*
+ * test_all.pkc
+ *
+ * Contains the hook to load and run all unit tests defined for PKS-MacroC. Simply compile
+ * this file to start the test cases.
+ *
+ * author: Tom
+ * created: 2026
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ */
+
 namespace test_all;
 
 require "test1";
 require "test_assignment";
 require "test_expressions";
 
+!
+
 /*
  * Aggregates all our PKS-Edit MacroC test files and runs them, when being compiled.
  */
-
 @RunOnCompile()
 void main() {
-	Suite();
+	if (Suite()) {
+		ShowInfoMessage("PKS-Edit MacroC Test Suite ran successfully.");
+	} else {
+		ShowInfoMessage("PKS-Edit MacroC Test Suite ran with errors.");
+	}
 }
 

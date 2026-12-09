@@ -32,6 +32,7 @@
 #include "edctype.h"
 #include "pksmacrocvm.h"
 #include "fileutil.h"
+#include "customcontrols.h"
 
 static const char* consoleFileName = "console.log";
 
@@ -124,6 +125,14 @@ long long macroc_clearConsole() {
 	wp->cachedLineIndex = 0;
 	wp->lpMinln = fp->firstl;
 	render_repaintAllForFile(fp);
+	return 1;
+}
+
+/*
+ * Open the PKS-Edit toast window and show a message from MacroC code.
+ */
+long long macroc_showInfoMessage(char* pszMessage) {
+	cust_createToastWindow(pszMessage);
 	return 1;
 }
 

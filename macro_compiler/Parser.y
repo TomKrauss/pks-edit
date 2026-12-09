@@ -338,6 +338,50 @@ static void parser_newForeachCursor() {
 	YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=_localVariableIndex++});
 }
 
+static void parser_processMethodAnnotations(char* pszMethod) {
+	ANNOTATION* pAnnotation = _currentMethodAnnotations;
+	while(pAnnotation) {
+		if (strcmp("@RunOnCompile", pAnnotation->a_name) == 0) {
+			char* pMethod = (char*)hashmap_get(pAnnotation->a_values, "method");
+			if (pMethod == 0) {
+				pMethod = pszMethod;
+			}
+			yyRunOnCompile(pMethod);
+		}
+		pAnnotation = pAnnotation->a_next;
+	}
+}
+
+static void parser_finalizeMacroDefinition(YYSTYPE *pYyval) {
+	char* pszMacroName = pYyval->ident.s;
+	bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lreturnid,0);
+	bytecode_destroyAutoLabelNamePrefix(lreturnid,0);
+	macro_validateMacroName(pszMacroName, -1, 1);
+	parser_processMethodAnnotations(pszMacroName);
+	YY_EMIT(C_STOP, (GENERIC_DATA){1});
+	_compilerConfiguration->cb_showStatus("Defining macro %.200s",pszMacroName);
+	bytecode_optimizeInstructions(_currentBytecodeBuffer);
+	macro_processAnnotations(&_macroParam, _currentMethodAnnotations);
+	_macroParam.mp_name = pszMacroName;
+	if (_yyCurrentComment == NULL) {
+		_yyCurrentComment = stringbuf_create(512);
+	}
+	_macroParam.mp_comment = stringbuf_getString(_yyCurrentComment);
+	_macroParam.mp_returnType = pYyval->ident.type;
+	_macroParam.mp_numberOfLocalVariables = _localVariableIndex;
+	_macroParam.mp_bytecodeLength = _currentBytecodeBuffer->bb_current - _currentBytecodeBuffer->bb_start;
+	_macroParam.mp_buffer = _currentBytecodeBuffer->bb_start;
+	_macroParam.mp_scope = pYyval->ident.scope;
+	_macroParam.mp_sourceFile = yy_getCurrentInputFilename();
+	_macroParam.mp_namespaceIdx = _currentNamespaceIndex;
+	_compilerConfiguration->cb_insertNewMacro(&_macroParam);
+	memset(&_macroParam, 0, sizeof _macroParam);
+	freeident(&pYyval->ident);
+	stringbuf_reset(_yyCurrentComment);
+	bytecode_closeOpenLabels();
+	finalize_macroDefinition();
+}
+
 static void parser_processNativeMethodAnnotations(char** pszLib, char** pszMacroCName, char** pszSignature) {
 	*pszLib = 0;
 	*pszMacroCName = 0;
@@ -348,20 +392,6 @@ static void parser_processNativeMethodAnnotations(char** pszLib, char** pszMacro
 			*pszLib = (char*)hashmap_get(pAnnotation->a_values, "lib");
 			*pszMacroCName = (char*)hashmap_get(pAnnotation->a_values, "name");
 			*pszSignature = (char*)hashmap_get(pAnnotation->a_values, "signature");
-		}
-		pAnnotation = pAnnotation->a_next;
-	}
-}
-
-static void parser_processMethodAnnotations(char* pszMethod) {
-	ANNOTATION* pAnnotation = _currentMethodAnnotations;
-	while(pAnnotation) {
-		if (strcmp("@RunOnCompile", pAnnotation->a_name) == 0) {
-			char* pMethod = (char*)hashmap_get(pAnnotation->a_values, "method");
-			if (pMethod == 0) {
-				pMethod = pszMethod;
-			}
-			yyRunOnCompile(pMethod);
 		}
 		pAnnotation = pAnnotation->a_next;
 	}
@@ -401,24 +431,21 @@ file_structure: {
 					YYACCEPT;
 				}
 			}
-			global_declarations 
-			header_delimiter 
-			macro_definitions {
+			global_declarations {
 				finalize_header();
 			}
+			header_delimiter
+			macro_definitions
 
 header_delimiter:
-			| '!'
+			| '!' header_delimiter
 
 macro_definitions: 
-			| element_with_annotations macro_definitions 
+			| macro_definitions element_with_annotations  
 
 element_with_annotations:
-			annotations macro_or_native_function
-
-macro_or_native_function:
-			native_function_definition ';' 
-			| macro_definition
+			annotations native_function_definition ';'
+			| annotations macro_definition
 
 namespace:  {
 				_currentNamespaceIndex = macro_lookupNamespace(MACRO_NAMESPACE_DEFAULT);
@@ -688,32 +715,7 @@ native_function_definition:
 
 macro_definition: { init_macroDefinition(); } 
 				macrostart block {
-				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lreturnid,0);
-				bytecode_destroyAutoLabelNamePrefix(lreturnid,0);
-				macro_validateMacroName($2.ident.s, -1, 1);
-				parser_processMethodAnnotations($2.ident.s);
-				YY_EMIT(C_STOP, (GENERIC_DATA){1});
-				_compilerConfiguration->cb_showStatus("Defining macro %.200s",$2.ident.s);
-				bytecode_optimizeInstructions(_currentBytecodeBuffer);
-				macro_processAnnotations(&_macroParam, _currentMethodAnnotations);
-				_macroParam.mp_name = $2.ident.s;
-				if (_yyCurrentComment == NULL) {
-					_yyCurrentComment = stringbuf_create(512);
-				}
-				_macroParam.mp_comment = stringbuf_getString(_yyCurrentComment);
-				_macroParam.mp_returnType = $2.ident.type;
-				_macroParam.mp_numberOfLocalVariables = _localVariableIndex;
-				_macroParam.mp_bytecodeLength = _currentBytecodeBuffer->bb_current - _currentBytecodeBuffer->bb_start;
-				_macroParam.mp_buffer = _currentBytecodeBuffer->bb_start;
-				_macroParam.mp_scope = $2.ident.scope;
-				_macroParam.mp_sourceFile = yy_getCurrentInputFilename();
-				_macroParam.mp_namespaceIdx = _currentNamespaceIndex;
-				_compilerConfiguration->cb_insertNewMacro(&_macroParam);
-				memset(&_macroParam, 0, sizeof _macroParam);
-				freeident(&$2.ident);
-				stringbuf_reset(_yyCurrentComment);
-				bytecode_closeOpenLabels();
-				finalize_macroDefinition();
+				parser_finalizeMacroDefinition(&$2);
 			} 
 
 block:		'{' var_decls stmntlist closing_brace

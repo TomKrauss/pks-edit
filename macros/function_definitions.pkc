@@ -1457,6 +1457,12 @@ native int macroc_println(string stringToPrint);
 native int macroc_clearConsole();
 
 /*
+ * Show the given message in the PKS-Edit toast bar.
+ */
+@Method(name="ShowInfoMessage")
+native int macroc_showInfoMessage(string stringToShow);
+
+/*
  * Upper case a string and return upper case result.
  */
 @Method(name="toupper", signature="ss")

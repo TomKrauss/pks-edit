@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `float[]` arrays are now partially supported in PKS-MacroC. Before, defining a float array worked
   but gave wrong results. Note, that in this case the internal precision, which can be used is C float
   rather than C double for now.
+- The new PKS-MacroC method `ShowInfoMessage` allows showing a message in the PKS-Edit toast bar.
 
 ### Improved
 - HTML Rendering improved: block level tags with style annotation are now correctly rendered with 
