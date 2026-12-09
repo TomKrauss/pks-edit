@@ -281,6 +281,9 @@ static void parser_emitPushVariable(struct tagPARSE_IDENTIFIER* pIdent) {
 }
 
 static void parser_defineVariable(const char* pszName, SYMBOL_TYPE sType, intptr_t tVal, int arraySize) {
+	if (pszName == NULL) {
+		return;
+	}
 	if (arraySize < 0) {
 		yyerror("Illegal negative array size %d", arraySize);
 	}
@@ -550,9 +553,15 @@ variable_identifier:
 				$$.ident.heapIndex = _localVariableIndex;
 				$$.ident.isLocalVar = !_bInHeader;
 			}
+			| T_VARIABLE {
+				yyerror("Illegal redefinition of variable %s.", $1.ident.s);
+				freeident(&$1.ident);
+				$$.ident.s = NULL;
+				$$.ident.stringIsAlloced = 0;
+			}
 			| T_NUM {
 				$$.ident = $1.ident;
-				$$.ident.s = "#dummy";
+				$$.ident.s = NULL;
 				$$.ident.stringIsAlloced = 0;
 				yyerror("Cannot redefine constant / cannot use number as variable identifier.");
 			}
@@ -568,7 +577,6 @@ variable_reference:
 				// auto-correct by introducing variable
 				sym_createSymbol(_currentIdentifierContext, $1.ident.s, _bInHeader ? S_VARIABLE : S_LOCAL_VARIABLE, PKS_VT_NUMBER, (GENERIC_DATA) {0}, 0);
 				freeident(&$1.ident);
-				$$.ident = $1.ident;
 			}
 
 /*-- MACROS -----------------------------------------------------*/
@@ -883,6 +891,7 @@ value:		T_VARIABLE {
 			| T_IDENT {
 				yyerror("Undefined identifier %s", $1.ident.s);
 				parser_emitPushVariable(&$1.ident);
+				freeident(&$1.ident);
 				$$.ident.type = PKS_VT_STRING;  
 			}
 
