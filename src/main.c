@@ -82,8 +82,6 @@ static HSZ		hszDDEService;
 
 #define	MAXCONTEXT		3
 
-static HMENU	hDefaultMenu;
-
 static char   szStatusClass[] = "StatusWin";
 
 int		_runInteractive = TRUE;
@@ -244,7 +242,7 @@ static BOOL InitInstance(LPSTR lpCmdLine) {
 	if (GetConfiguration()->themeName[0]) {
 		theme_setCurrent(GetConfiguration()->themeName);
 	}
-	hDefaultMenu = menu_createMenubar();
+	HMENU hDefaultMenu = menu_createMenubar();
 	hwndMain = mainframe_open(hDefaultMenu);
 	 
 	DragAcceptFiles(hwndMain, TRUE);

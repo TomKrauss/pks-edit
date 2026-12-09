@@ -49,7 +49,7 @@ extern BOOL op_defineOption(WINFO* wp, long nFlag);
  * tries to insert the first "available free" menmonic spot.
  */
 static void menu_determineLabelWithMnemonic(char* pszLabel, MENU_ITEM_DEFINITION* pMenu, char* pszCharsWithMnemonics, BOOL bSubmenu) {
-	char szTemp[128];
+	char szTemp[128] = "";
 	const char* pszSource;
 	pszSource = szTemp;
 	BOOL bMnemonicAssigned = FALSE;
@@ -155,6 +155,9 @@ static int menu_appendMacroEntries(WINFO* wp, HMENU hMenu, int wItemIndex, const
 			bFirst = FALSE;
 		}
 		macro_getLabelFor(mp, szLabel, sizeof szLabel);
+		if (strlen(szLabel) > 80) {
+			strcpy(szLabel + 80, "...");
+		}
 		AppendMenu(hMenu, MF_STRING, (UINT_PTR)((CMD_MACRO << 12) + i), szLabel);
 		nItems++;
 		menu_enableItem(wp, hMenu, wItemIndex + nItems, CMD_MACRO, i);
@@ -292,11 +295,16 @@ void menu_refreshLanguageInMenubar(HWND hwndMain) {
 }
 
 /*
- * Create the main application menu bar from the actionbinding definitions loaded before.
+ * Refresh the application menu bar from the actionbinding definitions loaded before.
  */
-HMENU menu_createMenubar() {
+static HMENU mainMenuBar;
+void menu_refreshMenubar() {
+	HMENU hMenuBar = mainMenuBar;
+	if (hMenuBar == NULL) {
+		return;
+	}
+	menu_removeAllItems(hMenuBar);
 	char charsWithMnemonic[256];
-	HMENU hMenuBar = CreateMenu();
 	MENU_ITEM_DEFINITION* pMenu = bindings_getMenuBarFor(DEFAULT_ACTION_CONTEXT);
 	memset(charsWithMnemonic, 0, sizeof charsWithMnemonic);
 	while (pMenu) {
@@ -307,14 +315,22 @@ HMENU menu_createMenubar() {
 		AppendMenu(hMenuBar, MF_POPUP, (UINT_PTR)hMenu, szLabel);
 		pMenu = pMenu->mid_next;
 	}
+}
+
+/*
+ * Create the main application menu bar from the actionbinding definitions loaded before.
+ */
+HMENU menu_createMenubar() {
+	mainMenuBar = CreateMenu();
+	menu_refreshMenubar();
 	if (!theme_getCurrent()->th_isDarkMode && !theme_getCurrent()->th_isWinTheme) {
 		MENUINFO mi = { 0 };
 		mi.cbSize = sizeof(mi);
 		mi.fMask = MIM_BACKGROUND | MIM_APPLYTOSUBMENUS;
 		mi.hbrBack = theme_getDialogBackgroundBrush();
-		SetMenuInfo(hMenuBar, &mi);
+		SetMenuInfo(mainMenuBar, &mi);
 	}
-	return hMenuBar;
+	return mainMenuBar;
 }
 
 /*

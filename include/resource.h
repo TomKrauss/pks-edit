@@ -17,10 +17,8 @@
 # ifndef RESOURCE_H
 
 #define	MAX_ENTITIES			16
-#define	RS_VERSION				0x00000901L
+#define	RS_VERSION				0x00000902L
 #define RSC_NAMELEN				10
-
-typedef unsigned short OFFSET;
 
 typedef struct tagRSCTABLE  {
 	struct		tagRSCTABLE *rt_next;
@@ -31,15 +29,21 @@ typedef struct tagRSCTABLE  {
 } RSCTABLE;
 
 typedef struct tagENTITY {
-	char		en_typ[RSC_NAMELEN];	/* type name: KEYS, MACROS, ... */
-	char		en_name[RSC_NAMELEN];	/* for named entities: key tables... */
-	OFFSET	en_offset;
-	OFFSET	en_size;
+	char		en_typ[RSC_NAMELEN];	/* type name: currently always MACROS, ... */
+	char		en_name[RSC_NAMELEN];	/* currently unused */
+	size_t		en_offset;				/* offset of the data in the resource file */ 
+	size_t		en_size;				/* size of the data in the resource file */
 } ENTITY;
 
+/*------------------------------------------------------------
+ * The resource file header structure. PKS Edit resource files support the storage of multiple resource types in a single file. 
+ * Each resource type is identified by a 10 character type name. Each resource type may have multiple named entities, 
+ * each identified by a 10 character name. Currently, the only resource type supported is "MACROS" which contains all 
+ * macro definitions and their associated byte codes.
+ */ 
 typedef struct tagRSCHEADER {
-	long 	rs_version;
-	long		rs_size;
+	long 		rs_version;
+	size_t		rs_size;
 	unsigned	rs_hdrsize;
 	unsigned	rs_nentities;
 	ENTITY	rs_ent[MAX_ENTITIES];
@@ -57,8 +61,9 @@ typedef struct tagRSCFILE {
 
 extern RSCFILE*	rsc_open(char *fn, int mode);
 extern int 		rsc_close(RSCFILE *rp);
-extern int 		rsc_load(RSCFILE *rp, char *itemtyp, char *itemname, char *(*cnvfunc)());
+extern int 		rsc_load(RSCFILE *rp, char *itemtyp, char *(*cnvfunc)());
 extern int		rsc_create(char* fname, int trunc);
+
 /*------------------------------------------------------------
  * rsc_wrmacros()
  * Write out the given macros to an offset, given the buffer of the macro byte
@@ -67,7 +72,7 @@ extern int		rsc_create(char* fname, int trunc);
  */
 extern long rsc_wrmacros(int fd, long offset, void* pMacroName);
 
-extern int rsc_put(int fd, char* itemtyp, char* itemname, int replace,
+extern int rsc_put(int fd, char* itemtyp, int replace,
 	long (*wrfunc)(int, long, void* pParam), void* pParam);
 
 /*--------------------------------------------------------------------------

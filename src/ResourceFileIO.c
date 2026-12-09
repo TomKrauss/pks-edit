@@ -34,15 +34,15 @@ extern char	*_selectedMacro;
 
 typedef struct tagMACRODATA  {
 	char			cmdbyte;
-	unsigned char	namelen;			// including 0byte
+	unsigned char	namelen;			// currently unused
 	unsigned char   namespaceIdx;		// The index of the associated namespace
 	unsigned char	numberOfLocalVars;	// The number of local variables.
 	unsigned char	returnType;			// Return type of a macro.
-	unsigned short	commentlen;			// including 0byte
+	unsigned short	commentlen;			// currently unused
 	int				macroScope;			// The scope of the macro.
-	int				actionFlags;	// Logical condition on when the macro is enabled.
+	int				actionFlags;		// Logical condition on when the macro is enabled.
 	int				bytecodeLength;
-	unsigned char   name[2];
+	unsigned char   name[2];			// The name of the macro including terminating 0-byte. Comment follows.
 } MACRODATA;
 
 /*------------------------------------------------------------
@@ -57,12 +57,14 @@ char *rsc_rdmacros(char *name, unsigned char *p, unsigned char *pend)
 
 	do {
 		pMacroData = (MACRODATA*) p;
-		pComment = &pMacroData->name[0] + pMacroData->namelen;
-		pBufferStart  = pComment+ pMacroData->commentlen;
+		pComment = pMacroData->name + strlen(pMacroData->name) + 1;
+		size_t nCommentLen = strlen((char*)pComment) + 1;
+		pBufferStart = pComment + nCommentLen;
 		len = pMacroData->bytecodeLength;
 		p = &pBufferStart[len];
-		if (p > pend)
+		if (p > pend) {
 			break;
+		}
 		MACRO_PARAM param = {
 			.mp_name = pMacroData->name,
 			.mp_comment = pComment,
@@ -118,12 +120,13 @@ long rsc_wrmacros(int fd,long offset, void* pMacroName)
 	for (i = 0; i < nMax; i++) {
 		mp = arraylist_get(pMacrosAndNamespaces, (int)i);
 		if (pMacroName == 0 || strcmp(pMacroName, MAC_NAME(mp)) == 0) {
-			size_t nCommentlen = mp->mc_comment ? (size_t)strlen(mp->mc_comment) + 1 : 0;
-			if (nCommentlen > 65535) {
-				total = -1;
-				goto done;
+			size_t namelen = strlen(MAC_NAME(mp)) + 1;
+			char* pComment = mp->mc_comment;
+			if (pComment == NULL) {
+				pComment = "";
 			}
-			size_t nMacroSize = sizeof(MACRODATA) + mp->mc_bytecodeLength + nCommentlen;
+			size_t nCommentlen = (size_t)strlen(pComment) + 1;
+			size_t nMacroSize = sizeof(MACRODATA) + mp->mc_bytecodeLength + namelen + nCommentlen;
 			size_t nNewOffs = offs + nMacroSize;
 			if (nNewOffs >= maxbytes) {
 				total += offs;
@@ -136,19 +139,15 @@ long rsc_wrmacros(int fd,long offset, void* pMacroName)
 			}
 			pMacroData = (MACRODATA *) &buf[offs];
 			pMacroData->cmdbyte = mp->mc_isNamespace ? CMD_NAMESPACE : CMD_MACRO;
-			pMacroData->namelen = (unsigned char)strlen(MAC_NAME(mp))+1;
-			pMacroData->commentlen = (unsigned short) nCommentlen;
 			pMacroData->namespaceIdx = mp->mc_namespaceIdx;
 			pMacroData->returnType = mp->mc_returnType;
 			pMacroData->macroScope = mp->mc_scope;
 			pMacroData->actionFlags = mp->mc_actionFlags;
 			pMacroData->numberOfLocalVars = mp->mc_numberOfLocalVars;
 			strcpy(pMacroData->name, mp->mc_name);
-			comment = &pMacroData->name[pMacroData->namelen];
-			if (mp->mc_comment) {
-				strcpy(comment, mp->mc_comment);
-			}
-			datap = comment+pMacroData->commentlen;
+			comment = &pMacroData->name[namelen];
+			strcpy(comment, pComment);
+			datap = comment+nCommentlen;
 			pMacroData->bytecodeLength = mp->mc_bytecodeLength;
 			memmove(datap, mp->mc_bytecodes, mp->mc_bytecodeLength);
 			offs += (mp->mc_bytecodeLength + (size_t)(datap-(unsigned char *)pMacroData));
@@ -167,7 +166,7 @@ done:
 /*--------------------------------------------------------------------------
  * rsc_loadheader()
  */
-int rsc_loadheader(int fd, RSCHEADER *hp)
+static int rsc_loadheader(int fd, RSCHEADER *hp)
 {
 	Fseek(0L,fd,SEEK_SET);
 
@@ -185,7 +184,7 @@ int rsc_loadheader(int fd, RSCHEADER *hp)
 /*--------------------------------------------------------------------------
  * rsc_finditem()
  */
-int rsc_finditem(int startitem, char *itemtyp, char *itemname, RSCHEADER *hp)
+static int rsc_finditem(int startitem, char *itemtyp, RSCHEADER *hp)
 {
 	int 		i;
 	ENTITY	*ep;
@@ -195,8 +194,7 @@ int rsc_finditem(int startitem, char *itemtyp, char *itemname, RSCHEADER *hp)
 			return -1;
 		}
 		ep = &hp->rs_ent[i];
-		if (strcmp(itemtyp,ep->en_typ) == 0 &&
-		    (itemname == 0 || strcmp(ep->en_name,itemname) == 0)) {
+		if (strcmp(itemtyp,ep->en_typ) == 0) {
 			return i;
 		}
 	}
@@ -205,12 +203,12 @@ int rsc_finditem(int startitem, char *itemtyp, char *itemname, RSCHEADER *hp)
 /*--------------------------------------------------------------------------
  * rsc_seektoitem()
  */
-int rsc_seektoitem(int fd, int startitem, char *itemtyp, char *itemname, RSCHEADER *hp)
+static int rsc_seektoitem(int fd, int startitem, char *itemtyp, RSCHEADER *hp)
 {
 	int  i;
 
-	if ((i = rsc_finditem(startitem,itemtyp,itemname,hp)) >= 0) {
-		Fseek(hp->rs_ent[i].en_offset,fd,SEEK_SET);
+	if ((i = rsc_finditem(startitem,itemtyp,hp)) >= 0) {
+		Fseek((long)hp->rs_ent[i].en_offset,fd,SEEK_SET);
 		return i;
 	}
 	return -3;
@@ -219,30 +217,32 @@ int rsc_seektoitem(int fd, int startitem, char *itemtyp, char *itemname, RSCHEAD
 /*--------------------------------------------------------------------------
  * rsc_find()
  */
-int rsc_find(int fd, char *itemtyp, char *itemname, RSCHEADER *hp)
+static int rsc_find(int fd, char *itemtyp, RSCHEADER *hp)
 {
 	int	i;
 
 	if ((i = rsc_loadheader(fd,hp)) < 0)
 		return i;
 
-	return rsc_seektoitem(fd, 0, itemtyp, itemname, hp);
+	return rsc_seektoitem(fd, 0, itemtyp, hp);
 }
 
 /*--------------------------------------------------------------------------
  * rsc_put()
  */
-int rsc_put(int fd, char *itemtyp, char *itemname, int replace, 
+int rsc_put(int fd, char *itemtyp, int replace, 
 		  long (*wrfunc)(int ,long ,void* pParam), void* pParam)
 {
 	long 		size;
 	long		offset = 0;
 	int  		nItem = 0;
 	int			ret = 1;
-	RSCHEADER	h;
+	RSCHEADER	h = {
+		.rs_version = RS_VERSION,
+	};
 	ENTITY *	ep;
 
-	if ((nItem = rsc_find(fd, itemtyp, itemname, &h)) < 0) {
+	if ((nItem = rsc_find(fd, itemtyp, &h)) < 0) {
 		nItem = h.rs_nentities++;
 		offset = Fseek(0L,fd,SEEK_END);
 	} else if (!replace) {
@@ -257,13 +257,10 @@ int rsc_put(int fd, char *itemtyp, char *itemname, int replace,
 
 	ep = &h.rs_ent[nItem];
 	strcpy(ep->en_typ,itemtyp);
-	if (itemname)
-		strcpy(ep->en_name,itemname);
-	else
-		ep->en_name[0] = 0;
-	ep->en_offset = (unsigned short) offset;
-	ep->en_size = (unsigned short) size;
-	h.rs_size += size;
+	ep->en_name[0] = 0;
+	ep->en_offset = (size_t)offset;
+	ep->en_size = (size_t)size;
+	h.rs_size += (size_t)size;
 
 	Fseek(0L,fd,SEEK_SET);
 
@@ -280,20 +277,21 @@ int rsc_put(int fd, char *itemtyp, char *itemname, int replace,
 int rsc_create(char *fname, int trunc)
 {
 	int		fd;
-	RSCHEADER	h;
+	RSCHEADER	h = {
+		.rs_size = sizeof h,
+		.rs_hdrsize = sizeof h,
+		.rs_version = RS_VERSION,
+		.rs_nentities = 0
+	};
 
 	if (!trunc) {
 		if ((fd = Fopen(fname,OF_READWRITE)) > 0)
 			return fd;
 	}
-	if ((fd = Fcreate(fname,0)) < 0)
+	if ((fd = Fcreate(fname, 0)) < 0) {
 		return fd;
+	}
 
-	memset(&h,0,sizeof h);
-
-	h.rs_version = RS_VERSION;
-	h.rs_nentities = 0;
-	h.rs_size = h.rs_hdrsize = sizeof h;
 	if (Fwrite(fd,sizeof h,&h) < 0) {
 		Fclose(fd);
 		return -1;
@@ -355,7 +353,7 @@ int rsc_close(RSCFILE *rp)
  * itemname to (char*)0 indicates: enumerate loading for all
  * subtypes
  */
-int rsc_load(RSCFILE *rp, char *itemtyp, char *itemname, char *(*cnvfunc)())
+int rsc_load(RSCFILE *rp, char *itemtyp, char *(*cnvfunc)())
 {
 	char	*p;
 	ENTITY	*ep;
@@ -364,20 +362,20 @@ int rsc_load(RSCFILE *rp, char *itemtyp, char *itemname, char *(*cnvfunc)())
 
 	nItem = 0;
 
-	while((nItem = rsc_seektoitem(rp->rf_fd, nItem, itemtyp, itemname, rp->rf_hdr)) >= 0) {
+	while((nItem = rsc_seektoitem(rp->rf_fd, nItem, itemtyp, rp->rf_hdr)) >= 0) {
 		ep = &rp->rf_hdr->rs_ent[nItem];
 		if ((p = malloc(ep->en_size)) == 0) {
 			return 0;
 		}
 
-		if (Fread(rp->rf_fd,ep->en_size,p) == ep->en_size) {
+		if (Fread(rp->rf_fd,(UINT)ep->en_size,p) == ep->en_size) {
 			ret = (*cnvfunc)(ep->en_name,p,p+ep->en_size) ? 1 : 0;
 		} else {
 			ret = 0;
 		}
 
 		free(p);
-		if (!ret || itemname)
+		if (!ret)
 			break;
 
 		nItem++;

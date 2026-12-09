@@ -21,6 +21,7 @@
 #include "actionbindings.h"
 #include "linkedlist.h"
 #include "jsonparser.h"
+#include "menu.h"
 #include "hashmap.h"
 #include "arraylist.h"
 #include "fontawesome.h"
@@ -526,6 +527,7 @@ static int bindings_loadFromFile(const char* pszFilename) {
 		pB = _menu;
 		bindings_mergeMenuDefinitions(_menu);
 		ll_destroy(&definitions.keys, NULL);
+		menu_refreshMenubar();
 		return 1;
 	}
 	return 0;

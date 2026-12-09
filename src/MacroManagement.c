@@ -291,7 +291,7 @@ static int macro_writeMacroBindingsToFile(int whichresource, char *name)
 		_selectedMacroName = 0;
 
 	if (whichresource & (RSC_MACROS|RSC_SINGLEMACRO)) {
-		if (rsc_put(fd,"MACROS","",0,rsc_wrmacros,_selectedMacroName) == 0) {
+		if (rsc_put(fd,"MACROS", 0, rsc_wrmacros,_selectedMacroName) == 0) {
 			error_showErrorById(IDS_MSGMACROS_TOO_BIG);
 			ret = 0;
 			goto done;
@@ -381,9 +381,10 @@ int macro_readCompiledMacroFile(char *fn) {
 
 	if (fn && (rp = rsc_open(fn,RSC_O_READ)) != 0) {
 		/* load macros */
-		if (!rsc_load(rp, "MACROS", "", rsc_rdmacros)) {
+		if (!rsc_load(rp, "MACROS", rsc_rdmacros)) {
 			error_showErrorById(IDS_MSGBADMACFORMAT);
 			rsc_close(rp);
+			bindings_loadActionBindings();
 			return 0;
 		}
 
@@ -532,9 +533,10 @@ int macro_insertNewMacro(MACRO_PARAM *mpParam)
 long long macro_readWriteWithFileSelection(int wrflag) {
 	char *fn;
 
-	FILE_SELECT_PARAMS params;
-	params.fsp_saveAs = wrflag;
-	params.fsp_optionsAvailable = FALSE;
+	FILE_SELECT_PARAMS params = {
+		.fsp_saveAs = wrflag,
+		.fsp_optionsAvailable = FALSE
+	};
 	if ((fn = fsel_selectFileWithOptions(&_seqfsel,(wrflag) ? CMD_WRITE_MACROS : CMD_READ_MACROS, &params)) == 0) {
 		return 0;
 	}
@@ -612,7 +614,10 @@ int macro_executeByName(char *name) {
 	if (!name || !name[0]) {
 		return 0;
 	}
-	MACROREF macref;
+	MACROREF macref = {
+		.typ = CMD_MACRO,
+		.index = -1
+	};
 	int i;
 	if (name[0] == '@') {
 		macref.typ = CMD_CMDSEQ;

@@ -49,6 +49,11 @@ extern void menu_refreshLanguageInMenubar(HWND hwndMain);
 extern HMENU menu_createMenubar();
 
 /*
+ * Refresh the main application menu bar from the actionbinding definitions loaded before.
+ */
+extern void menu_refreshMenubar();
+
+/*
  * Updates a popup of the menu bar every time the popup is opened.
  */
 extern void menu_updateMenubarPopup(HMENU hMenu);

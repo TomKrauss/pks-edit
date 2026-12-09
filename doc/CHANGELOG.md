@@ -30,13 +30,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in particular a new file template for PKS-MacroC files was added. 
 - `navigation_patterns` support now the usage of a `filenameExpansionPattern` allowing to navigate into files 
   with a modified file name - derived from the matched pattern (e.g. `%s.pkc` will add an extension to the matched pattern).
+- Limitations regarding the maximum length of a comment or name of a PKS-MacroC method when saving and reading macros
+  have been eliminated.
 
 ### Changed
 - Arrays coerced to strings will now be joined enclosed in '[' and ']' to consistently 
   print nested arrays as well. In order to create a joined string of the elements not enclosed in
   '[' and ']', one may use the new PKS-MacroC method `join` instead.
+- The format of the `.mac` macro files has changed. If you try to load a macro file (from an old PKS_SYS directory)
+  with a new PKS Edit version you will see an error popping up `A corrupted macro file was detected.`.
 
 ### Fixed
+- After reading a macro file, the macro menu did not update any more correctly, if new macros were defined.
+  This problem was fixed.
 - A crash potentially saving huge macros with e.g. long comments was fixed.
 - fixed illegal state after deleting last non empty line in a file with delete line.
 - Window Activation when restoring history file was sometimes wrong in combination with Wysiwyg windows.
