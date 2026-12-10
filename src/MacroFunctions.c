@@ -15,6 +15,7 @@
  */
 
 #include <windows.h>
+#include <CommCtrl.h>
 #include <stdio.h>
 #include <Shlwapi.h>
 #include <corecrt_io.h>
@@ -22,6 +23,7 @@
 #include "documentmodel.h"
 #include "mainframe.h"
 #include "winfo.h"
+#include "jsonparser.h"
 #include "pathname.h"
 #include "textblocks.h"
 #include "findandreplace.h"
@@ -131,9 +133,27 @@ long long macroc_clearConsole() {
 /*
  * Open the PKS-Edit toast window and show a message from MacroC code.
  */
-long long macroc_showInfoMessage(char* pszMessage) {
-	cust_createToastWindow(pszMessage);
-	return 1;
+PKS_VALUE macroc_showInfoMessage(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	if (!macroc_expectNumberOfArgs(1, nArgs, "ShowInfoMessage") || pValues[0].pkv_type != PKS_VT_STRING) {
+		return (PKS_VALUE) {
+			.pkv_type = PKS_VT_BOOLEAN,
+			.pkv_data.booleanValue = 0
+		};
+	}
+	const char* pszMessage = memory_accessString(pValues[0]);
+	COLORREF color = CLR_DEFAULT;
+	if (nArgs > 1) {
+		if (pValues[1].pkv_type == PKS_VT_NUMBER) {
+			color = (COLORREF)pValues[1].pkv_data.longValue;
+		} else if (pValues[1].pkv_type == PKS_VT_STRING) {
+			color = json_convertColor(memory_accessString(pValues[1]));
+		}
+	}
+	cust_createToastWindow(pszMessage, color);
+	return (PKS_VALUE) {
+		.pkv_type = PKS_VT_BOOLEAN,
+		.pkv_data.booleanValue = 1
+	};
 }
 
 /*

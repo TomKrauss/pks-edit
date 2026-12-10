@@ -89,7 +89,7 @@ extern void cust_drawListBoxRowWithIcon(HDC hdc, RECT* rcp, HICON hIcon, char* p
 /*
  * Create a toast window and show the passed text.
  */
-extern HWND cust_createToastWindow(char* pszText);
+extern HWND cust_createToastWindow(const char* pszText, COLORREF color);
 
 /*
  * Select one of the pre-defined postfix icons for a labeled window.

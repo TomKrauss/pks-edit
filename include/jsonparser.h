@@ -106,7 +106,7 @@ extern int json_parse(const char* pszFilename, BOOL extensionSupported, void* pT
 /*
  * Convert a (CSS) color specification from the JSON file.
  */
-extern COLORREF json_convertColor(char* pszString);
+extern COLORREF json_convertColor(const char* pszString);
 
 /*
  * Write out an object with a given set of mapping rules in JSON format.

@@ -6,8 +6,9 @@ void TestFloatArray() {
 	float[] myArray = ["a", "b", "c"];
 	float result;
 	auto[] extracted;
-
 	range r = 2..-6..-2;
+
+	ShowInfoMessage("PKS-Edit MacroC Test Suite ran successfully.", "turquoise");
 	println("" + bigValue);
 	println(size(r));
 	println(fold(r, 0));

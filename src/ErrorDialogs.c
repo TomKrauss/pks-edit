@@ -199,7 +199,7 @@ void error_displayErrorToast(const char* fmt, va_list ap) {
 	st_setStatusLineMessage(szBuf);
 
 	if (_startupComplete && bShowToast && (GetConfiguration()->options & O_SHOW_MESSAGES_IN_SNACKBAR) != 0) {
-		cust_createToastWindow(szBuf);
+		cust_createToastWindow(szBuf, CLR_DEFAULT);
 	}
 }
 

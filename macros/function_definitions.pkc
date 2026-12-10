@@ -1458,9 +1458,13 @@ native int macroc_clearConsole();
 
 /*
  * Show the given message in the PKS-Edit toast bar.
+ * @param stringToShow this parameter is the string to display, which is mandatory.
+ * @param color an optional color specification. Either a hexadecimal value or a string
+ * specifying colors as in a PKS-Edit JSON config file (allowing for HTML color shortcuts and #... syntax).
+ * @return true, if the method is successful, false otherwise.
  */
 @Method(name="ShowInfoMessage")
-native int macroc_showInfoMessage(string stringToShow);
+native boolean macroc_showInfoMessage(string stringToShow, auto color);
 
 /*
  * Upper case a string and return upper case result.

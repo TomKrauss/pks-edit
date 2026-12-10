@@ -494,7 +494,13 @@ WS		[ \t]
 					if (!_yyCurrentComment) {
 						_yyCurrentComment = stringbuf_create(512);
 					}
-					stringbuf_appendString(_yyCurrentComment, yytext+3);
+					int index = 3;
+					while (yytext[index] == ' ') {
+						index++;
+					}
+					if (yytext[index]) {
+						stringbuf_appendString(_yyCurrentComment, yytext+index);
+					}
 				}
 			}
 {WS}		{	;	}

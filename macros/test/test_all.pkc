@@ -26,7 +26,7 @@ require "test_expressions";
 @RunOnCompile()
 void main() {
 	if (Suite()) {
-		ShowInfoMessage("PKS-Edit MacroC Test Suite ran successfully.");
+		ShowInfoMessage("PKS-Edit MacroC Test Suite ran successfully.", 0x00FF00);
 	} else {
 		ShowInfoMessage("PKS-Edit MacroC Test Suite ran with errors.");
 	}

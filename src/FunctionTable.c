@@ -326,7 +326,7 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*174*/  EdOpenExplorerInCurrentDirectory, -1, EW_NEEDSCURRF, "EdOpenExplorerInCurrentDirectory", NULL,  "i" },
 {/*175*/macroc_join, -1, 0, "join", NULL, "P" },
 {/*176*/macroc_fold, -1, 0, "fold", NULL, "P" },
-{/*177*/macroc_showInfoMessage, -1, 0, "ShowInfoMessage", NULL, "is" },
+{/*177*/macroc_showInfoMessage, -1, 0, "ShowInfoMessage", NULL, "P" },
 0
 };
 

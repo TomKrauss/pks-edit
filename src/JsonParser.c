@@ -200,7 +200,7 @@ CSS_COLOR _cssColors[] = {
 /*
  * Convert a (CSS) color specification from the JSON file. 
  */
-COLORREF json_convertColor(char* pszString) {
+COLORREF json_convertColor(const char* pszString) {
 	if (pszString[0] == '#') {
 		long l = (long)string_convertToLongBase16(pszString + 1);
 		return RGB((l >> 16) & 0xFF, (l >> 8) & 0xFF, l & 0xFF);

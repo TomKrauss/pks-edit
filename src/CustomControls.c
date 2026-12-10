@@ -37,6 +37,9 @@
 #define GWW_POSTFIX_ICON	GWW_ICON2+sizeof(HICON)
 #define GWW_LABELED_EXTRA	GWW_POSTFIX_ICON+sizeof(HICON)
 
+#define GWW_TOAST_COLOR		0
+#define GWW_TOAST_EXTRA		GWW_TOAST_COLOR+sizeof(COLORREF)
+
 /*
  * Draws a rounded rectangle in an antialiased way.
  */
@@ -494,7 +497,11 @@ static void toast_paint(HWND hwnd, HDC hdc, char* pszText) {
 	TEXTMETRIC tm;
 
 	GetClientRect(hwnd, &rc);
-	SetTextColor(hdc, pTheme->th_dialogErrorText);
+	COLORREF color = (COLORREF)GetWindowLong(hwnd, GWW_TOAST_COLOR);
+	if (color == CLR_DEFAULT) {
+		color = pTheme->th_dialogErrorText;
+	}
+	SetTextColor(hdc, color);
 	SetBkMode(hdc, TRANSPARENT);
 	SetMapMode(hdc, MM_TEXT);
 	HFONT hFont = SelectObject(hdc, charset_createFont(pTheme, FW_BOLD));
@@ -690,6 +697,7 @@ EXPORT int cust_registerControls(void)
 
 	wc.lpfnWndProc = ToastWndProc;
 	wc.lpszClassName = TOAST_CLASS;
+	wc.cbWndExtra = GWW_TOAST_EXTRA;
 	if (!RegisterClass(&wc)) {
 		return 0;
 	}
@@ -726,7 +734,7 @@ static void cust_addCueBanner(HWND hwndEdit, char* pszLabel) {
 /*
  * Create a toast window.
  */
-HWND cust_createToastWindow(char* pszText) {
+HWND cust_createToastWindow(const char* pszText, COLORREF color) {
 	if (hwndToastWindow == NULL) {
 		hwndToastWindow = CreateWindowEx(0, TOAST_CLASS, NULL, WS_CHILD, 0, 0, 0, 0, hwndMain, NULL, hInst, NULL);
 		if (!hwndToastWindow) {
@@ -736,6 +744,7 @@ HWND cust_createToastWindow(char* pszText) {
 	}
 	// Create a new timer or reset a previously created timer to the new waiting time.
 	idTimer = SetTimer(hwndToastWindow, 1, NSEC * 1000, 0);
+	SetWindowLong(hwndToastWindow, GWW_TOAST_COLOR, color);
 	if (!IsWindowVisible(hwndToastWindow)) {
 		RECT rect;
 		GetClientRect(hwndMain, &rect);
