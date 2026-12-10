@@ -437,18 +437,15 @@ file_structure: {
 			global_declarations {
 				finalize_header();
 			}
-			header_delimiter
+			header_delimiter 
 			macro_definitions
 
 header_delimiter:
 			| '!' header_delimiter
 
 macro_definitions: 
-			| macro_definitions element_with_annotations  
+			| macro_definitions annotations macro_definition
 
-element_with_annotations:
-			annotations native_function_definition ';'
-			| annotations macro_definition
 
 namespace:  {
 				_currentNamespaceIndex = macro_lookupNamespace(MACRO_NAMESPACE_DEFAULT);
@@ -467,6 +464,7 @@ require:	T_REQUIRE T_STRING ';' {
 			}
 
 global_declarations:
+			| global_declarations annotations native_function_definition ';'
 			| global_declarations constants ';'
 			| global_declarations global_var ';' 
 			| global_declarations T_TYPEDEF typedef ';'
@@ -740,7 +738,7 @@ statement: ';'
 			| switch_expression { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});  }
 			| break
 			| continue
-			| return_expression ';'
+			| return_expression 
 			| goto_expression ';'
 			| block { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});  }
 			| increment_expression ';' { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});  }
@@ -819,6 +817,7 @@ unary_expression:  '!' binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EM
 			| '~' binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_NOT}); }
 			| '+' binary_expression { $$.v = $2.v; }
 			| '-' variable_reference { _currentBytecodeBuffer->bb_current = bytecode_emitMultiplyWithLiteralExpression(_currentBytecodeBuffer, &$2.v, -1); }
+			| '-' '(' expression ')' { YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=-1}); YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MUL}); }
 
 binary_expression:
 			simple_term { $$.ident.type = $1.ident.type;}
@@ -917,12 +916,12 @@ continue:	T_CONTINUE opt_num ';' {
 			}
 
 return_expression: 
-			T_RETURN optional_bterm {
+			T_RETURN ';' {
+				YY_EMIT(C_STOP,(GENERIC_DATA){0});
+			} |
+			T_RETURN expression ';' {
 				YY_EMIT(C_STOP,(GENERIC_DATA){0});
 			}
-
-optional_bterm:
-			| binary_expression
 
 opt_num	: 	{	$$.num = 1;	}
 			| T_NUM	{	$$.num = $1.num; }
@@ -961,7 +960,7 @@ goto_expression:
 			}
 
 switch_expression:		
-			T_SWITCH  '(' value ')' 
+			T_SWITCH  '(' expression ')' 
 			{
 				_breaklevel++;
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, switchTableId,_breaklevel,BRA_ALWAYS);

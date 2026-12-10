@@ -33,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with a modified file name - derived from the matched pattern (e.g. `%s.pkc` will add an extension to the matched pattern).
 - Limitations regarding the maximum length of a comment or name of a PKS-MacroC method when saving and reading macros
   have been eliminated.
+- Several expression types in PKS-MacroC are allowed now, which were not supported before:
+  -- return range (e.g. return 1..3;)
+  -- switch epxression (e.g. switch(x+1))
+  -- '-' expressions are now supported like -(a+b). Before, unary - expressions could only be used in combination with
+-    variables.
 
 ### Changed
 - Arrays coerced to strings will now be joined enclosed in '[' and ']' to consistently 
@@ -59,6 +64,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An overflow with long literals (bigger than 2^32) in PKS-MacroC was fixed causing those values to become wrong.
 - Auto-indentation could mess up previous lines. Pressing `Enter` in a line of a Dart file where the line contained only a single `}` (closing brace character)
   did duplicate this character for instance.
+- A PKS-MacroC compiler bug was fixed which performed the wrong optimization when
+  optimizing an expression to a small integer value leading to possible integer overflow.
 
 ## [2.10.1] - 2025-03-30
 

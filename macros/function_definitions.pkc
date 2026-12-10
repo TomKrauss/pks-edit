@@ -1768,12 +1768,6 @@ native string edit_replaceSpacesWithTabs(EDITOR editor, string text);
 native string edit_replaceTabsWithSpaces(EDITOR editor, string text);
 
 /*
- * Retrieves the number of milliseconds that have elapsed since the system was started, up to 49.7 days.
- */
-@Method(lib="kernel32.dll")
-native int GetTickCount();
-
-/*
  * Retrieves the calling thread's last-error code value. The last-error code is maintained on a per-thread basis.
  * Multiple threads do not overwrite each other's last-error code.
  */

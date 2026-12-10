@@ -327,7 +327,7 @@ static void stringbuf_countNL(STRING_BUF* pBuf, const char* pszString) {
  */
 void stringbuf_appendString(STRING_BUF* pBuf, const unsigned char* pszString) {
 	size_t nAdditional = strlen(pszString);
-	stringbuf_accomodateSpace(pBuf, nAdditional);
+	stringbuf_accomodateSpace(pBuf, nAdditional+1);
 	strcpy(pBuf->sb_current, pszString);
 	if (pBuf->sb_flags & SB_COUNT_LINE_NUMBERS) {
 		stringbuf_countNL(pBuf, pszString);

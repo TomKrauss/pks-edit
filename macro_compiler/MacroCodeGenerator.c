@@ -55,8 +55,9 @@ unsigned char *bytecode_emitInstruction(BYTECODE_BUFFER* pBuffer, unsigned char 
 	 * pack longs
 	 */
 	if (typ == C_PUSH_LONG_LITERAL || typ == C_PUSH_INTEGER_LITERAL) {
-		if (data.longValue >= 0 && data.longValue <= 255)
+		if (data.longValue >= 0 && data.longValue <= 255) {
 			typ = C_PUSH_SMALL_INT_LITERAL;
+		}
 	}
 
 	if (typ == C_MACRO_REF_LOCAL) {
@@ -454,11 +455,10 @@ void bytecode_optimizeInstructions(BYTECODE_BUFFER* pBuffer) {
 					if (bOptimize) {
 						char* pTargetStart = pTarget;
 						char* pSourceStart = pSource;
-						if (nVal < 256) {
+						if (nVal >= 0 && nVal < 256) {
 							*pTarget++ = C_PUSH_SMALL_INT_LITERAL;
 							*pTarget++ = nVal;
-						}
-						else {
+						} else {
 							*pTarget = C_PUSH_INTEGER_LITERAL;
 							((COM_INT1*)pTarget)->val = (int)nVal;
 							pTarget += interpreter_getParameterSize(*pTarget, pTarget + 1);
