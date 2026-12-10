@@ -1291,7 +1291,8 @@ simple_literal:	integer_literal {
  */
 static void bytecode_emitPushParameterInstruction(long long lValue)
 {
-	int opCode = lValue > 32767 ? C_PUSH_LONG_LITERAL : C_PUSH_INTEGER_LITERAL;
+	// will be optimized by the ByteCode emitter to emit space-saving codes like PUSH_SMALL_INT etc...
+	int opCode = C_PUSH_LONG_LITERAL;
 	if (_currentNativeMethodCalled && function_parameterIsFormStart(_currentNativeMethodCalled,*_currentFunctionCallParamIndexP+1)) {
 		opCode = C_FORM_START;
 	}

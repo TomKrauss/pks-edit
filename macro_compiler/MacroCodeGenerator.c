@@ -52,11 +52,14 @@ unsigned char *bytecode_emitInstruction(BYTECODE_BUFFER* pBuffer, unsigned char 
 	}
 
 	/*
-	 * pack longs
+	 * Pack small integer values into a single bytecode instruction to save space. This is only done 
+	 * for values between 0 and 255, as larger integers will require more space and are handled by the standard integer literal instructions.
 	 */
 	if (typ == C_PUSH_LONG_LITERAL || typ == C_PUSH_INTEGER_LITERAL) {
 		if (data.longValue >= 0 && data.longValue <= 255) {
 			typ = C_PUSH_SMALL_INT_LITERAL;
+		} else if (data.longValue >= INT_MIN && data.longValue <= INT_MAX) {
+			typ = C_PUSH_INTEGER_LITERAL;
 		}
 	}
 
@@ -89,6 +92,12 @@ unsigned char *bytecode_emitInstruction(BYTECODE_BUFFER* pBuffer, unsigned char 
 		case C_PUSH_SMALL_INT_LITERAL:
 			((COM_CHAR1 *)sp)->val = data.uchar;
 			break;
+		case C_PUSH_INTEGER_LITERAL:
+			((COM_INT1*)sp)->val = (int)data.intValue;
+			break;
+		case C_PUSH_LONG_LITERAL:
+			((COM_LONG1*)sp)->val = data.longValue;
+			break;
 		case C_0FUNC:
 			((COM_0FUNC*)sp)->funcnum = data.intValue;
 			break;
@@ -107,18 +116,12 @@ unsigned char *bytecode_emitInstruction(BYTECODE_BUFFER* pBuffer, unsigned char 
 		case C_PUSH_NEW_INSTANCE:
 			((COM_INT1*)sp)->c_valueType = (int)data.intValue;
 			break;
-		case C_PUSH_INTEGER_LITERAL:
-			((COM_INT1 *)sp)->val = (int)data.intValue;
-			break;
 		case C_PUSH_FLOAT_LITERAL:
 			((COM_FLOAT1*)sp)->val = data.doubleValue;
 			break;
 		case C_GOTO:
 			((COM_GOTO *)sp)->branchType = data.uchar;
 			((COM_GOTO *)sp)->offset = sizeof(COM_GOTO);
-			break;
-		case C_PUSH_LONG_LITERAL:
-			((COM_LONG1 *)sp)->val = data.longValue;
 			break;
 		case C_ASSIGN:
 		case C_PUSH_VARIABLE:
