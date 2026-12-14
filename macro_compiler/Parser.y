@@ -1237,8 +1237,9 @@ integer_literal: T_NUM {
 
 
 character_literal: T_CHARACTER {
-				$$.v.type = C_PUSH_CHARACTER_LITERAL; 
-				$$.v.data.uchar = (char)$1.num;
+				$$.ident.type = PKS_VT_CHAR; 
+				$$.payload.v.type = PKS_VT_CHAR;
+				$$.payload.v.data.uchar = (char)$1.payload.num;
 			}
 
 simple_literal:	integer_literal { 
