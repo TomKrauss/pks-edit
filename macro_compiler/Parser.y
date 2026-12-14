@@ -237,7 +237,19 @@ static void parser_startTypeDescriptor(int bEnum) {
 	}
 }
 
+static HASHMAP* _typeNames;
+
 static void parser_finalizeTypeDescriptor(char* pszTypename) {
+	if (_typeNames == NULL) {
+		_typeNames = hashmap_create(19,0,0);
+	} else if (hashmap_containsKey(_typeNames, pszTypename)) {
+		yyerror("Illegal redefinition of type %s", pszTypename);
+		free(pszTypename);
+		types_destroyDescriptor(_currentTypeDescriptor);
+		_currentTypeDescriptor = 0;
+		return;
+	}
+	hashmap_put(_typeNames, _strdup(pszTypename), (intptr_t)1);
 	_currentTypeDescriptor->ptd_name = pszTypename;
 	types_register(-1, _currentTypeDescriptor);
 	int nParams = 4;
@@ -1514,6 +1526,10 @@ static void finalize_header() {
 	parser_switchToBuffer(-1);
 	macro_defineNamespaceInitializer(_currentNamespaceIndex, _currentBytecodeBuffer->bb_start, _currentBytecodeBuffer->bb_current - _currentBytecodeBuffer->bb_start);
 	destroy_bytecodeBuffer(0);
+	if (_typeNames != NULL) {
+		hashmap_destroySet(_typeNames);
+		_typeNames = 0;
+	}
 }
 
 /*---------------------------------*/

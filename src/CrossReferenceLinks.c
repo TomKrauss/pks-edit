@@ -38,7 +38,6 @@
 #include "findandreplace.h"
 #include "linkedlist.h"
 #include "stringutil.h"
-#include "winfo.h"
 #include "fileutil.h"
 #include "winutil.h"
 #include "crossreferencelinks.h"
