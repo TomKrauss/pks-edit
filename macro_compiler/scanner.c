@@ -970,16 +970,16 @@ long long number(char *s) {
 static void numberOrFloat(char *s, _YYSTYPE* pType, int *bFloat) {
 	if (!*s) {
 		*bFloat = 0;
-		pType->num = 0;
+		pType->payload.num = 0;
 		return;
 	}
 	size_t nLen = strlen(s);
 	char* pszDot = strchr(s, '.');
 	*bFloat = pszDot || s[nLen-1] == 'd' ? 1 : 0;
 	if (pszDot) {
-		sscanf(s, "%lf", &pType->v.data.doubleValue);
+		sscanf(s, "%lf", &pType->payload.v.data.doubleValue);
 	} else {
-		pType->num = number(s);
+		pType->payload.num = number(s);
 	}
 }
 
@@ -1315,6 +1315,7 @@ YY_RULE_SETUP
 			}
 			yylval.ident.stringIsAlloced = TRUE;
 			yylval.ident.s = unquotealloc(yytext,yyleng);
+			yylval.ident.type = PKS_VT_STRING;
 			return T_STRING;
 }
 	YY_BREAK
@@ -1324,73 +1325,74 @@ YY_RULE_SETUP
 #line 460 "scanner.l"
 {	/* Character literal */
 			if (yytext[1] == '\\') {
-				yylval.num = quotedchar(yytext[2]);
+				yylval.payload.num = quotedchar(yytext[2]);
 			} else {
-				yylval.num = yytext[1];
+				yylval.payload.num = yytext[1];
 			}
+			yylval.ident.type = PKS_VT_CHAR;
 			return T_CHARACTER;
 }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 467 "scanner.l"
+#line 469 "scanner.l"
 {		BEGIN(INITIAL);	}
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 468 "scanner.l"
+#line 470 "scanner.l"
 {
 			stringbuf_appendString(_yyCurrentComment, yytext);	
 }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 471 "scanner.l"
+#line 473 "scanner.l"
 // eat the lone star
 	YY_BREAK
 case 8:
 /* rule 8 can match eol */
 YY_RULE_SETUP
-#line 472 "scanner.l"
+#line 474 "scanner.l"
 {		if (stringbuf_size(_yyCurrentComment) > 0) stringbuf_appendString(_yyCurrentComment, "\r\n");}
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 473 "scanner.l"
+#line 475 "scanner.l"
 {
-				yylval.num = number(yytext);
+				yylval.payload.num = number(yytext);
 				return T_NUM;
 			}
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 477 "scanner.l"
+#line 479 "scanner.l"
 {
-				yylval.num = number(yytext);
+				yylval.payload.num = number(yytext);
 				return T_NUM;
 			}
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 481 "scanner.l"
+#line 483 "scanner.l"
 {
-				yylval.num = number(yytext);
+				yylval.payload.num = number(yytext);
 				return T_NUM;
 			}
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 485 "scanner.l"
+#line 487 "scanner.l"
 return T_ELLIPSIS;
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 486 "scanner.l"
+#line 488 "scanner.l"
 return T_DOTDOT;
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 487 "scanner.l"
+#line 489 "scanner.l"
 {
 				int bFloat;
 				numberOrFloat(yytext, &yylval, &bFloat);
@@ -1399,12 +1401,12 @@ YY_RULE_SETUP
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 492 "scanner.l"
+#line 494 "scanner.l"
 {	;	}
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 493 "scanner.l"
+#line 495 "scanner.l"
 {	if (_currentTypeDescriptor) {
 					if (!_yyCurrentComment) {
 						_yyCurrentComment = stringbuf_create(512);
@@ -1421,33 +1423,33 @@ YY_RULE_SETUP
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 506 "scanner.l"
+#line 508 "scanner.l"
 {	;	}
 	YY_BREAK
 case 18:
 /* rule 18 can match eol */
 YY_RULE_SETUP
-#line 507 "scanner.l"
+#line 509 "scanner.l"
 {	;	}	/* skip comments and white space */
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 508 "scanner.l"
+#line 510 "scanner.l"
 {	;	}	/* skip comments and white space */
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 509 "scanner.l"
+#line 511 "scanner.l"
 {	return T_PLUSPLUS; }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 510 "scanner.l"
+#line 512 "scanner.l"
 {	return T_MINUSMINUS; }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 511 "scanner.l"
+#line 513 "scanner.l"
 {
 				yystralloc(&yylval, yytext);
 				return T_ANNOTATION;
@@ -1455,7 +1457,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 515 "scanner.l"
+#line 517 "scanner.l"
 {	SYMBOL 	sym;
 				char *	key;
 				SYMBOL_TYPE t;
@@ -1483,7 +1485,7 @@ retIdent:			yystralloc(&yylval, yytext);
 					if (_bInNativeDefinition) {
 						goto retIdent;
 					}
-					yylval.funcp = (void*)VALUE(sym);
+					yylval.payload.funcp = (void*)VALUE(sym);
 					return T_FUNC;
 				}
 
@@ -1491,7 +1493,8 @@ retIdent:			yystralloc(&yylval, yytext);
 					if (IS_IN_ENUM_DEFINITION) {
 						goto retIdent;
 					}
-					yylval.num = function_enumValueFor((void*)VALUE(sym));
+					yylval.payload.num = function_enumValueFor((void*)VALUE(sym));
+					yylval.ident.type = PKS_VT_NUMBER;
 					return T_NUM;
 				}
 				
@@ -1501,16 +1504,20 @@ retIdent:			yystralloc(&yylval, yytext);
 					}
 					switch (VALUE_TYPE(sym)) {
 					case PKS_VT_NUMBER: 
-						yylval.num = sym.s.symbol.s_data.longValue;
+						yylval.payload.num = sym.s.symbol.s_data.longValue;
+						yylval.ident.type = PKS_VT_NUMBER;
 						return T_NUM;
 					case PKS_VT_FLOAT:
-						yylval.v.data.doubleValue = sym.s.symbol.s_data.doubleValue;
+						yylval.payload.v.data.doubleValue = sym.s.symbol.s_data.doubleValue;
+						yylval.ident.type = PKS_VT_FLOAT;
 						return T_FLOATING_POINT_NUMBER;
 					case PKS_VT_CHAR:
-						yylval.num = sym.s.symbol.s_data.uchar;
+						yylval.payload.num = sym.s.symbol.s_data.uchar;
+						yylval.ident.type = PKS_VT_CHAR;
 						return T_CHARACTER;
 					case PKS_VT_STRING:
 						yystralloc(&yylval, (char *)VALUE(sym));
+						yylval.ident.type = PKS_VT_STRING;
 						return T_STRING;
 					default: yyerror("Unsupported constant type %d", VALUE_TYPE(sym));
 					}
@@ -1523,107 +1530,107 @@ retIdent:			yystralloc(&yylval, yytext);
 					yylval.ident.stringIsAlloced = 0;
 					yylval.ident.s = key;
 					yylval.ident.type = VALUE_TYPE(sym);
-					yylval.ident.heapIndex = sym.s_index;
 					yylval.ident.isLocalVar = t == S_LOCAL_VARIABLE;
+					yylval.payload.heapIndex = sym.s_index;
 					return T_VARIABLE;
 				}
 
 				yyerror("bad symbol %s type %d",yytext,TYPEOF(sym));
-				yylval.num = 0;
+				yylval.payload.num = 0;
 				return T_NUM;
 			}
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 591 "scanner.l"
+#line 598 "scanner.l"
 return T_EQ;
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 592 "scanner.l"
+#line 599 "scanner.l"
 return T_NE;
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 593 "scanner.l"
+#line 600 "scanner.l"
 return T_SHIFT_LEFT;
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 594 "scanner.l"
+#line 601 "scanner.l"
 return T_SHIFT_RIGHT;
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 595 "scanner.l"
+#line 602 "scanner.l"
 return T_POWER_TO;
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 596 "scanner.l"
+#line 603 "scanner.l"
 return T_LE;
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 597 "scanner.l"
+#line 604 "scanner.l"
 return T_GE;
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 598 "scanner.l"
+#line 605 "scanner.l"
 return T_SH_ASSIGN_MULT;
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 599 "scanner.l"
+#line 606 "scanner.l"
 return T_SH_ASSIGN_PLUS;
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 600 "scanner.l"
+#line 607 "scanner.l"
 return T_SH_ASSIGN_MINUS;
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 601 "scanner.l"
+#line 608 "scanner.l"
 return T_SH_ASSIGN_DIV;
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 602 "scanner.l"
+#line 609 "scanner.l"
 return T_SH_ASSIGN_MOD;
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 603 "scanner.l"
+#line 610 "scanner.l"
 return T_NMATCH;
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 604 "scanner.l"
+#line 611 "scanner.l"
 return T_AND;
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 605 "scanner.l"
+#line 612 "scanner.l"
 return T_OR;
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 606 "scanner.l"
+#line 613 "scanner.l"
 return T_ASSIGN;
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 607 "scanner.l"
+#line 614 "scanner.l"
 return yytext[0];
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 608 "scanner.l"
+#line 615 "scanner.l"
 ECHO;
 	YY_BREAK
-#line 1626 "lex.yy.c"
+#line 1633 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(IN_COMMENT):
 	yyterminate();
@@ -2641,4 +2648,4 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 608 "scanner.l"
+#line 615 "scanner.l"

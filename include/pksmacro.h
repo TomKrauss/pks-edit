@@ -197,6 +197,14 @@ extern MACRO* macro_getNamespaceByIdx(int idx);
  */
 extern void macro_getLabelFor(MACRO* mp, char* pszBuf, size_t nBufferSize);
 
+#ifdef PKSMACROCVM_H
+/*
+ * Returns the return type of a macro given its name.
+ * If the macro with the given type cannot be found, PKS_VT_AUTO is returned.
+ */
+PKS_VALUE_TYPE macro_getReturnTypeOf(const char* pszMacroName);
+#endif
+
 typedef enum { DM_CODE, DM_INSTRUCTIONS} DECOMPILATION_MODE;
 extern int 		decompile_saveMacrosAndDisplay(MACROREF* pSelectedMacro, DECOMPILATION_MODE nMode);
 extern int 		print_mouseBindingsAndDisplay(void);

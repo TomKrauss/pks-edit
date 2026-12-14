@@ -1,18 +1,47 @@
 
 namespace test_float_array;
 
+const PI = 3.14159265359d;
+
+typedef enum {
+	XX = 1,
+	YY = 2
+} T1_E;
+
+boolean testMethod(string x) {
+	int y = OPT_WMODE|WM_AUTOINDENT;
+	println("Parameter is " + y);
+	println(typeof(x));
+	if (x == null) {
+		println("Yes - parameter is null");
+	}
+	return true;
+}
+
 range TestFloatArray() {
 	int bigValue = 5000050000;
 	float[] floatArray = [1.0, 2.0];
 	float[] myArray = ["a", "b", "c"];
 	float result;
+	boolean boolValue = true;
+	auto autoValue;
 	auto[] extracted;
 	range r = 2..-6..-2;
 
+	println("YY is " + YY);
+	ToggleEditorOption(EditorGetCurrent(), OPT_WMODE|WM_AUTOINDENT);
+	println("----->" + sprintf("0x%x", (OPT_WMODE|WM_AUTOINDENT)));
+	println("----->" + sprintf("0x%x", OPT_WMODE));
+	testMethod(null);
 	result = -(1+3);
+	println((boolean)"x");
 
-	ShowInfoMessage("PKS-Edit MacroC Test Suite ran successfully.", "turquoise");
+	print(LMT_STATIC_MACROS);
+	//ShowInfoMessage("PKS-Edit MacroC Test Suite ran successfully.", "turquoise");
 	println("" + bigValue);
+	autoValue = boolValue;
+	int i = testMethod() ? 12 : 22;
+	println(i);
 	println(size(r));
 	println(fold(r, 0));
 	extracted = myArray[2..-4..-2];

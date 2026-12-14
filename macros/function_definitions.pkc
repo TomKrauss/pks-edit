@@ -626,7 +626,9 @@ typedef enum {
 	// Change an arbitrary editor setting
 	OP_OPTIONS,
 	// Change a "file" type flag on the editor passed
-	OP_FILEFLAG
+	OP_FILEFLAG,
+	OPT_WMODE = OP_EDIT_MODE<<16,
+	OPT_DMODE = OP_DISPLAY_MODE<<16
 } OP_FLAGTYPE;
 
 /*
@@ -1139,13 +1141,13 @@ native int mainframe_toggleFullScreen();
  * a lookup using the currently configured search engine.
  */
 @Method(name="FindOnInternet", signature="iWbFORM_siii")
-native int EdFindOnInternet(EDITOR editor);
+native int EdFindOnInternet(EDITOR? editor);
 
 /*
  * Toggle the specified option.
  */
 @Method(name="ToggleEditorOption", signature="ieWM_")
-native int EdOptionToggle();
+native int EdOptionToggle(EDITOR? editor, WORKING_MODE_FLAG flag);
 
 /*
  * Change an editor option. One can change display modes or input options and add or
@@ -1464,7 +1466,7 @@ native int macroc_clearConsole();
  * @return true, if the method is successful, false otherwise.
  */
 @Method(name="ShowInfoMessage")
-native boolean macroc_showInfoMessage(string stringToShow, auto color);
+native boolean macroc_showInfoMessage(string stringToShow, auto? color);
 
 /*
  * Upper case a string and return upper case result.
@@ -1521,21 +1523,21 @@ native string macroc_join(auto[] iterable, ...);
  * If the start value is ommitted, 0 is used as start value.
  */
 @Method(name="fold", signature="sai")
-native string macroc_fold(auto[] iterable, ...);
+native int macroc_fold(auto[] iterable, ...);
 
 /*
  * Format printf similar to sprintf in C. See PKS-Edit printf format for details
  * on supported formats.
  */
 @Method(name="sprintf", signature="P")
-native int interpreter_sprintf(string format, ...);
+native string interpreter_sprintf(string format, ...);
 
 /*
  * Create a map with a variable number of arguments. The number must be even. Arguments are interpreted
  * as key value pairs. Keys are currently limited to be strings.
  */
 @Method(name="CreateMap", signature="P")
-native int interpreter_createMap(...);
+native map interpreter_createMap(...);
 
 /*
  * Create an array  with a variable number of arguments.

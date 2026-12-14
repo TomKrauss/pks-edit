@@ -22,7 +22,6 @@
 #include "funcdef.h"
 #include "symbols.h"
 #include "test.h"
-#include "funcdef.h"
 #include "stringutil.h"
 #include "errordialogs.h"
 #include "arraylist.h"
@@ -481,8 +480,9 @@ static DECOMPILATION_STACK_ELEMENT* decompile_function(COM_1FUNC* sp, DECOMPILAT
 	int passedArgs = ((COM_0FUNC*)sp)->func_nargs;
 	if (sp->typ == C_1FUNC) {
 		partyp = function_getParameterTypeDescriptor(ep, 1);
-		if (decompile_printParameter(pBuf,(unsigned char*)sp,partyp) < 0)
+		if (decompile_printParameter(pBuf, (unsigned char*)sp, partyp) < 0) {
 			return 0;
+		}
 		npars++;
 		passedArgs--;
 	}

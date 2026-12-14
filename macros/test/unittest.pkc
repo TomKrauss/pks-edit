@@ -18,6 +18,7 @@ static int errorCount;
 static int successCount;
 static int testcaseCount;
 static string currentMethodExecuted;
+static int assertionInMethod;
 
 /**
  * Our PKSMacroC test suite. This will by default run every static method named "Test-...".
@@ -80,16 +81,21 @@ static void Success(string message) {
 	println(message);
 }
 
+static string printFailureStart(string msg) {
+	if (msg == null) {
+		msg = "assertion " + assertionInMethod + " failed";
+	}
+	return "Error: Failure in " + currentMethodExecuted + ":" + msg;
+}
+
 /*
  * Asserts that the expected parameter is equals to a result. If not display
  * msg (if specified) or a generic error message and fail.
  */
 static void AssertEquals(auto expected, auto result, string msg) {
+	assertionInMethod++;
 	if (expected != result) {
-		if (!msg) {
-			msg = "assertion failed";
-		}
-		Fail("Error: Failure in " + currentMethodExecuted + ":" + msg + " " + expected + "(expected) is not equals to " + result);
+		Fail(printFailureStart(msg) + " " + expected + "(expected) is not equals to " + result);
 	} else {
 		successCount++;
 	}
@@ -100,11 +106,9 @@ static void AssertEquals(auto expected, auto result, string msg) {
  * msg (if specified) or a generic error message and fail.
  */
 static void AssertNull(auto result, string msg) {
+	assertionInMethod++;
 	if (result != null) {
-		if (!msg) {
-			msg = "assertion failed";
-		}
-		Fail("Error: Failure in " + currentMethodExecuted + ":" + msg + " " + result + " is not null as expected.");
+		Fail(printFailureStart(msg) + " " + result + " is not null as expected.");
 	} else {
 		successCount++;
 	}
@@ -115,11 +119,9 @@ static void AssertNull(auto result, string msg) {
  * msg (if specified) or a generic error message and fail.
  */
 static void AssertNotNull(auto result, string msg) {
+	assertionInMethod++;
 	if (result == null) {
-		if (!msg) {
-			msg = "assertion failed";
-		}
-		Fail("Error: Failure in " + currentMethodExecuted + ":" + msg + " " + result + " is null but was expected to be not null.");
+		Fail(printFailureStart(msg) + " " + result + " is null but was expected to be not null.");
 	} else {
 		successCount++;
 	}
@@ -146,6 +148,7 @@ static void Run-TestCase(string function) {
 	int nAssertions = successCount + errorCount;
 	string assertions;
 	currentMethodExecuted = function;
+	assertionInMethod = 0;
 	println(sprintf("\n#################### %D %t: starting test case '%s'...", function));
 	*function();
 	testcaseCount++;

@@ -28,21 +28,27 @@
   */
 #define MACROREF_PROTOCOL				"macroref://"
 
-static char* macrodoc_printTypeWithLink(const char* pszType) {
+static char* macrodoc_printTypeWithLink(const char* pszType, BOOL bCheckExists) {
 	static char szPrinted[256];
-	PKS_TYPE_DESCRIPTOR* pDescriptor = types_getTypeDescriptor(pszType);
-	if (!pDescriptor) {
-		return (char*)pszType;
+	if (bCheckExists) {
+		PKS_TYPE_DESCRIPTOR* pDescriptor = types_getTypeDescriptor(pszType);
+		if (!pDescriptor) {
+			return (char*)pszType;
+		}
 	}
 	sprintf(szPrinted, "<a href=\"%s%s\">%s</a>", MACROREF_PROTOCOL, pszType, pszType);
 	return szPrinted;
+}
+
+static char* macrodoc_printTypeWithCheckAndLink(const char* pszType) {
+	return macrodoc_printTypeWithLink(pszType, TRUE);
 }
 
 static const char* macrodoc_pksTypeFromParamtype(PARAMETER_TYPE_DESCRIPTOR pt) {
 	if (pt.pt_type == PARAM_TYPE_STRING_ARRAY) {
 		return "string[]";
 	}
-	return macrodoc_printTypeWithLink(types_nameFor(pt.pt_valueType));
+	return macrodoc_printTypeWithCheckAndLink(types_nameFor(pt.pt_valueType));
 }
 
 static void macrodoc_startHelpSection(STRING_BUF* pBuf, const char* pszName) {
@@ -150,10 +156,10 @@ const char* macrodoc_helpForNativeFunction(const char* pszName, NATIVE_FUNCTION*
 	if (!pFunc->nf_description) {
 		return 0;
 	}
-	const char* pszParameterDescription = pFunc->nf_parameters;
+	PARAMETER_TYPE_DESCRIPTOR* pDescriptors = pFunc->nf_parameterDescriptors;
 	STRING_BUF* pszParams = stringbuf_create(100);
 	int nParams = function_getParameterCount(pFunc);
-	for (int i = 1; i <= nParams || (pszParameterDescription && *pszParameterDescription); i++) {
+	for (int i = 1; i <= nParams || (pDescriptors && i < pFunc->nf_parameterDescriptorCount); i++) {
 		char szParamType[256];
 		char szParamName[256];
 		if (i > 1) {
@@ -162,27 +168,20 @@ const char* macrodoc_helpForNativeFunction(const char* pszName, NATIVE_FUNCTION*
 		PARAMETER_TYPE_DESCRIPTOR pt = function_getParameterTypeDescriptor(pFunc, i);
 		szParamType[0] = 0;
 		szParamName[0] = 0;
-		if (pszParameterDescription && *pszParameterDescription) {
-			char* pszDest = szParamType;
-			while (*pszParameterDescription) {
-				char c = *pszParameterDescription++;
-				if (c == ',') {
-					break;
+		if (pDescriptors && i < pFunc->nf_parameterDescriptorCount) {
+			if (pDescriptors[i].pt_isEllipsis) {
+				szParamType[0] = 0;
+				strcpy(szParamName, "...");
+			} else {
+				strcpy(szParamType, types_nameFor(pDescriptors[i].pt_valueType));
+				if (pDescriptors[i].pt_isOptional) {
+					strcat(szParamType, "?");
 				}
-				if (c == ' ') {
-					*pszDest = 0;
-					pszDest = szParamName;
-					continue;
-				}
-				*pszDest++ = c;
+				strcpy(szParamType, macrodoc_printTypeWithLink(szParamType, FALSE));
+				strcpy(szParamName, pDescriptors[i].pt_identifier);
 			}
-			*pszDest = 0;
-		}
-		if (!szParamType[0] || pt.pt_type == PARAM_TYPE_ENUM || pt.pt_type == PARAM_TYPE_BITSET) {
+		} else {
 			strcpy(szParamType, (char*)macrodoc_pksTypeFromParamtype(pt));
-		}
-		else {
-			strcpy(szParamType, macrodoc_printTypeWithLink(szParamType));
 		}
 		if (!szParamName[0]) {
 			sprintf(szParamName, "p%d", i);
@@ -239,7 +238,7 @@ static void macrodoc_printHelpForEnumValue(PARAMETER_ENUM_VALUE* pEnumValue, STR
  */
 static void macrodoc_printHelpForStructMember(TYPE_PROPERTY_DESCRIPTOR* pProperty, STRING_BUF* pBuf) {
 	stringbuf_appendString(pBuf, "<li>");
-	stringbuf_appendString(pBuf, macrodoc_printTypeWithLink(types_nameFor(pProperty->tpd_type)));
+	stringbuf_appendString(pBuf, macrodoc_printTypeWithCheckAndLink(types_nameFor(pProperty->tpd_type)));
 	stringbuf_appendChar(pBuf, ' ');
 	stringbuf_appendString(pBuf, pProperty->tpd_name);
 	stringbuf_appendString(pBuf, " - ");
@@ -268,7 +267,7 @@ const char* macrodoc_helpForMacro(const char* pszName, MACRO* pMacro) {
 	STRING_BUF* pBuf = stringbuf_create(200);
 
 	macrodoc_startHelpSection(pBuf, "Synopsis");
-	decompile_printMacroSignature(pMacro, pBuf, 0, macrodoc_printTypeWithLink);
+	decompile_printMacroSignature(pMacro, pBuf, 0, macrodoc_printTypeWithCheckAndLink);
 	stringbuf_appendString(pBuf, "</p>");
 	char* pszComment = MAC_COMMENT(pMacro);
 	if (pszComment) {

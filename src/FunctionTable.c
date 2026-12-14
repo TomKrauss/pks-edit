@@ -32,16 +32,13 @@
 #include "pksrc.h"
 #include "grammar.h"
 #include "menu.h"
-#include "pksmacro.h"
 #include "markpositions.h"
 #include "windowselector.h"
-#include "edierror.h"
 #include "editoperations.h"
 #include "mainframe.h"
 #include "comparefiles.h"
 #include "evaluator.h"
 #include "edexec.h"
-#include "findandreplace.h"
 #include "printing.h"
 
 extern long long
@@ -337,11 +334,11 @@ void function_destroyRegisteredNative(NATIVE_FUNCTION* pFunc) {
     free((char*)pFunc->nf_description);
     free((char*)pFunc->nf_name);
     free((char*)pFunc->nf_paramTypes);
-    free((char*)pFunc->nf_parameters);
+    free((char*)pFunc->nf_parameterDescriptors);
     pFunc->nf_description = 0;
     pFunc->nf_name = 0;
     pFunc->nf_paramTypes = 0;
-    pFunc->nf_parameters = 0;
+    pFunc->nf_parameterDescriptors = 0;
 }
 
 /*
@@ -362,13 +359,13 @@ int function_getNumberOfStaticallyDefinedFunctions() {
  */
 void function_destroy() {
     // For statically defined functions we allow to define the documentation
-    // using MacroC code.
+    // and parameter details using MacroC code.
     function_getNumberOfStaticallyDefinedFunctions();
     for (int i = 0; i < _staticallyDefinedFunctions; i++) {
         free((char*)_functionTable[i].nf_description);
-        free((char*)_functionTable[i].nf_parameters);
+        free((char*)_functionTable[i].nf_parameterDescriptors);
         _functionTable[i].nf_description = 0;
-        _functionTable[i].nf_parameters = 0;
+        _functionTable[i].nf_parameterDescriptors = 0;
     }
     for (int i = _staticallyDefinedFunctions; i < _functionTableSize; i++) {
         function_destroyRegisteredNative(& _functionTable[i]);

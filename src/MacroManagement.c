@@ -39,7 +39,6 @@
 #include "stringutil.h"
 #include "winutil.h"
 #include "editorconfiguration.h"
-#include "funcdef.h"
 #include "actionbindings.h"
 #include "dpisupport.h"
 
@@ -71,6 +70,18 @@ static void macro_destroyMacro(MACRO* mp) {
 	free(mp->mc_comment);
 	free(mp->mc_name);
 	free(mp);
+}
+
+/*
+ * Returns the return type of a macro given its name.
+ * If the macro with the given type cannot be found, PKS_VT_AUTO is returned.
+ */
+PKS_VALUE_TYPE macro_getReturnTypeOf(const char* pszMacroName) {
+	int idx = macro_getInternalIndexByName(pszMacroName);
+	if (idx < 0) {
+		return PKS_VT_AUTO;
+	}
+	return macro_getByIndex(idx)->mc_returnType;
 }
 
 /*---------------------------------

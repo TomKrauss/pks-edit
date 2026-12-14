@@ -77,7 +77,7 @@ int function_getIndexOfFunction(const NATIVE_FUNCTION *ep)
 }
 
 /*
- * Returns the number of parameters of a native macro function.
+ * Returns the internally defined number of parameters of a native macro function.
  */
 int function_getParameterCount(NATIVE_FUNCTION* ep) {
 	if (ep->nf_paramCount >= 0) {
@@ -105,26 +105,10 @@ int function_getParameterCount(NATIVE_FUNCTION* ep) {
 }
 
 /*
- * Returns the parameter descriptor for a function for the n-th parameter. Parameter count
- * starts with 1, parameter nPksValueType 0 is the return nPksValueType of the function.
+ * Returns the parameter type descriptor for a given String.
  */
-PARAMETER_TYPE_DESCRIPTOR function_getParameterTypeDescriptor(NATIVE_FUNCTION* ep, int nParamIdx) {
-	char* pT = ep->nf_paramTypes;
-
-	function_initializeFunctionsAndTypes();
-
-	while (*pT && --nParamIdx >= 0) {
-		if (*pT == PARAM_TYPE_ENUM || *pT == PARAM_TYPE_BITSET) {
-			while (*pT != '_') {
-				if (!*pT) {
-					goto notfound;
-				}
-				pT++;
-			}
-		}
-		pT++;
-	}
-	PARAMETER_TYPE tType = *pT;
+static PARAMETER_TYPE_DESCRIPTOR function_getPTDescriptor(const char* pT) {
+	char tType = *pT;
 	PKS_VALUE_TYPE nPksValueType;
 	if (tType == PARAM_TYPE_ENUM || tType == PARAM_TYPE_BITSET) {
 		char szPrefix[20];
@@ -143,22 +127,55 @@ PARAMETER_TYPE_DESCRIPTOR function_getParameterTypeDescriptor(NATIVE_FUNCTION* e
 		if (types_getEnumDescriptorForEnumPrefix(szPrefix, &pMatch, &nCount, &nPksValueType)) {
 			return (PARAMETER_TYPE_DESCRIPTOR) {
 				.pt_type = tType,
-				.pt_valueType = nPksValueType,
-				.pt_enumVal = pMatch,
-				.pt_enumCount = nCount
+					.pt_valueType = nPksValueType,
+					.pt_enumVal = pMatch,
+					.pt_enumCount = nCount
 			};
 		}
 	}
-notfound:
+	int bEllipsis = 0;
+	int bOptional = 0;
 	switch (tType) {
 	case PARAM_TYPE_EDITOR_WINDOW: nPksValueType = PKS_VT_EDITOR_HANDLE; break;
 	case PARAM_TYPE_INT: nPksValueType = PKS_VT_NUMBER; break;
+	case PARAM_TYPE_STRING_ARRAY: nPksValueType = PKS_VT_OBJECT_ARRAY; break;
+	case PARAM_TYPE_ENUM: nPksValueType = PKS_VT_NUMBER; break;
+	case PARAM_TYPE_BITSET: nPksValueType = PKS_VT_NUMBER; break;
+	case PARAM_TYPE_VOID: nPksValueType = PKS_VT_NIL; break;
+	case PARAM_TYPE_PKS_VALUE: nPksValueType = PKS_VT_AUTO; bEllipsis = 1; bOptional = 1; break;
 	default: nPksValueType = PKS_VT_STRING; break;
 	}
 	return (PARAMETER_TYPE_DESCRIPTOR) {
 		.pt_type = tType,
-		.pt_valueType = nPksValueType
+			.pt_isEllipsis = bEllipsis,
+			.pt_isOptional = bOptional,
+			.pt_valueType = nPksValueType
 	};
+}
+
+/*
+ * Returns the parameter descriptor for a function for the n-th parameter. Parameter count
+ * starts with 1, parameter nPksValueType 0 is the return nPksValueType of the function.
+ */
+PARAMETER_TYPE_DESCRIPTOR function_getParameterTypeDescriptor(NATIVE_FUNCTION* ep, int nParamIdx) {
+	char* pT = ep->nf_paramTypes;
+	PARAMETER_TYPE tType = 'P';
+
+	function_initializeFunctionsAndTypes();
+
+	while (*pT && --nParamIdx >= 0) {
+		if (*pT == PARAM_TYPE_ENUM || *pT == PARAM_TYPE_BITSET) {
+			while (*pT != '_') {
+				if (!*pT) {
+					goto notfound;
+				}
+				pT++;
+			}
+		}
+		pT++;
+	}
+notfound:
+	return function_getPTDescriptor(pT);
 }
 
 /*
@@ -177,6 +194,71 @@ int function_parameterIsFormStart(NATIVE_FUNCTION *ep, int parno) {
 		return 0;
 	PARAMETER_TYPE_DESCRIPTOR ptd = function_getParameterTypeDescriptor(ep, parno);
 	return ptd.pt_enumVal && (string_startsWith(ptd.pt_enumVal->pev_name, "FORM_"));
+}
+
+/*
+ * Parse the parameter descriptor given a signature (e.g.: void, int p1, auto? anotherParam, char[] result).
+ */
+static PARAMETER_TYPE_DESCRIPTOR* function_parseParameterDescriptors(const char* pszParamSignature, const char* pszSignature, int* pNParameters) {
+	char buffer[512];
+	PARAMETER_TYPE_DESCRIPTOR pdtArray[16];
+
+	*pNParameters = 0;
+	if (!pszSignature || !*pszSignature || strlen(pszSignature) > sizeof buffer -1) {
+		return 0;
+	}
+	memset(pdtArray, 0, sizeof pdtArray);
+	strcpy(buffer, pszSignature);
+	char* pszStart = strtok(buffer, ",");
+	if (!*pszParamSignature) {
+		return 0;
+	}
+	pdtArray[0] = function_getPTDescriptor(pszParamSignature);
+	*pNParameters = 1;
+	while (pszStart && *pNParameters < 16) {
+		PARAMETER_TYPE_DESCRIPTOR* pdt = &pdtArray[*pNParameters];
+		(*pNParameters)++;
+		char* pszIdent = 0;
+		char* pszRun = pszStart;
+		char c = 0;
+		while (1) {
+			c = *pszRun++;
+			if (c == ' ' || c == 0) {
+				pszRun[-1] = 0;
+				if (strcmp(pszStart, "...") == 0) {
+					pdt->pt_isEllipsis = 1;
+					pdt->pt_valueType = PKS_VT_AUTO;
+					goto done;
+				} else {
+					pdt->pt_valueType = pdt->pt_arrayDimension > 0 ? PKS_VT_OBJECT_ARRAY : types_forName(pszStart);
+				}
+				break;
+			}
+			if (c == '?') {
+				pszRun[-1] = 0;
+				pdt->pt_isOptional = 1;
+			} else if (c == '[') {
+				pszRun[-1] = 0;
+				pdt->pt_arrayDimension++;
+			}
+		}
+		if (c != 0 && strlen(pszRun) <= MAX_PARAM_IDENTIFIER_SIZE) {
+			strcpy(pdt->pt_identifier, pszRun);
+		}
+		pszStart = strtok(NULL, ",");
+	}
+done:
+	if (*pNParameters == 0) {
+		return 0;
+	}
+	size_t nSize = *pNParameters * sizeof(PARAMETER_TYPE_DESCRIPTOR);
+	PARAMETER_TYPE_DESCRIPTOR* pResult = malloc(nSize);
+	if (pResult != 0) {
+		memcpy(pResult, pdtArray, nSize);
+	} else {
+		*pNParameters = 0;
+	}
+	return pResult;
 }
 
 /*
@@ -205,7 +287,7 @@ int function_registerNativeFunction(const char* pszMacroCName, const char* pszFu
 	else {
 		nIndex = newTableSize++;
 	}
-	long long (*p)() = GetProcAddress(hInstance, pszFunctionName);
+	long long (*p)() = nIndex <= nStatic ? 0 : GetProcAddress(hInstance, pszFunctionName);
 	if (!p && nIndex > nStatic) {
 		ret = 0;
 		interpreter_raiseError("Cannot find proc address for %s (lib=%s)", pszFunctionName, pszModule ? pszModule : "PKSEDIT");
@@ -221,9 +303,9 @@ int function_registerNativeFunction(const char* pszMacroCName, const char* pszFu
 			NATIVE_FUNCTION* pFunc = &_functionTable[nIndex];
 			if (nIndex < nStatic) {
 				free((char*)pFunc->nf_description);
-				free((char*)pFunc->nf_parameters);
+				free(pFunc->nf_parameterDescriptors);
+				pFunc->nf_parameterDescriptors = 0;
 				pFunc->nf_description = 0;
-				pFunc->nf_parameters = 0;
 			} else {
 				function_destroyRegisteredNative(pFunc);
 				sym_createSymbol(sym_getKeywordContext(), (char*)pszMacroCName, S_EDFUNC, 0, (GENERIC_DATA) {
@@ -234,7 +316,9 @@ int function_registerNativeFunction(const char* pszMacroCName, const char* pszFu
 				pFunc->nf_execute = p;
 			}
 			pFunc->nf_description = pszDescription ? _strdup(pszDescription) : 0;
-			pFunc->nf_parameters = pszParameters ? _strdup(pszParameters) : 0;
+			if (pszParameters && pszParameters[0]) {
+				pFunc->nf_parameterDescriptors = function_parseParameterDescriptors(pszSignature, pszParameters, &pFunc->nf_parameterDescriptorCount);
+			}
 			_functionTableSize = newTableSize;
 		}
 	}

@@ -30,22 +30,24 @@ typedef struct tagTYPEDVAL {
 	GENERIC_DATA data;
 } TYPEDVAL;
 
-typedef union yytype {
-	long long num;
+typedef struct yytype {
 	struct tagPARSE_IDENTIFIER {
 		int type;					// PKS Value type. Hack: that this must be the first struct element, as it is somewhat confused with v.type (see below)
 		MACRO_SCOPE scope;
 		char  operation;			// the current operation constructed (if applicable)
 		char  stringIsAlloced : 1;	// whether the string 's' was alloced
 		char  isLocalVar : 1;		// used to differentiate between local and global vars
-		unsigned short heapIndex;	// for local variables - the index into the local var heap.
+		char  isOptional : 1;		// Set to 1 for optional arguments
 		int  arraySize;				// for array type variables the size of the array
 		char* s;					// the actual string of the identifier
 	} ident;
-	TYPEDVAL		v;
-	void			*funcp;
-	unsigned char	binop;			// Used to remember a concrete binary operation
-	unsigned char	needsPop;
+	union {
+		unsigned short heapIndex;	// for local variables - the index into the local var heap.
+		long long num;
+		TYPEDVAL v;
+		void* funcp;
+		unsigned char	binop;		// Used to remember a found binary operation
+	} payload;
 } _YYSTYPE;
 
 typedef struct tagPARSE_IDENTIFIER YYIDENT;

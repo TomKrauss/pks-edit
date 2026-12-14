@@ -2282,7 +2282,7 @@ static struct tagHTML_TAG_MAPPING {
 	{"em", HTT_INLINE, MET_NONE, 0, ATTR_EMPHASIS},
 	{"sup", HTT_INLINE, MET_NONE, 0, ATTR_SUPER},
 	{"sub", HTT_INLINE, MET_NONE, 0, ATTR_SUB},
-	{"a", HTT_INLINE, MET_NONE, 0, ATTR_LINK, .tm_returnValues = 1},
+	{"a", HTT_INLINE, MET_NONE, 0, ATTR_LINK, .tm_textAttrClose = ATTR_UNDERLINE, .tm_returnValues = 1},
 	{"img", HTT_INLINE, MET_IMAGE, .tm_returnValues = 1, .tm_noCloseTag = 1},
 	{"b", HTT_INLINE, MET_NONE, 0, ATTR_STRONG},
 	{"dt", HTT_INLINE, MET_NONE, 0, 0, ATTR_LINE_BREAK, DEFAULT_LEFT_MARGIN*2},

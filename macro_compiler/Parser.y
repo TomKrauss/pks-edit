@@ -48,8 +48,8 @@
 
 #include "alloc.h"
 #include "hashmap.h"
-#include "pksmacro.h"
 #include "pksmacrocvm.h"
+#include "pksmacro.h"
 #include "scanner.h"
 #include "test.h"
 #include "stringutil.h"
@@ -148,7 +148,7 @@ extern unsigned char* bytecode_emitMultiplyWithLiteralExpression(BYTECODE_BUFFER
 #define		YY_EMIT(opCode, param)		_currentBytecodeBuffer->bb_current = bytecode_emitInstruction(_currentBytecodeBuffer, opCode, param);
 
 extern int yylex(void );
-void 		bytecode_defineVariable(BYTECODE_BUFFER* pBuffer, const char *name, int nBytecode, int typ, unsigned short arraySizeOrParamIndex, int nHeapIndex);
+extern void bytecode_defineVariable(BYTECODE_BUFFER* pBuffer, const char *name, int nBytecode, int typ, unsigned short arraySizeOrParamIndex, int nHeapIndex);
 
 char*		bytecode_emitGotoLabelInstruction(char *name, BYTECODE_BUFFER* pBuffer, int typ);
 int			bytecode_createBranchLabel(BYTECODE_BUFFER* pBuffer, char *name);
@@ -178,16 +178,21 @@ static void parser_startNativeMethod(PKS_VALUE_TYPE t) {
 	stringbuf_appendString(_nativeMethodSignature, parser_signatureForType(t));
 }
 
-static void parser_nativeMethodAddParam(PKS_VALUE_TYPE type, char* pszParamName) {
+static void parser_nativeMethodAddParam(PKS_VALUE_TYPE type, char* pszParamName, int bOptional) {
+	if (stringbuf_size(_nativeMethodArgs) > 0) {
+		stringbuf_appendChar(_nativeMethodArgs,',');
+	}
 	if (strcmp("...", pszParamName) == 0) {
 		stringbuf_appendString(_nativeMethodArgs, pszParamName);
 	} else {
 		stringbuf_appendString(_nativeMethodSignature, parser_signatureForType(type));
 		stringbuf_appendString(_nativeMethodArgs, (char*)types_nameFor(type));
+		if (bOptional) {
+			stringbuf_appendString(_nativeMethodArgs, "?");
+		}
 		stringbuf_appendChar(_nativeMethodArgs,' ');
 		stringbuf_appendString(_nativeMethodArgs, pszParamName);
 	}
-	stringbuf_appendChar(_nativeMethodArgs,',');
 }
 
 static void parser_switchToBuffer(int aLevel) {
@@ -225,9 +230,11 @@ static void parser_flushBuffer(int aLevel) {
 static void parser_startTypeDescriptor(int bEnum) {
 	_currentTypeDescriptor = calloc(1, sizeof *_currentTypeDescriptor);
 	_currentTypeDescriptor->ptd_isEnumType = bEnum;
-	_currentTypeDescriptor->ptd_documentation = _strdup(stringbuf_getString(_yyCurrentComment));
 	_currentTypeDescriptor->ptd_elements.ptd_properties = calloc(MAX_TYPE_PROPERTIES, sizeof (PARAMETER_ENUM_VALUE));
-	stringbuf_reset(_yyCurrentComment);
+	if (_yyCurrentComment) {
+		_currentTypeDescriptor->ptd_documentation = _strdup(stringbuf_getString(_yyCurrentComment));
+		stringbuf_reset(_yyCurrentComment);
+	}
 }
 
 static void parser_finalizeTypeDescriptor(char* pszTypename) {
@@ -251,7 +258,18 @@ static void parser_finalizeTypeDescriptor(char* pszTypename) {
 	_currentTypeDescriptor = 0;
 }
 
-static void parser_addTypeProperty(char* pszName, int nValue) {
+static int parser_getTypeProperty(char* pszName) {
+    for (int i = 0; i < _currentTypeDescriptor->ptd_numberOfProperties; i++) {
+        TYPE_PROPERTY_DESCRIPTOR* pDescriptor = &_currentTypeDescriptor->ptd_elements.ptd_properties[i];
+        if (strcmp(pDescriptor->tpd_name, pszName) == 0) {
+            return pDescriptor->tpd_type;
+        }
+    }
+    yyerror("Referencing unknown type property %s", pszName);
+    return 0;
+}
+
+static void parser_addTypeProperty(char* pszName, long nValue) {
 	if (_currentTypeDescriptor->ptd_numberOfProperties >= MAX_TYPE_PROPERTIES) {
 		yyerror("Type too complex - to many struct elements / enum values.");
 		return;
@@ -259,22 +277,24 @@ static void parser_addTypeProperty(char* pszName, int nValue) {
 	int i = _currentTypeDescriptor->ptd_numberOfProperties++;
 	TYPE_PROPERTY_DESCRIPTOR* pDescriptor = &_currentTypeDescriptor->ptd_elements.ptd_properties[i];
 	pDescriptor->tpd_name = pszName;
-	pDescriptor->tpd_documentation = _strdup(stringbuf_getString(_yyCurrentComment));
-	stringbuf_reset(_yyCurrentComment);
+	if (_yyCurrentComment) {
+		pDescriptor->tpd_documentation = _strdup(stringbuf_getString(_yyCurrentComment));
+		stringbuf_reset(_yyCurrentComment);
+	}
 	pDescriptor->tpd_type = nValue;
 }
 
-static void parser_emitAssignment(struct tagPARSE_IDENTIFIER* pIdent) {
+static void parser_emitAssignment(struct tagPARSE_IDENTIFIER* pIdent, int heapIndex) {
 	if (pIdent->isLocalVar) {
-		_currentBytecodeBuffer->bb_current = bytecode_emitLocalAssignment(_currentBytecodeBuffer, pIdent->heapIndex);
+		_currentBytecodeBuffer->bb_current = bytecode_emitLocalAssignment(_currentBytecodeBuffer, heapIndex);
 	} else {
 		_currentBytecodeBuffer->bb_current = bytecode_emitAssignment(_currentBytecodeBuffer, pIdent->s);
 	}
 }
 
-static void parser_emitPushVariable(struct tagPARSE_IDENTIFIER* pIdent) {
+static void parser_emitPushVariable(struct tagPARSE_IDENTIFIER* pIdent, int heapIndex) {
 	if (pIdent->isLocalVar) {
-		_currentBytecodeBuffer->bb_current = bytecode_emitInstruction(_currentBytecodeBuffer, C_PUSH_LOCAL_VARIABLE, (GENERIC_DATA){.intValue=pIdent->heapIndex});
+		_currentBytecodeBuffer->bb_current = bytecode_emitInstruction(_currentBytecodeBuffer, C_PUSH_LOCAL_VARIABLE, (GENERIC_DATA){.intValue=heapIndex});
 	} else {
 		YY_EMIT(C_PUSH_VARIABLE, (GENERIC_DATA){.string=pIdent->s});
 	}
@@ -322,6 +342,17 @@ static void start_annotation(const char* pszName) {
 	ANNOTATION* pNew = ll_append(&_currentMethodAnnotations, sizeof *pNew);
 	pNew->a_name = pszName;
 	pNew->a_values = hashmap_create(7, 0 , 0);
+}
+
+static int typesAreAssignmentIncompatible(PKS_VALUE_TYPE variableType, PKS_VALUE_TYPE expressionType) {
+	if (variableType == PKS_VT_AUTO || expressionType == PKS_VT_AUTO) {
+	// cannot tell
+		return 0;
+	}
+	if (variableType == PKS_VT_FLOAT || variableType == PKS_VT_NUMBER) {
+		return expressionType != PKS_VT_FLOAT && expressionType != PKS_VT_NUMBER;
+	}
+	return expressionType != variableType;
 }
 
 static void parser_defineAnnotationValue(char* pszKey, char* pszValue) {
@@ -404,7 +435,7 @@ static PKS_VALUE_TYPE parser_pushFieldIndexWithError(PKS_VALUE_TYPE t, const cha
 	PKS_VALUE_TYPE tProp;
 	int nIndex = types_indexForProperty(t, pszFieldName, &tProp);
 	if (nIndex < 0) {
-		yyerror("unknown field %s of type %s", pszFieldName, types_nameFor(t));
+		yyerror("Unknown field '%s' reference of type %s", pszFieldName, types_nameFor(t));
 	} else {
 		YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue = nIndex});
 	}
@@ -491,7 +522,7 @@ struct_element_definitions: struct_element
 			| struct_element struct_element_definitions
 
 struct_element: type_name variable_identifier ';' {
-				parser_addTypeProperty($2.ident.s, (long)$1.num);
+				parser_addTypeProperty($2.ident.s, (long)$1.payload.num);
 			}
 
 enum_value_definitions: 
@@ -501,17 +532,31 @@ enum_values: enum_value
 			| enum_value ',' enum_values
 
 enum_value:	T_IDENT opt_enum_assignment {
-				parser_addTypeProperty($1.ident.s, (long)$2.num);
+				parser_addTypeProperty($1.ident.s, (long)$2.payload.num);
+			}
+
+opt_enum_value: T_NUM {
+				$$.payload.num = $1.payload.num;
+			}
+			| T_IDENT {
+				$$.payload.num = parser_getTypeProperty($1.ident.s);
+				freeident(&$1.ident);
 			}
 
 opt_enum_assignment: {
-				$$.num = _currentTypeDescriptor->ptd_numberOfProperties;
+				$$.payload.num = _currentTypeDescriptor->ptd_numberOfProperties;
 			}
-			| T_ASSIGN T_NUM {
-				$$.num = $2.num;
+			| T_ASSIGN opt_enum_value {
+				$$.payload.num = $2.payload.num;
 			}
-			| T_ASSIGN '-' T_NUM {
-				$$.num = -$3.num;
+			| T_ASSIGN '-' opt_enum_value {
+				$$.payload.num = -$3.payload.num;
+			}
+			| T_ASSIGN opt_enum_value T_SHIFT_LEFT T_NUM {
+				$$.payload.num = $2.payload.num << $4.payload.num;
+			}
+			| T_ASSIGN opt_enum_value T_SHIFT_RIGHT T_NUM {
+				$$.payload.num = $2.payload.num >> $4.payload.num;
 			}
 
 scope:		{ $$.ident.scope = MS_GLOBAL; }
@@ -527,28 +572,28 @@ constant_list:
 
 constdef:	{ _bDefiningConst = 1; } variable_identifier T_ASSIGN constant_literal { _bDefiningConst = 0; } 
 			{
-				BOOL bString = ($4.v.type == PKS_VT_STRING);
+				BOOL bString = ($4.payload.v.type == PKS_VT_STRING);
 				sym_createSymbol(_currentIdentifierContext, $2.ident.s,
-					S_CONSTANT, $4.v.type, $4.v.data, 0);
+					S_CONSTANT, $4.payload.v.type, $4.payload.v.data, 0);
 				freeident(&$2.ident);
 				if (bString) {
-					freeitem(&$4.v.data.string);
+					freeitem(&$4.payload.v.data.string);
 				}
 			}
 
 constant_literal:
 			simple_literal { 
-				$$.v = $1.v; 
+				$$.payload = $1.payload; 
 			}
 			| T_STRING	{
-				$$.v.data.string = $1.ident.s;
-				$$.v.type = PKS_VT_STRING;
+				$$.payload.v.data.string = $1.ident.s;
+				$$.payload.v.type = PKS_VT_STRING;
 			}
 
 variable_identifier:	
 			T_IDENT {
 				$$.ident = $1.ident; 
-				$$.ident.heapIndex = _localVariableIndex;
+				$$.payload.heapIndex = _localVariableIndex;
 				$$.ident.isLocalVar = !_bInHeader;
 			}
 			| T_VARIABLE {
@@ -569,7 +614,9 @@ variable_identifier:
 			}
 
 variable_reference:	
-			T_VARIABLE	{	$$.ident = $1.ident; }
+			T_VARIABLE	{	
+				$$.ident = $1.ident; 
+			}
 			| T_IDENT	{   
 				yyerror("Using undeclared variable %s", $1.ident.s);
 				// auto-correct by introducing variable
@@ -617,12 +664,14 @@ global_var: scope var_decl
 
 var_decl:	type_name variable_identifier assignment_expression {
 				parser_defineVariable($2.ident.s, $1.ident.type, 0, $1.ident.arraySize);
-				parser_emitAssignment(&$2.ident);
+				parser_emitAssignment(&$2.ident, $2.payload.heapIndex);
 				freeident(&$2.ident);
 				YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});
+				$$.ident.type = $1.ident.type;
 			} | type_name variable_identifier {
 				parser_defineVariable($2.ident.s, $1.ident.type, 0, $1.ident.arraySize);
 				freeident(&$2.ident);
+				$$.ident.type = $1.ident.type;
 			}
 
 optional_description:
@@ -649,18 +698,27 @@ non_empty_parameters: parameter
 				yyerror("illegal parameters for method call");
 			}
 
-argument_declaration: type_name variable_identifier {
+type_name_optional: type_name {
+				$$.ident.type = $1.ident.type;
+				$$.ident.isOptional = 0;
+			}
+			| type_name '?' {
+				$$.ident.type = $1.ident.type;
+				$$.ident.isOptional = 1;
+			}
+
+argument_declaration: type_name_optional variable_identifier {
 				if (_bInNativeDefinition) {
-					parser_nativeMethodAddParam($1.ident.type, $2.ident.s);
+					parser_nativeMethodAddParam($1.ident.type, $2.ident.s, $1.ident.isOptional);
 				} else {
-					sym_createSymbol(_currentIdentifierContext, $2.ident.s, S_LOCAL_VARIABLE, PKS_VT_NUMBER, (GENERIC_DATA) {_nparam}, _localVariableIndex);
+					sym_createSymbol(_currentIdentifierContext, $2.ident.s, S_METHOD_ARGUMENT, $1.ident.type, (GENERIC_DATA) {_nparam}, _localVariableIndex);
 					bytecode_defineVariable(_currentBytecodeBuffer, $2.ident.s,C_DEFINE_PARAMETER, $1.ident.type,_nparam, _localVariableIndex++);
 				}
 				freeident(&$2.ident);
 				_nparam++;
-			} | T_ELLIPSIS {
+			} | T_ELLIPSIS { 
 				if (_bInNativeDefinition) {
-					parser_nativeMethodAddParam($1.ident.type, "...");
+					parser_nativeMethodAddParam($1.ident.type, "...",  1);
 				}
 			}
 
@@ -743,16 +801,17 @@ statement: ';'
 			| block { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});  }
 			| increment_expression ';' { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});  }
 			| label
-			| var_decl {
-				yyerror("Variable declarations outside method variable declaration section not yet supported.");
-			}
+			| var_decl 
 			| error ';' {
 				yyerror("Invalid statement. Expecting one of function call, assignment, if, while, case, break, continue, return, goto, increment_expression, block or label.");
 				yyerrok;
 			}
 
 assignment: variable_reference assignment_expression {
-				parser_emitAssignment(&$1.ident);
+				if (typesAreAssignmentIncompatible($1.ident.type, $2.ident.type)) {
+					yywarning("Assigning expression of type %s to variable of type %s", types_nameFor($2.ident.type), types_nameFor($1.ident.type));
+				}
+				parser_emitAssignment(&$1.ident, $1.payload.heapIndex);
 			}
 			|
 			assignment_target '.' T_IDENT {
@@ -768,27 +827,42 @@ assignment: variable_reference assignment_expression {
 
 shorthand_assignment:
 			variable_reference {
-				parser_emitPushVariable(&$1.ident);
+				parser_emitPushVariable(&$1.ident, $1.payload.heapIndex);
+				$$.ident.type = $1.ident.type;
 			} shorthand_assignment_operator expression {
-				YY_EMIT(C_BINOP, (GENERIC_DATA){$3.binop});
-				parser_emitAssignment(&$1.ident);
+				YY_EMIT(C_BINOP, (GENERIC_DATA){$3.payload.binop});
+				parser_emitAssignment(&$1.ident, $1.payload.heapIndex);
 			}
 
 assignment_target: variable_reference {
-				parser_emitPushVariable(&$1.ident);
+				parser_emitPushVariable(&$1.ident, $1.payload.heapIndex);
+				$$.ident.type = $1.ident.type;
 			}
 
 shorthand_assignment_operator: 
-			T_SH_ASSIGN_MULT { $$.binop = BIN_MUL; }
-			| T_SH_ASSIGN_DIV { $$.binop = BIN_DIV; }
-			| T_SH_ASSIGN_MOD { $$.binop = BIN_MOD; }
-			| T_SH_ASSIGN_PLUS { $$.binop = BIN_ADD; }
-			| T_SH_ASSIGN_MINUS { $$.binop = BIN_SUB; }
+			T_SH_ASSIGN_MULT { $$.payload.binop = BIN_MUL; }
+			| T_SH_ASSIGN_DIV { $$.payload.binop = BIN_DIV; }
+			| T_SH_ASSIGN_MOD { $$.payload.binop = BIN_MOD; }
+			| T_SH_ASSIGN_PLUS { $$.payload.binop = BIN_ADD; }
+			| T_SH_ASSIGN_MINUS { $$.payload.binop = BIN_SUB; }
 
-assignment_expression:	T_ASSIGN expression	{ $$.v = $2.v;	}
+assignment_expression:	T_ASSIGN expression	{ 
+				$$.payload.v = $2.payload.v;
+				$$.ident.type = $2.ident.type;
+			}
 
-expression: binary_expression { $$.v = $1.v; }
-			| range_expression
+expression: binary_expression { 
+				$$.payload.v = $1.payload.v;
+				$$.ident.type = $1.ident.type;
+			}
+			| range_expression { 
+				$$.payload.v = $1.payload.v; 
+				$$.ident.type = PKS_VT_RANGE;
+			}
+			| ternary_expression { 
+				$$.payload.v = $1.payload.v; 
+				$$.ident.type = $1.ident.type;
+			}
 
 range_expression:
 			| binary_expression T_DOTDOT binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_RANGE}); } range_increment
@@ -797,41 +871,82 @@ range_increment:
 			| T_DOTDOT binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_RANGE}); }
 
 minusminus_plusplus:
-			T_MINUSMINUS { $$.num = -1; }
-			| T_PLUSPLUS { $$.num = 1; }
+			T_MINUSMINUS { $$.payload.num = -1; }
+			| T_PLUSPLUS { $$.payload.num = 1; }
 
 increment_expression: 
 			variable_reference minusminus_plusplus { 
-				_currentBytecodeBuffer->bb_current = bytecode_emitIncrementExpression(_currentBytecodeBuffer, $1.ident.s, $1.ident.heapIndex, $1.ident.isLocalVar, (int)$2.num);
+				_currentBytecodeBuffer->bb_current = bytecode_emitIncrementExpression(_currentBytecodeBuffer, $1.ident.s, $1.payload.heapIndex, $1.ident.isLocalVar, (int)$2.payload.num);
+				$$.ident.type = $1.ident.type;
 			}
 
-simple_term: 	value { $$.v = $1.v; }
-			| call_expression 
-			| constructor_expression
+simple_term: value { 
+				$$.payload.v = $1.payload.v;
+				$$.ident.type = $1.ident.type;
+			}
+			| call_expression {
+				$$.ident.type = $1.ident.type;
+			}
+			| constructor_expression {
+				$$.ident.type = $1.ident.type;
+			}
 
 constructor_expression: T_NEW T_TYPE_IDENTIFIER '(' ')' {
 				YY_EMIT(C_PUSH_NEW_INSTANCE, (GENERIC_DATA){$2.ident.type});
+				$$.ident.type = $2.ident.type;
 			}
 
-unary_expression:  '!' binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NOT}); }
-			| '~' binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_NOT}); }
-			| '+' binary_expression { $$.v = $2.v; }
-			| '-' variable_reference { _currentBytecodeBuffer->bb_current = bytecode_emitMultiplyWithLiteralExpression(_currentBytecodeBuffer, &$2.v, -1); }
-			| '-' '(' expression ')' { YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=-1}); YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MUL}); }
+unary_expression:  '!' binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NOT});
+				$$.ident.type = $1.ident.type;
+			}
+			| type_cast expression {
+				$$.ident.type = $1.ident.type;
+				_currentBytecodeBuffer->bb_current = bytecode_emitBinaryOperation(_currentBytecodeBuffer, BIN_CAST, $1.ident.type);
+			}
+			| '~' binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_NOT}); $$.ident.type = PKS_VT_BOOLEAN; }
+			| '+' binary_expression { $$.payload.v = $2.payload.v; $$.ident.type = $2.ident.type; }
+			| '-' variable_reference { 
+				_currentBytecodeBuffer->bb_current = bytecode_emitMultiplyWithLiteralExpression(_currentBytecodeBuffer, &$2.payload.v, -1);
+				$$.ident.type = $2.ident.type;
+			}
+			| '-' '(' expression ')' { 
+				YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=-1}); YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MUL});
+				$$.ident.type = $3.ident.type;
+			}
+
+ternary_expression: sub_expression {
+					if ($1.ident.type != PKS_VT_BOOLEAN && $1.ident.type != PKS_VT_AUTO) {
+						yyerror("Illegal condition of type %s. Ternary expression requires a boolean expression as condition.", 
+							types_nameFor($1.ident.type));
+					}
+				} '?' sub_expression ':' sub_expression {
+					$$.ident.type = $3.ident.type;
+				}
+
+sub_expression: simple_term {
+				$$.payload.v = $1.payload.v;
+				$$.ident.type = $1.ident.type;
+			}
+			| '(' expression ')' {
+				$$.payload.v = $3.payload.v;
+				$$.ident.type = $3.ident.type;
+			}
 
 binary_expression:
 			simple_term { $$.ident.type = $1.ident.type;}
-			| type_cast simple_term	{
-				$$.ident.type = $1.ident.type;
-				_currentBytecodeBuffer->bb_current = bytecode_emitBinaryOperation(_currentBytecodeBuffer, BIN_CAST, $$.binop);
-			}
 			|
 			binary_expression '.' T_IDENT {
 				$$.ident.type = parser_pushFieldIndexWithError($1.ident.type, $3.ident.s);
 				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AT}); 
 			}
-			| unary_expression
-			| binary_expression '[' expression ']' { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AT}); }
+			| unary_expression {
+				$$.ident.type = $1.ident.type;
+			}
+			| binary_expression '[' expression ']' { 
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AT}); 
+				// cannot tell for now.
+				$$.ident.type = PKS_VT_AUTO;
+			}
 			| binary_expression '~' binary_expression   { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_MATCH}); }
 			| binary_expression T_NMATCH binary_expression   { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NMATCH}); }
 			| binary_expression '&' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AND}); }
@@ -839,7 +954,10 @@ binary_expression:
 			| binary_expression '+' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_ADD}); }
 			| binary_expression '^' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_XOR}); }
 			| binary_expression '-' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SUB}); }
-			| binary_expression '*' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MUL}); }
+			| binary_expression '*' binary_expression 	{ 
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MUL}); 
+				$$.ident.type = PKS_VT_AUTO;
+			}
 			| binary_expression '/' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_DIV}); }
 			| binary_expression '%' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MOD}); }
 			| binary_expression T_SHIFT_LEFT binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SHIFT_LEFT}); }
@@ -847,17 +965,17 @@ binary_expression:
 			| binary_expression T_POWER_TO binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_POWER}); }
 			| binary_expression T_AND {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, andid, _shortcutJumpLevel,BRA_TOS_IF_FALSE);
-				$$.num = _shortcutJumpLevel++;
+				$$.payload.num = _shortcutJumpLevel++;
 			} binary_expression { 
 				$$.ident.type = PKS_VT_BOOLEAN;
-				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, andid, (int)$3.num);
+				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, andid, (int)$3.payload.num);
 			}
 			| binary_expression T_OR {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, orid, _shortcutJumpLevel,BRA_TOS_IF_TRUE);
-				$$.num = _shortcutJumpLevel++;
+				$$.payload.num = _shortcutJumpLevel++;
 			} binary_expression { 
 				$$.ident.type = PKS_VT_BOOLEAN; 
-				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, orid, (int)$3.num);
+				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, orid, (int)$3.payload.num);
 			}
 			| binary_expression '<' binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_LT}); }
 			| binary_expression '>' binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_GT}); }
@@ -865,9 +983,10 @@ binary_expression:
 			| binary_expression T_GE binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_GE}); }
 			| binary_expression T_EQ binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_EQ}); }
 			| binary_expression T_NE binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NE}); }
-			| '(' binary_expression ')'	{ $$.v = $2.v; }
+			| '(' binary_expression ')'	{ $$.payload.v = $2.payload.v; $$.ident.type = $2.ident.type; }
 			| variable_reference assignment_expression {
-				parser_emitAssignment(&$1.ident);
+				parser_emitAssignment(&$1.ident, $1.payload.heapIndex);
+				$$.ident.type = $1.ident.type;
 			}
 
 /*----- conditions ------------------------------------------*/
@@ -878,18 +997,18 @@ condition:	'(' binary_expression ')'
 			}
 
 value:		T_VARIABLE {
-				parser_emitPushVariable(&$1.ident);
+				parser_emitPushVariable(&$1.ident, $1.payload.heapIndex);
 				$$.ident.type = $1.ident.type;
 			}
 			| string {
 				YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=$1.ident.s});
-				$$.v.type = C_PUSH_STRING_LITERAL;
+				$$.ident.type = PKS_VT_STRING;
 				freeident(&$1.ident);
 			}
 			| simple_literal {	$$.ident.type = $1.ident.type;	}
 			| T_IDENT {
 				yyerror("Undefined identifier %s", $1.ident.s);
-				parser_emitPushVariable(&$1.ident);
+				parser_emitPushVariable(&$1.ident, $1.payload.heapIndex);
 				freeident(&$1.ident);
 				$$.ident.type = PKS_VT_STRING;  
 			}
@@ -907,12 +1026,12 @@ string:		T_STRING {	$$.ident = $1.ident; }
 			}
 
 break:		T_BREAK opt_num ';'
-			{	bytecode_emitGotoInstruction(_currentBytecodeBuffer, lendid,_breaklevel-(int)$2.num,BRA_ALWAYS); }
+			{	bytecode_emitGotoInstruction(_currentBytecodeBuffer, lendid,_breaklevel-(int)$2.payload.num,BRA_ALWAYS); }
 
 continue:	T_CONTINUE opt_num ';' {
 				// in the case this is a continue in a for(int i;b;i++) loop, generate the i++ code before continuing.
-				parser_flushBuffer(_breaklevel-(int)$2.num+1);
-				bytecode_emitGotoInstruction(_currentBytecodeBuffer, lstartid,_breaklevel-(int)$2.num,BRA_ALWAYS); 
+				parser_flushBuffer(_breaklevel-(int)$2.payload.num+1);
+				bytecode_emitGotoInstruction(_currentBytecodeBuffer, lstartid,_breaklevel-(int)$2.payload.num,BRA_ALWAYS); 
 			}
 
 return_expression: 
@@ -923,8 +1042,8 @@ return_expression:
 				YY_EMIT(C_STOP,(GENERIC_DATA){0});
 			}
 
-opt_num	: 	{	$$.num = 1;	}
-			| T_NUM	{	$$.num = $1.num; }
+opt_num	: 	{	$$.payload.num = 1;	}
+			| T_NUM	{	$$.payload.num = $1.payload.num; }
 
 case_clauses:
 			| case_clause case_clauses
@@ -939,13 +1058,13 @@ case_selector: T_CASE case_condition ':'
 
 case_condition:
 			integer_literal {
-				bytecode_addSwitchCondition(_currentBytecodeBuffer, _breaklevel, PKS_VT_NUMBER, (GENERIC_DATA){.longValue=$1.v.data.longValue});
+				bytecode_addSwitchCondition(_currentBytecodeBuffer, _breaklevel, PKS_VT_NUMBER, (GENERIC_DATA){.longValue=$1.payload.v.data.longValue});
 			}
 			| T_STRING {
 				bytecode_addSwitchCondition(_currentBytecodeBuffer, _breaklevel, PKS_VT_STRING, (GENERIC_DATA){.string=$1.ident.s});
 			}
 			| T_NUM T_DOTDOT T_NUM {
-				bytecode_addSwitchCondition(_currentBytecodeBuffer, _breaklevel, PKS_VT_RANGE, (GENERIC_DATA){.range.r_start=$1.num, .range.r_end=$3.num});
+				bytecode_addSwitchCondition(_currentBytecodeBuffer, _breaklevel, PKS_VT_RANGE, (GENERIC_DATA){.range.r_start=$1.payload.num, .range.r_end=$3.payload.num});
 			}
 
 label:		T_IDENT ':' {
@@ -1104,36 +1223,47 @@ closing_paren: ')'
 
 call_expression: T_FUNC '(' {
 				// Native call
-				_currentNativeMethodCalled = $1.funcp;
+				_currentNativeMethodCalled = $1.payload.funcp;
 				_currentFunctionCallParamIndexP++;
 				*_currentFunctionCallParamIndexP = 0;
-				$$.funcp = $1.funcp;
+				$$.payload.funcp = $1.payload.funcp;
 			} parameter_list closing_paren {
-				_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, C_0FUNC,(GENERIC_DATA){function_getIndexOfFunction($1.funcp)}, *_currentFunctionCallParamIndexP);
+				_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, C_0FUNC,
+						(GENERIC_DATA){function_getIndexOfFunction($1.payload.funcp)}, 
+						*_currentFunctionCallParamIndexP);
 				_currentFunctionCallParamIndexP--;
 				_currentNativeMethodCalled = 0;
+				PARAMETER_TYPE_DESCRIPTOR descriptor = function_getParameterTypeDescriptor($1.payload.funcp, 0);
+				$$.ident.type = descriptor.pt_valueType;
+				$$.ident.isOptional = descriptor.pt_isOptional;
 			}
 			| function_id_or_pointer '(' {
 				_currentNativeMethodCalled = 0;
 				_currentFunctionCallParamIndexP++;
 				*_currentFunctionCallParamIndexP = 0;
-				$$.funcp = 0;
+				$$.payload.funcp = 0;
 			} parameter_list closing_paren {
 				if ($1.ident.operation == C_MACRO_REF_LOCAL) {
-					_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, $1.ident.operation,(GENERIC_DATA){.intValue = $1.ident.heapIndex}, *_currentFunctionCallParamIndexP);
+					_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, $1.ident.operation,
+						(GENERIC_DATA){.intValue = $1.payload.heapIndex}, *_currentFunctionCallParamIndexP);
 				} else {
 					_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, $1.ident.operation,(GENERIC_DATA){.string = $1.ident.s}, *_currentFunctionCallParamIndexP);
 					freeident(&$1.ident);
 				}
 				_currentFunctionCallParamIndexP--;
+				$$.ident.type = $1.ident.type;
 			}
-			| array_constructor
-			| map_constructor
+			| array_constructor {
+				$$.ident.type = $1.ident.type;
+			}
+			| map_constructor {
+				$$.ident.type = PKS_VT_MAP;
+			}
 
 array_constructor: '[' {
 				_currentFunctionCallParamIndexP++;
 				*_currentFunctionCallParamIndexP = 0;
-				$$.funcp = &_functionTable[FUNC_CreateArray];
+				$$.payload.funcp = &_functionTable[FUNC_CreateArray];
 			} parameter_list ']' {
 				_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
 					C_0FUNC,(GENERIC_DATA){FUNC_CreateArray}, *_currentFunctionCallParamIndexP);
@@ -1143,7 +1273,7 @@ array_constructor: '[' {
 map_constructor: '{' {
 		_currentFunctionCallParamIndexP++;
 		*_currentFunctionCallParamIndexP = 0;
-		$$.funcp = &_functionTable[FUNC_CreateMap];
+		$$.payload.funcp = &_functionTable[FUNC_CreateMap];
 	} optional_map_associates '}' {
 		_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
 			C_0FUNC,(GENERIC_DATA){FUNC_CreateMap}, *_currentFunctionCallParamIndexP);
@@ -1162,7 +1292,7 @@ map_associates:
 map_associate:
 			T_STRING ':' { 
 				YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=$1.ident.s});
-				$$.v.type = C_PUSH_STRING_LITERAL;
+				$$.payload.v.type = C_PUSH_STRING_LITERAL;
 				freeident(&$1.ident);
 				(*_currentFunctionCallParamIndexP) += 2;
 			} value
@@ -1171,15 +1301,18 @@ function_id_or_pointer:
 			'*' variable_reference {
 				$$.ident.operation =  $2.ident.isLocalVar ? C_MACRO_REF_LOCAL : C_MACRO_REF;
 				if ($2.ident.isLocalVar) {
-					$$.ident.heapIndex = $2.ident.heapIndex;
+					$$.payload.heapIndex = $2.payload.heapIndex;
 				} else {
 					$$.ident = $2.ident;
 				}
+				// cannot tell yet.
+				$$.ident.type = PKS_VT_AUTO;
 			}
 			|
 			T_IDENT {
 				$$.ident = $1.ident;
 				$$.ident.operation = C_MACRO;
+				$$.ident.type = macro_getReturnTypeOf($1.ident.s);
 			}
 
 parameter:	expression { $$.ident.type = $1.ident.type; (*_currentFunctionCallParamIndexP)++; }
@@ -1204,36 +1337,35 @@ type_name:   T_TYPE_IDENTIFIER {
 
 array_size: '[' ']'
 			| '[' T_NUM ']' {
-				$$.ident.arraySize = (int)$2.num;
+				$$.ident.arraySize = (int)$2.payload.num;
 			}
 
 boolean_literal: T_TRUE {
-			$$.v.type = C_PUSH_BOOLEAN_LITERAL; 
-			$$.v.data.booleanValue = 1;
+			$$.payload.v.type = PKS_VT_BOOLEAN; 
+			$$.payload.v.data.booleanValue = 1;
 		} | T_FALSE {
-			$$.v.type = C_PUSH_BOOLEAN_LITERAL; 
-			$$.v.data.booleanValue = 0;
+			$$.payload.v.type = PKS_VT_BOOLEAN; 
+			$$.payload.v.data.booleanValue = 0;
 		}
 
 null_literal: T_NULL {
-			$$.v.type = C_PUSH_NULL_LITERAL; 
-			$$.v.data.booleanValue = 0;
+			$$.payload.v.type = PKS_VT_NIL; 
+			$$.payload.v.data.booleanValue = 0;
 		}
 
 float_literal: T_FLOATING_POINT_NUMBER {
-				$$.v.type = C_PUSH_FLOAT_LITERAL; 
-				$$.v.data.doubleValue = $1.v.data.doubleValue;
-			}
+			$$.payload.v.type = PKS_VT_FLOAT; 
+			$$.payload.v.data.doubleValue = $1.payload.v.data.doubleValue;
+		}
 
 integer_literal: T_NUM {
-				$$.v.type = C_PUSH_LONG_LITERAL; 
-				$$.v.data.longValue  = $1.num;
-			} 
-			| '-' T_NUM {
-				$$.ident.type = PKS_VT_NUMBER;
-				$$.v.type = C_PUSH_LONG_LITERAL; 
-				$$.v.data.longValue  = -$2.num;
-			}
+			$$.payload.v.type = PKS_VT_NUMBER; 
+			$$.payload.v.data.longValue  = $1.payload.num;
+		} 
+		| '-' T_NUM {
+			$$.payload.v.type = PKS_VT_NUMBER; 
+			$$.payload.v.data.longValue  = -$2.payload.num;
+		}
 
 
 character_literal: T_CHARACTER {
@@ -1244,41 +1376,41 @@ character_literal: T_CHARACTER {
 
 simple_literal:	integer_literal { 
 				if (!_bDefiningConst) {
-					bytecode_emitPushParameterInstruction($1.v.data.longValue);
+					bytecode_emitPushParameterInstruction($1.payload.v.data.longValue);
 				} else {
-					$$.v = $1.v;
+					$$.payload = $1.payload;
 				}
 				$$.ident.type = PKS_VT_NUMBER;
 			}
 			| float_literal { 
 				if (!_bDefiningConst) {
-					YY_EMIT(C_PUSH_FLOAT_LITERAL, $1.v.data);
+					YY_EMIT(C_PUSH_FLOAT_LITERAL, $1.payload.v.data);
 				} else {
-					$$.v = $1.v;
+					$$.payload = $1.payload;
 				}
 				$$.ident.type = PKS_VT_FLOAT;
 			}
 			| character_literal { 
 				if (!_bDefiningConst) {
-					YY_EMIT(C_PUSH_CHARACTER_LITERAL, $1.v.data);
+					YY_EMIT(C_PUSH_CHARACTER_LITERAL, $1.payload.v.data);
 				} else {
-					$$.v = $1.v;
+					$$.payload = $1.payload;
 				}
 				$$.ident.type = PKS_VT_CHAR;
 			}
 			| null_literal { 
 				if (!_bDefiningConst) {
-					YY_EMIT(C_PUSH_NULL_LITERAL, $1.v.data);
+					YY_EMIT(C_PUSH_NULL_LITERAL, $1.payload.v.data);
 				} else {
-					$$.v = $1.v;
+					$$.payload = $1.payload;
 				}
 				$$.ident.type = PKS_VT_NIL;
 			}
 			| boolean_literal { 
 				if (!_bDefiningConst) {
-					YY_EMIT(C_PUSH_BOOLEAN_LITERAL, $1.v.data);
+					YY_EMIT(C_PUSH_BOOLEAN_LITERAL, $1.payload.v.data);
 				} else {
-					$$.v = $1.v;
+					$$.payload = $1.payload;
 				}
 				$$.ident.type = PKS_VT_BOOLEAN;
 			}

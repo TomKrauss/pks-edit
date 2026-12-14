@@ -127,6 +127,14 @@ int types_register(int nPreferredIndex, PKS_TYPE_DESCRIPTOR *pTemplate) {
 	pDescriptor->ptd_hasDynamicSize = pTemplate->ptd_hasDynamicSize;
 	pDescriptor->ptd_isValueType = pTemplate->ptd_isValueType;
 	pDescriptor->ptd_isHandleType = pTemplate->ptd_isHandleType;
+	if (pDescriptor->ptd_elements.ptd_enumValues) {
+		for (int i = 0; i < pDescriptor->ptd_numberOfProperties; i++) {
+			PARAMETER_ENUM_VALUE* pSource = &pDescriptor->ptd_elements.ptd_enumValues[i];
+			if (pSource->pev_name) {
+				sym_remove(sym_getKeywordContext(), (char*)pSource->pev_name);
+			}
+		}
+	}
 	types_destroyDescriptorProperties(pDescriptor);
 	if (t >= _maxTypeIndex) {
 		_maxTypeIndex = t+1;
@@ -244,6 +252,17 @@ void types_registerDefaultTypes() {
  */
 int types_existsType(PKS_VALUE_TYPE t) {
 	return t >= 0 && t < MAX_TYPES && _typeDescriptors[t];
+}
+
+/*
+ * Returns the PKS_VALUE_TYPE for a given type name.
+ */
+PKS_VALUE_TYPE types_forName(const char* pszName) {
+	if (strcmp(pszName, "void") == 0) {
+		return PKS_VT_NIL;
+	}
+	PKS_TYPE_DESCRIPTOR* pDT = types_getTypeDescriptor(pszName);
+	return pDT == 0 ? PKS_VT_AUTO : pDT->ptd_type;
 }
 
 /*

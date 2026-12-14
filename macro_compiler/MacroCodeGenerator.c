@@ -111,7 +111,9 @@ unsigned char *bytecode_emitInstruction(BYTECODE_BUFFER* pBuffer, unsigned char 
 			((COM_BINOP*)sp)->op = data.intValue;
 			break;
 		case C_1FUNC:
-			*(COM_1FUNC *)sp = *(COM_1FUNC *)data.val;
+			if (sp != 0) {
+				*(COM_1FUNC*)sp = *(COM_1FUNC*)data.val;
+			}
 			break;
 		case C_PUSH_NEW_INSTANCE:
 			((COM_INT1*)sp)->c_valueType = (int)data.intValue;

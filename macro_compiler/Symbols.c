@@ -78,7 +78,7 @@ static int sym_destroyEntry(intptr_t tKey, intptr_t tValue) {
 	char* pszKey = (char*)tKey;
 	if (sym->s_type != S_RUNTIME_VALUE && sym->s_type != S_TYPE_IDENTIFIER) {
 		PKS_VALUE_TYPE vt = sym->s.symbol.s_valueType;
-		if (vt == PKS_VT_STRING) {
+		if (vt == PKS_VT_STRING && sym->s.symbol.s_pointer) {
 			free(sym->s.symbol.s_data.string);
 		}
 		else if (vt == PKS_VT_OBJECT_ARRAY) {
@@ -232,9 +232,9 @@ static int sym_insert(IDENTIFIER_CONTEXT* pContext, const char *key, SYMBOL vVal
  * sym_createSymbol()
  */
 int sym_createSymbol(IDENTIFIER_CONTEXT* pContext, char *name, SYMBOL_TYPE stType, PKS_VALUE_TYPE stValueType, GENERIC_DATA value, int nVariableOffset) {
-	SYMBOL sSymbol = { .s_type = stType, .s.symbol.s_valueType = stValueType};
+	SYMBOL sSymbol = { .s_type = stType == S_METHOD_ARGUMENT ? S_LOCAL_VARIABLE : stType, .s.symbol.s_valueType = stValueType};
 	if (stType != S_TYPE_IDENTIFIER) {
-		if (stValueType == PKS_VT_STRING) {
+		if (stValueType == PKS_VT_STRING && stType != S_METHOD_ARGUMENT) {
 			if ((sSymbol.s.symbol.s_data.string = _strdup(value.string)) == 0) {
 				return 0;
 			}
@@ -255,6 +255,7 @@ int sym_createSymbol(IDENTIFIER_CONTEXT* pContext, char *name, SYMBOL_TYPE stTyp
 			sSymbol.s.symbol.s_pointer = FALSE;
 		}
 	}
+	sSymbol.s.symbol.s_valueType = stValueType;
 	sSymbol.s_index = nVariableOffset;
 	return sym_insert(pContext, name, sSymbol);
 }

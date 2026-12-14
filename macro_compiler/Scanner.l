@@ -393,16 +393,16 @@ long long number(char *s) {
 static void numberOrFloat(char *s, _YYSTYPE* pType, int *bFloat) {
 	if (!*s) {
 		*bFloat = 0;
-		pType->num = 0;
+		pType->payload.num = 0;
 		return;
 	}
 	size_t nLen = strlen(s);
 	char* pszDot = strchr(s, '.');
 	*bFloat = pszDot || s[nLen-1] == 'd' ? 1 : 0;
 	if (pszDot) {
-		sscanf(s, "%lf", &pType->v.data.doubleValue);
+		sscanf(s, "%lf", &pType->payload.v.data.doubleValue);
 	} else {
-		pType->num = number(s);
+		pType->payload.num = number(s);
 	}
 }
 
@@ -454,14 +454,16 @@ WS		[ \t]
 			}
 			yylval.ident.stringIsAlloced = TRUE;
 			yylval.ident.s = unquotealloc(yytext,yyleng);
+			yylval.ident.type = PKS_VT_STRING;
 			return T_STRING;
 }
 <INITIAL>'([^'\\]|\\['\\abnrftv])'	{	/* Character literal */
 			if (yytext[1] == '\\') {
-				yylval.num = quotedchar(yytext[2]);
+				yylval.payload.num = quotedchar(yytext[2]);
 			} else {
-				yylval.num = yytext[1];
+				yylval.payload.num = yytext[1];
 			}
+			yylval.ident.type = PKS_VT_CHAR;
 			return T_CHARACTER;
 }
 <IN_COMMENT>"*/"      {		BEGIN(INITIAL);	}
@@ -471,15 +473,15 @@ WS		[ \t]
 <IN_COMMENT>"*"       // eat the lone star
 <IN_COMMENT>\n        {		if (stringbuf_size(_yyCurrentComment) > 0) stringbuf_appendString(_yyCurrentComment, "\r\n");}
 <INITIAL>0b{BINNUM}+ {
-				yylval.num = number(yytext);
+				yylval.payload.num = number(yytext);
 				return T_NUM;
 			}
 <INITIAL>0[xX]{HEXNUM}+ {
-				yylval.num = number(yytext);
+				yylval.payload.num = number(yytext);
 				return T_NUM;
 			}
 <INITIAL>0{OKTNUM}+	{
-				yylval.num = number(yytext);
+				yylval.payload.num = number(yytext);
 				return T_NUM;
 			}
 \.\.\.		return T_ELLIPSIS;
@@ -539,7 +541,7 @@ retIdent:			yystralloc(&yylval, yytext);
 					if (_bInNativeDefinition) {
 						goto retIdent;
 					}
-					yylval.funcp = (void*)VALUE(sym);
+					yylval.payload.funcp = (void*)VALUE(sym);
 					return T_FUNC;
 				}
 
@@ -547,7 +549,8 @@ retIdent:			yystralloc(&yylval, yytext);
 					if (IS_IN_ENUM_DEFINITION) {
 						goto retIdent;
 					}
-					yylval.num = function_enumValueFor((void*)VALUE(sym));
+					yylval.payload.num = function_enumValueFor((void*)VALUE(sym));
+					yylval.ident.type = PKS_VT_NUMBER;
 					return T_NUM;
 				}
 				
@@ -557,16 +560,20 @@ retIdent:			yystralloc(&yylval, yytext);
 					}
 					switch (VALUE_TYPE(sym)) {
 					case PKS_VT_NUMBER: 
-						yylval.num = sym.s.symbol.s_data.longValue;
+						yylval.payload.num = sym.s.symbol.s_data.longValue;
+						yylval.ident.type = PKS_VT_NUMBER;
 						return T_NUM;
 					case PKS_VT_FLOAT:
-						yylval.v.data.doubleValue = sym.s.symbol.s_data.doubleValue;
+						yylval.payload.v.data.doubleValue = sym.s.symbol.s_data.doubleValue;
+						yylval.ident.type = PKS_VT_FLOAT;
 						return T_FLOATING_POINT_NUMBER;
 					case PKS_VT_CHAR:
-						yylval.num = sym.s.symbol.s_data.uchar;
+						yylval.payload.num = sym.s.symbol.s_data.uchar;
+						yylval.ident.type = PKS_VT_CHAR;
 						return T_CHARACTER;
 					case PKS_VT_STRING:
 						yystralloc(&yylval, (char *)VALUE(sym));
+						yylval.ident.type = PKS_VT_STRING;
 						return T_STRING;
 					default: yyerror("Unsupported constant type %d", VALUE_TYPE(sym));
 					}
@@ -579,13 +586,13 @@ retIdent:			yystralloc(&yylval, yytext);
 					yylval.ident.stringIsAlloced = 0;
 					yylval.ident.s = key;
 					yylval.ident.type = VALUE_TYPE(sym);
-					yylval.ident.heapIndex = sym.s_index;
 					yylval.ident.isLocalVar = t == S_LOCAL_VARIABLE;
+					yylval.payload.heapIndex = sym.s_index;
 					return T_VARIABLE;
 				}
 
 				yyerror("bad symbol %s type %d",yytext,TYPEOF(sym));
-				yylval.num = 0;
+				yylval.payload.num = 0;
 				return T_NUM;
 			}
 <INITIAL>==		return T_EQ;

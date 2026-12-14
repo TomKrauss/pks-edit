@@ -38,12 +38,29 @@ typedef enum {
 	PARAM_TYPE_STRING = 's'			// this parameter is a String parameter
 } PARAMETER_TYPE;
 
+#define MAX_PARAM_IDENTIFIER_SIZE 15
+
 typedef struct tagPARAMETER_TYPE_DESCRIPTOR {
 	PARAMETER_TYPE			pt_type;
 	PKS_VALUE_TYPE			pt_valueType;		// The corresponding PKS value type
+	int						pt_isOptional : 1;	// Is the parameter optional?
+	int						pt_isEllipsis : 1;	// Is the parameter the ellipsis parameter?
+	int						pt_arrayDimension : 4; // For array types - the dimension of the array defined.
 	PARAMETER_ENUM_VALUE*	pt_enumVal;			// for enum and bitset type parameters the first enum value
 	int						pt_enumCount;		// for enum and bitset type parameters the number of enum values
+	char					pt_identifier[MAX_PARAM_IDENTIFIER_SIZE+1];	// The name of the parameter
 } PARAMETER_TYPE_DESCRIPTOR;
+
+/*
+ * Describes the signature of a method / macro in PKS-MacroC. 
+ */
+typedef struct tag_API_SIGNATURE {
+	int		as_minParameters;					// the minimum number of arguments one must pass into this method.
+	int		as_maxParameters;					// the maximum number of arguments one can pass into this method. Maybe unlimited
+	PARAMETER_TYPE_DESCRIPTOR* as_returnType;	// describes the return type of a method
+	PARAMETER_TYPE_DESCRIPTOR* as_argumentDescriptors;
+	int		as_numberOfArgumentDescriptors;
+} API_SIGNATURE;
 
 #define	EW_MODIFY		0x1			// function modifies text
 #define	EW_NOCASH		0x2			// dont EdMacroRecord them
@@ -67,7 +84,10 @@ typedef struct tagNATIVE_FUNCTION {
 	int (*nf_checkEnabled)(intptr_t* pParam);	// Optional enablement function allowing to check, whether the execute function can currently be invoked.
 	signed char* nf_paramTypes;			// Signature description of the function. Contains a string encoded using the constants defined above (PAR_...)
 	const char* nf_description;			// Optional help text used during code completion.
-	const char* nf_parameters;			// Optional comma seperated list of parameters passed (type + name). Used for documentary purpose.
+	int nf_parameterDescriptorCount;	// Optional count of parameter descriptors. 
+										// This is the number of parameters + 1 (return value is used as parameter 1).
+	PARAMETER_TYPE_DESCRIPTOR* nf_parameterDescriptors;
+										// Optional array of parameter descriptors. Parameter Descriptor 0 describes the return value.
 } NATIVE_FUNCTION;
 
 /*

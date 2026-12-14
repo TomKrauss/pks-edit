@@ -1146,7 +1146,7 @@ static int macro_interpretByteCodesContext(EXECUTION_CONTEXT* pContext, MACRO* m
 			if (!value.pkv_type && ((COM_DEFINE_SYMBOL*)cp)->vartype == PKS_VT_STRING) {
 				// TODO: this is a hack - if the parameter was not passed we need to define the symbol and assign it a NIL value,
 				// which is currently not supported. So convert to false to allow us for testing, whether the parameter was passed.
-				value = (PKS_VALUE){.pkv_type = PKS_VT_BOOLEAN, .pkv_data.booleanValue = 0};
+				value = (PKS_VALUE){.pkv_type = PKS_VT_NIL, .pkv_data.longValue = 0};
 			}
 			else if (((COM_DEFINE_SYMBOL*)cp)->vartype != PKS_VT_AUTO) {
 				value = interpreter_coerce(pContext, value, ((COM_DEFINE_SYMBOL*)cp)->vartype);

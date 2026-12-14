@@ -38,6 +38,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   -- switch epxression (e.g. switch(x+1))
   -- '-' expressions are now supported like -(a+b). Before, unary - expressions could only be used in combination with
 -    variables.
+- We added some initial type checking in the PKS-MacroC compiler. It will warn for now about
+  assignments of values incompatible with the type of the assigned variable (very simplistic).
+- PKS-MacroC supports now the definition of optional function arguments using the `?` modifier (e.g. `void ShowMessage(string message, auto`**?**` color)`).
+- PKS-MacroC supports now simple expressions, when defining enum values.
 
 ### Changed
 - Arrays coerced to strings will now be joined enclosed in '[' and ']' to consistently 
@@ -66,6 +70,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   did duplicate this character for instance.
 - A PKS-MacroC compiler bug was fixed which performed the wrong optimization when
   optimizing an expression to a small integer value leading to possible integer overflow.
+- A 1st enum or struct definition without a comment in a PKS-MacroC file caused the compiler to produce a crash.
+- Redefining enum types in PKS-MacroC did not properly invalidate the previous enum constant, but left them in
+  a bad state.
+
 
 ## [2.10.1] - 2025-03-30
 

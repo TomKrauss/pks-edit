@@ -25,7 +25,9 @@ typedef enum {
 	S_CONSTANT = 13,
 	S_VARIABLE = 14,
 	S_LOCAL_VARIABLE = 15,
-	S_RUNTIME_VALUE = 16
+	S_RUNTIME_VALUE = 16,
+	// Currently internally used as S_LOCAL_VARIABLE
+	S_METHOD_ARGUMENT = 17
 } SYMBOL_TYPE;
 
 typedef struct tagSYMBOL {

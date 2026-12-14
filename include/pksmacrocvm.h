@@ -189,6 +189,11 @@ PKS_TYPE_DESCRIPTOR* types_getTypeDescriptor(const char* pszTypeName);
 extern int types_existsType(PKS_VALUE_TYPE t);
 
 /*
+ * Returns the PKS_VALUE_TYPE for a given type name.
+ */
+extern PKS_VALUE_TYPE types_forName(const char* pszName);
+
+/*
  * Register one type in the MacroC type registry. If 'nPreferredIndex is greater or equals 0
  * it is used as the internal type index in PKSMacroC, if it is negative, a dynamic type index
  * is created.
