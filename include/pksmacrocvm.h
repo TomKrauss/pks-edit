@@ -408,12 +408,13 @@ typedef enum {
 	BRA_CASE = 2,					// Used to evaluate case-labels of a switch expression. Will compare two stack top values and if they
 									// match, perform a branch
 	BRA_TOS_IF_FALSE = 3,			// Evaluate top of the stack (peek) and branch if false. Used in && expression for short circuit evaluations.
-	BRA_TOS_IF_TRUE = 4				// Evaluate top of the stack (peek) and branch if true. Used in || expression for short circuit evaluations.
+	BRA_TOS_IF_TRUE = 4,			// Evaluate top of the stack (peek) and branch if true. Used in || expression for short circuit evaluations.
+	BRA_TERNARY_IF_FALSE = 5		// Similar to BRA_IF_FALSE, but for ternary operators.
 } BRANCH_TYPE;
 
 typedef struct tagCOM_GOTO {
 	unsigned char typ;				// Used with bytecde C_GOTO*/
-	unsigned char branchType;		// BRA_ALWAYS, BRA_IF_FALSE, BRA_CASE, BRA_TOS_IF_FALSE, BRA_TOS_IF_TRUE */
+	unsigned char branchType;		// BRA_ALWAYS, BRA_IF_FALSE, BRA_CASE, BRA_TOS_IF_FALSE, BRA_TOS_IF_TRUE, BRA_TERNARY_IF_FALSE */
 	int		    offset;
 } COM_GOTO;
 

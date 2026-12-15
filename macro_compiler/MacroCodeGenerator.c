@@ -396,9 +396,11 @@ static void bytecode_updateBranchOffsets(BYTECODE_BUFFER* pBuffer, char* pUpdate
 		if (nOp == C_GOTO) {
 			COM_GOTO* pGoto = (COM_GOTO*)pSource;
 			int nOffset = pGoto->offset;
-			int nUpdatedOffset = (int)(pUpdatedRange - pSource);
-			if (nOffset >= nUpdatedOffset) {
+			char* pJumpTo = pSource + nOffset;
+			if (pSource < pUpdatedRange && pJumpTo >= pUpdatedRange) {
 				pGoto->offset -= nDeltaOptimized;
+			} else if (pSource >= pUpdatedRange && pJumpTo < pUpdatedRange) {
+				pGoto->offset += nDeltaOptimized;
 			}
 		}
 		size_t nSize = interpreter_getParameterSize(nOp, pSource + 1);
@@ -461,8 +463,9 @@ void bytecode_optimizeInstructions(BYTECODE_BUFFER* pBuffer) {
 						char* pTargetStart = pTarget;
 						char* pSourceStart = pSource;
 						if (nVal >= 0 && nVal < 256) {
-							*pTarget++ = C_PUSH_SMALL_INT_LITERAL;
-							*pTarget++ = nVal;
+							*pTarget = C_PUSH_SMALL_INT_LITERAL;
+							((COM_CHAR1*)pTarget)->val = (int)nVal;
+							pTarget += interpreter_getParameterSize(*pTarget, pTarget + 1);
 						} else {
 							*pTarget = C_PUSH_INTEGER_LITERAL;
 							((COM_INT1*)pTarget)->val = (int)nVal;
@@ -475,7 +478,7 @@ void bytecode_optimizeInstructions(BYTECODE_BUFFER* pBuffer) {
 						int nDeltaOptimized = (int)((pSource - pSourceStart) - (pTarget - pTargetStart));
 						memcpy(pTarget, pSource, pBuffer->bb_current - pTarget);
 						pBuffer->bb_current -= nDeltaOptimized;
-						bytecode_updateBranchOffsets(pBuffer, pSourceStart, nDeltaOptimized);
+						bytecode_updateBranchOffsets(pBuffer, pTarget, nDeltaOptimized);
 						pSource = pTarget;
 						continue;
 					}

@@ -2,11 +2,22 @@
 namespace test_float_array;
 
 const PI = 3.14159265359d;
+const BLA = 42;
 
 typedef enum {
 	XX = 1,
-	YY = 2
+	YY = 2,
+	ZZ = BLA | (1 << 8) - 1
 } T1_E;
+
+void testTernary() {
+	boolean test = true;
+	int num;
+
+	num = test ? 2 : 9;
+	println(num);
+
+}
 
 boolean testMethod(string x) {
 	int y = OPT_WMODE|WM_AUTOINDENT;

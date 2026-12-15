@@ -1,0 +1,54 @@
+/*
+ * test_ternary.pkc
+ *
+ * Contains PKS-MacroC tests for the ternary operator.
+ *
+ * author: Tom
+ * created: 2026
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ */
+
+namespace test_ternary;
+
+require "unittest";
+
+typedef enum {
+	AA = 1
+} XX;
+
+!
+
+void tt() {
+	boolean test = false;
+	int num;
+
+	num = test ? 2 : 9;
+}
+
+/*
+ * Tests the ternary operator.
+ */
+static void Test-Ternary() {
+	boolean test = false;
+	int num;
+
+	num = test ? 2 : 9;
+	AssertEquals(9, num);
+	test = true;
+	num = test ? 2 : 9;
+	AssertEquals(2, num);
+	num = test ? (2+3) : (9+3);
+	AssertEquals(5, num);
+	test = false;
+	num = test ? (2+3) : (9+3);
+	AssertEquals(12, num);
+	AssertEquals("x1", "x" + (test ? 0 : 1));
+	test = 12 > 6;
+	AssertEquals(true, test);
+	num = (12 < 6) ? (2+3) : (9+3);
+	AssertEquals(12, num);
+}
+

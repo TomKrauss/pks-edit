@@ -56,6 +56,9 @@ typedef enum {
 	CFM_BREAK,				// break...
 	CFM_AND,				// logical AND
 	CFM_OR,					// logical OR
+	CFM_TERNARY,			// ? operator
+	CFM_TERNARY_RIGHT_SIDE,	// : operator
+	CFM_TERNARY_END,		// end of ternary expression operator
 	CFM_END_BLOCK,			// }
 } CONTROL_FLOW_MARK;
 
@@ -657,6 +660,16 @@ static DECOMPILATION_STACK_ELEMENT* decompile_printBinaryExpression(COM_BINOP *c
 }
 
 /*
+ * decompile_pushString()
+ */
+static DECOMPILATION_STACK_ELEMENT* decompile_pushString(void* cp, const char* szString, DECOMPILATION_STACK_ELEMENT* pStackCurrent,
+		DECOMPILATION_STACK_ELEMENT* pStack) {
+	pStackCurrent->dse_instruction = (COM_0FUNC*)cp;
+	pStackCurrent->dse_printed = _strdup(szString);
+	pStackCurrent++;
+	return pStackCurrent;
+}
+/*
  * decompile_printPushOperation()
  */
 static DECOMPILATION_STACK_ELEMENT* decompile_printPushOperation(COM_CHAR1* cp, DECOMPILATION_STACK_ELEMENT* pStackCurrent, DECOMPILATION_STACK_ELEMENT* pStack, NATIVE_FUNCTION* pFunc, int nParamIndex) {
@@ -727,6 +740,7 @@ static void decompile_macroInstructions(STRING_BUF* pBuf, DECOMPILE_OPTIONS* pOp
 			switch (((COM_GOTO*)sp)->branchType) {
 			case BRA_ALWAYS: decompile_print(pBuf, "goto 0x%x", nOffs + ((COM_GOTO*)sp)->offset); break;
 			case BRA_CASE: decompile_print(pBuf, "branchCase 0x%x", nOffs + ((COM_GOTO*)sp)->offset); break;
+			case BRA_TERNARY_IF_FALSE: decompile_print(pBuf, "branchTernaryIfFalse 0x%x", nOffs + ((COM_GOTO*)sp)->offset); break;
 			case BRA_IF_FALSE: decompile_print(pBuf, "branchIfFalse 0x%x", nOffs + ((COM_GOTO*)sp)->offset); break;
 			case BRA_TOS_IF_FALSE: decompile_print(pBuf, "branchTOSIfFalse 0x%x", nOffs + ((COM_GOTO*)sp)->offset); break;
 			case BRA_TOS_IF_TRUE: decompile_print(pBuf, "branchTOSIfTrue 0x%x", nOffs + ((COM_GOTO*)sp)->offset); break;
@@ -854,7 +868,7 @@ static CONTROL_FLOW_MARK_INDEX* decompile_analyseControlFlowMarks(unsigned char*
 				int nOffs = pGoto->offset - sizeof(COM_GOTO);
 				COM_GOTO* pTarget = (COM_GOTO*)(pBytecode + nOffs);
 				pResult[nFound++] = (CONTROL_FLOW_MARK_INDEX){ .cfmi_mark = pGoto->branchType == BRA_TOS_IF_FALSE ? CFM_AND : CFM_OR, .cfmi_bytecodeAddress = (unsigned char*)pTarget };
-			} else if (pGoto->branchType == BRA_IF_FALSE && pGoto->offset > 0) {
+			} else if ((pGoto->branchType == BRA_IF_FALSE || pGoto->branchType == BRA_TERNARY_IF_FALSE) && pGoto->offset > 0) {
 				BOOL bDone = FALSE;
 				int nOffs = pGoto->offset - sizeof(COM_GOTO);
 				if (nOffs > 0) {
@@ -868,11 +882,14 @@ static CONTROL_FLOW_MARK_INDEX* decompile_analyseControlFlowMarks(unsigned char*
 					}
 				}
 				if (!bDone) {
-					pResult[nFound++] = (CONTROL_FLOW_MARK_INDEX){ .cfmi_mark = CFM_IF, .cfmi_bytecodeAddress = (unsigned char*)pGoto};
+					pResult[nFound++] = (CONTROL_FLOW_MARK_INDEX){ 
+						.cfmi_mark = pGoto->branchType == BRA_TERNARY_IF_FALSE ? CFM_TERNARY :	CFM_IF, .cfmi_bytecodeAddress = (unsigned char*)pGoto};
 					COM_GOTO* pElse = (COM_GOTO*)(pBytecode + pGoto->offset - sizeof(COM_GOTO));
 					if (pElse->typ == C_GOTO && pElse->branchType == BRA_ALWAYS && pElse->offset > 0) {
-						pResult[nFound++] = (CONTROL_FLOW_MARK_INDEX){ .cfmi_mark = CFM_ELSE, .cfmi_bytecodeAddress = (unsigned char*)pElse};
-						pResult[nFound++] = (CONTROL_FLOW_MARK_INDEX){ .cfmi_mark = CFM_END_BLOCK, .cfmi_bytecodeAddress = ((unsigned char*)pElse)+pElse->offset };
+						CONTROL_FLOW_MARK mark = pGoto->branchType == BRA_TERNARY_IF_FALSE ? CFM_TERNARY_RIGHT_SIDE : CFM_ELSE;
+						pResult[nFound++] = (CONTROL_FLOW_MARK_INDEX){ .cfmi_mark = mark, .cfmi_bytecodeAddress = (unsigned char*)pElse};
+						mark = pGoto->branchType == BRA_TERNARY_IF_FALSE ? CFM_TERNARY_END : CFM_END_BLOCK;
+						pResult[nFound++] = (CONTROL_FLOW_MARK_INDEX){ .cfmi_mark = mark, .cfmi_bytecodeAddress = ((unsigned char*)pElse)+pElse->offset };
 					}
 					else {
 						pResult[nFound++] = (CONTROL_FLOW_MARK_INDEX){ .cfmi_mark = CFM_END_BLOCK, .cfmi_bytecodeAddress = ((unsigned char*)pElse)+sizeof(COM_GOTO)};
@@ -887,7 +904,7 @@ static CONTROL_FLOW_MARK_INDEX* decompile_analyseControlFlowMarks(unsigned char*
 	return pResult;
 }
 
-static decompile_indent(STRING_BUF* pBuf, int nIndent) {
+static void decompile_indent(STRING_BUF* pBuf, int nIndent) {
 	while (--nIndent >= 0) {
 		stringbuf_appendChar(pBuf, '\t');
 	}
@@ -972,6 +989,27 @@ unsigned char* decompile_printMacroSignature(MACRO* mp, STRING_BUF* pBuf, unsign
 }
 
 /*
+ * Print the elemenents currently contained on the stack and place them as a single element onto the stack.
+ */
+static DECOMPILATION_STACK_ELEMENT* decompile_printStackElements(void *sp, DECOMPILATION_STACK_ELEMENT* pStack, DECOMPILATION_STACK_ELEMENT* pStackCurrent) {
+	DECOMPILATION_STACK_ELEMENT* pStackP = pStack;
+	STRING_BUF* pBufTemp = stringbuf_create(256);
+	while (pStackP < pStackCurrent) {
+		if (pStackP->dse_printed == 0) {
+			break;
+		}
+		stringbuf_appendString(pBufTemp, pStackP->dse_printed);
+		pStackP++;
+	}
+	while (pStackCurrent > pStack) {
+		pStackCurrent = decompile_popStack(pStackCurrent, pStack);
+	}
+	pStackCurrent = decompile_pushString(sp, stringbuf_getString(pBufTemp), pStackCurrent, pStack);
+	stringbuf_destroy(pBufTemp);
+	return pStackCurrent;
+}
+
+/*
  * Decompiles the byte codes of a macro and places the result in the passed string buf.
  */
 #define COM1_INCR(cp,type,offset) (unsigned char *)(cp+((type *)cp)->offset)
@@ -1052,17 +1090,28 @@ static void decompile_macroCode(STRING_BUF* pBuf, DECOMPILE_OPTIONS *pOptions)
 		}
 		nParamIndex = 1;
 		pCurrentFunctionDescriptor = NULL;
+		if (pFoundMark && pFoundMark->cfmi_mark == CFM_TERNARY_END) {
+			pStackCurrent = decompile_printStackElements(sp, pStack, pStackCurrent);
+		}
 		if (C_ISCMD(opCode)) {
 			pStackCurrent = decompile_function((COM_1FUNC*)sp, pStackCurrent, pStack);
 		} else if (opCode == C_GOTO) {
 			COM_GOTO* cp = (COM_GOTO*)sp;
 			if (pStackCurrent > pStack && pFoundMark) {
-				decompile_indent(pBuf, nIndent);
+				if (pFoundMark->cfmi_mark != CFM_TERNARY && pFoundMark->cfmi_mark != CFM_TERNARY_RIGHT_SIDE) {
+					decompile_indent(pBuf, nIndent);
+				}
 				BOOL bWhile = pFoundMark->cfmi_mark == CFM_WHILE;
 				if (bWhile && pStackCurrent[-1].dse_instruction->typ == C_0FUNC && pStackCurrent[-1].dse_instruction->funcnum == FUNC_Foreach) {
 					pStackCurrent = decompile_flushStack(pBuf, pStackCurrent, pStack);
 					nIndent++;
 					decompile_print(pBuf, " {\n");
+				}
+				else if (pFoundMark->cfmi_mark == CFM_TERNARY) {
+					pStackCurrent = decompile_pushString(cp, " ? ", pStackCurrent, pStack);
+				}
+				else if (pFoundMark->cfmi_mark == CFM_TERNARY_RIGHT_SIDE) {
+					pStackCurrent = decompile_pushString(cp, " : ", pStackCurrent, pStack);
 				}
 				else {
 					decompile_print(pBuf, "%s (", bWhile ? "while" : "if");
@@ -1169,8 +1218,7 @@ static void decompile_macroCode(STRING_BUF* pBuf, DECOMPILE_OPTIONS *pOptions)
 				nIndent--;
 				decompile_indent(pBuf, nIndent);
 				decompile_print(pBuf, "}\n");
-			}
-			else if (pFoundMark->cfmi_mark == CFM_AND || pFoundMark->cfmi_mark == CFM_OR) {
+			} else if (pFoundMark->cfmi_mark == CFM_AND || pFoundMark->cfmi_mark == CFM_OR) {
 				pStackCurrent = decompile_printTestExpression((COM_0FUNC*)sp, pFoundMark->cfmi_mark == CFM_AND ? CT_AND : CT_OR, pStackCurrent, pStack);
 			}
 		}

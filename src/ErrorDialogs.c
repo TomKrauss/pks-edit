@@ -195,7 +195,11 @@ void error_displayErrorToast(const char* fmt, va_list ap) {
 	if (_messagesDisabled) {
 		return;
 	}
-	vsprintf_s(szBuf, sizeof szBuf, bShowToast ? fmt:fmt+1,ap);
+	if (ap) {
+		vsprintf_s(szBuf, sizeof szBuf, bShowToast ? fmt : fmt + 1, ap);
+	} else {
+		strmaxcpy(szBuf, fmt, sizeof szBuf);
+	}
 	st_setStatusLineMessage(szBuf);
 
 	if (_startupComplete && bShowToast && (GetConfiguration()->options & O_SHOW_MESSAGES_IN_SNACKBAR) != 0) {

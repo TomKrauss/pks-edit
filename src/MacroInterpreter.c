@@ -1064,7 +1064,8 @@ static int macro_interpretByteCodesContext(EXECUTION_CONTEXT* pContext, MACRO* m
 			case BRA_ALWAYS:
 					pInstr = COM1_INCR(cp, COM_GOTO, offset);
 					continue;
-				case BRA_IF_FALSE:
+			case BRA_TERNARY_IF_FALSE:
+			case BRA_IF_FALSE:
 					stackTop = interpreter_popStackValue(pContext);
 					stackTop = interpreter_coerce(pContext, stackTop, PKS_VT_BOOLEAN);
 					val = !stackTop.pkv_data.booleanValue;

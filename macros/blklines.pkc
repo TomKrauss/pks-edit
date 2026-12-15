@@ -1,6 +1,7 @@
-void ToggleLineMode()
-"Schaltet den Blockmodus um;Block Zeilenmodus"
-{
+/*
+ * Schaltet den Blockmodus um;Block Zeilenmodus
+ */
+void ToggleLineMode() {
 	int	workmode;
 	int	notmode;
 	workmode = QueryStatus(QUERY_WORKMODE);

@@ -42,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assignments of values incompatible with the type of the assigned variable (very simplistic).
 - PKS-MacroC supports now the definition of optional function arguments using the `?` modifier (e.g. `void ShowMessage(string message, auto`**?**` color)`).
 - PKS-MacroC supports now simple expressions, when defining enum values.
+- PKS-MacroC supports now ternary operators (e.g. `a ? b : c`) in expressions.
+- PKS-MacroC namespaces support a comment now.
 
 ### Changed
 - Arrays coerced to strings will now be joined enclosed in '[' and ']' to consistently 
@@ -51,6 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with a new PKS Edit version you will see an error popping up `A corrupted macro file was detected.`.
 
 ### Fixed
+- A crash was fixed, which occurred when opening a compiler error with message containing a `%` character such as
+  `Label %if% is missing`. The `%` character is used in the compiler error message to indicate a variable name 
+  and was not correctly escaped.
 - After reading a macro file, the macro menu did not update any more correctly, if new macros were defined.
   This problem was fixed.
 - A crash potentially saving huge macros with e.g. long comments was fixed.

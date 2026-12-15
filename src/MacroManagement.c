@@ -174,19 +174,21 @@ ARRAY_LIST* macro_getFunctionNamesMatching(const char* pszPattern, LIST_MACRO_TY
 /*
  * Lookup the index of a named macro namespace. If the namespace is not yet defined, define one on the fly. 
  */
-int macro_lookupNamespace(const char* pszNamespaceName) {
+int macro_lookupNamespace(const char* pszNamespaceName, const char* pszComment) {
 	MACRO* mp;
 	if (!_namespaces) {
 		_namespaces = arraylist_create(13);
 		mp = calloc(1, sizeof * mp);
 		mp->mc_name = _strdup(MACRO_NAMESPACE_DEFAULT);
 		mp->mc_isNamespace = TRUE;
+		mp->mc_comment = _strdup(pszComment);
 		arraylist_add(_namespaces, mp);
 	}
 	int idx = macro_getIndexInTableByName(_namespaces, pszNamespaceName);
 	if (idx < 0) {
 		mp = calloc(1, sizeof * mp);
 		mp->mc_name = _strdup(pszNamespaceName);
+		mp->mc_comment = _strdup(pszComment);
 		mp->mc_isNamespace = TRUE;
 		arraylist_add(_namespaces, mp);
 		idx = (int) arraylist_size(_namespaces) - 1;
@@ -226,7 +228,7 @@ void macro_defineNamespaceInitializer(int nNamespaceIdx, const char* pBytes, siz
 int macro_defineNamespace(MACRO_PARAM* mpParam) {
 	int    i;
 
-	i = macro_lookupNamespace(mpParam->mp_name);
+	i = macro_lookupNamespace(mpParam->mp_name, mpParam->mp_comment);
 	macro_defineNamespaceInitializer(i, mpParam->mp_buffer, mpParam->mp_bytecodeLength);
 	_macrosWereChanged = 1;
 	return i;
@@ -844,22 +846,23 @@ char *command_getTooltipAndLabel(MACROREF command, char* szTooltip, char* szLabe
 	}
 	int nIndex = command.index;
 	switch(command.typ) {
+	case CMD_NAMESPACE:
 	case CMD_MACRO: {
-			MACRO* mp = macro_getByIndex(command.index);
-			if (mp == 0) {
-				return "";
-			}
-			command_copyMacroComment(szTooltip, MAC_COMMENT(mp), MAC_COMMENTLEN);
-			return szTooltip;
+		MACRO* mp = command.typ == CMD_NAMESPACE ? macro_getNamespaceByIdx(command.index) : macro_getByIndex(command.index);
+		if (mp == 0) {
+			return "";
 		}
-		default:
-			s = NULL;
-			if (nIndex >= 0 && nIndex < _commandTableSize) {
-				s = dlg_getResourceString(_commandTable[nIndex].c_index+IDS_BASE_COMMAND);
-			}
-			if (s == NULL) {
-				return "";
-			}
+		command_copyMacroComment(szTooltip, MAC_COMMENT(mp), MAC_COMMENTLEN);
+		return szTooltip;
+	}
+	default:
+		s = NULL;
+		if (nIndex >= 0 && nIndex < _commandTableSize) {
+			s = dlg_getResourceString(_commandTable[nIndex].c_index+IDS_BASE_COMMAND);
+		}
+		if (s == NULL) {
+			return "";
+		}
 	}
 
 	char* pszComment = s;
@@ -925,13 +928,8 @@ static void macro_updateCommentAndName(HWND hwnd)
 	type = (MACROREFTYPE)LOWORD(nSelected);
 	dlg_initString(hwnd, IDD_STRING1, 
 				mac_name(szName,nIndex,type, (int)sizeof szName), MAC_NAMELEN);
-	if (type == CMD_NAMESPACE) {
-		dlg_initString(hwnd, IDD_STRING2, "", MAC_COMMENTLEN);
-	}
-	else {
-		dlg_initString(hwnd, IDD_STRING2, 
-			command_getTooltipAndLabel((MACROREF) {.typ = type, .index = nIndex}, szComment, szK), MAC_COMMENTLEN);
-	}
+	dlg_initString(hwnd, IDD_STRING2, 
+		command_getTooltipAndLabel((MACROREF) {.typ = type, .index = nIndex}, szComment, szK), MAC_COMMENTLEN);
 
 	SendDlgItemMessage(hwnd, IDD_STRING1, EM_SETMODIFY, FALSE, 0);
 	SendDlgItemMessage(hwnd, IDD_STRING2, EM_SETMODIFY, FALSE, 0);
