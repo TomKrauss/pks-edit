@@ -288,6 +288,7 @@ const PI = 3.14159265359d;
 PKSMacroC currently supports the following control flow expressions:
 
 - `while (xx) { ... }` - allows to implement a while loop. While loops support nested `break` and `continue` statements.
+- `expression ? expression1 : expression2` - ternary operator. If the first expression evaluates to true, the second expression is evaluated and returned, otherwise the third expression is evaluated and returned.
 - `goto label` allows you to jump to a given label defined with `label_name:`.
 - `if (condition) ... [else ...]` - allows to conditionally execute one block with an optional else clause.
 - `for (initializer; condition; incrementExpression) {...}` - regular C-style for loop. E.g. 
@@ -423,6 +424,7 @@ value.
 Native method (as shown before) and macro definitions can be annotated to add _meta-data_ information to the native method or macro. Currently only a limited
 set of annoations is supported:
 
+- `@RunOnCompile`- this annotation can be added to a macro to express, that the macro should be executed when the macro file is compiled.
 - `@Method` this annoation can be added to native method definitions primarily to document the native method (see above for details).
 - `@ActionFlags` this annotation can be added to a macro to control the behavior of actions (menu entry, toolbar actions etc...) created
   with the macro. One can use the nested properties
