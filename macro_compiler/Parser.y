@@ -826,7 +826,7 @@ statement: ';'
 			| call_expression ';' { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
 			| assignment ';' { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
 			| if_expression { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
-			| while { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
+			| while_expression { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
 			| for_loop_expression { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
 			| switch_expression { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});  }
 			| break
@@ -911,7 +911,7 @@ increment_expression:
 				$$.ident.type = $1.ident.type;
 			}
 
-simple_term: value { 
+simple_term: primary_expression { 
 				$$.payload.v = $1.payload.v;
 				$$.ident.type = $1.ident.type;
 			}
@@ -927,6 +927,11 @@ constructor_expression: T_NEW T_TYPE_IDENTIFIER '(' ')' {
 				$$.ident.type = $2.ident.type;
 			}
 
+type_cast:	'(' type_name ')'	{	
+				$$.ident.type = $2.ident.type;
+				$$.ident.arraySize = $2.ident.arraySize;
+			}
+
 unary_expression:  '!' binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NOT});
 				$$.ident.type = $1.ident.type;
 			}
@@ -936,13 +941,9 @@ unary_expression:  '!' binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EM
 			}
 			| '~' binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_NOT}); $$.ident.type = $2.ident.type; }
 			| '+' binary_expression { $$.payload.v = $2.payload.v; $$.ident.type = $2.ident.type; }
-			| '-' variable_reference { 
+			| '-' binary_expression { 
 				_currentBytecodeBuffer->bb_current = bytecode_emitMultiplyWithLiteralExpression(_currentBytecodeBuffer, &$2.payload.v, -1);
 				$$.ident.type = $2.ident.type;
-			}
-			| '-' '(' expression ')' { 
-				YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=-1}); YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MUL});
-				$$.ident.type = $3.ident.type;
 			}
 
 sub_expression: simple_term {
@@ -954,37 +955,51 @@ sub_expression: simple_term {
 				$$.ident.type = $2.ident.type;
 			}
 
-binary_expression:
+postfix_expression:
 			simple_term { $$.ident.type = $1.ident.type;}
-			|
-			binary_expression '.' T_IDENT {
-				$$.ident.type = parser_pushFieldIndexWithError($1.ident.type, $3.ident.s);
-				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AT}); 
-			}
-			| unary_expression {
-				$$.ident.type = $1.ident.type;
-			}
 			| binary_expression '[' expression ']' { 
 				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AT}); 
 				// cannot tell for now.
 				$$.ident.type = PKS_VT_AUTO;
 			}
-			| binary_expression '~' binary_expression   { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_MATCH}); }
-			| binary_expression T_NMATCH binary_expression   { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NMATCH}); }
-			| binary_expression '&' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AND}); }
-			| binary_expression '|' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_OR}); }
-			| binary_expression '+' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_ADD}); }
-			| binary_expression '^' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_XOR}); }
-			| binary_expression '-' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SUB}); }
-			| binary_expression '*' binary_expression 	{ 
-				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MUL}); 
-				$$.ident.type = PKS_VT_AUTO;
+			|
+			binary_expression '.' T_IDENT {
+				$$.ident.type = parser_pushFieldIndexWithError($1.ident.type, $3.ident.s);
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AT}); 
 			}
-			| binary_expression '/' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_DIV}); }
-			| binary_expression '%' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MOD}); }
-			| binary_expression T_SHIFT_LEFT binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SHIFT_LEFT}); }
-			| binary_expression T_SHIFT_RIGHT binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SHIFT_RIGHT}); }
-			| binary_expression T_POWER_TO binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_POWER}); }
+
+binary_expression:
+			postfix_expression {
+				$$.ident.type = $1.ident.type;
+			}
+			| unary_expression {
+				$$.ident.type = $1.ident.type;
+			}
+			| binary_expression '~' binary_expression   { 
+				$$.ident.type = PKS_VT_BOOLEAN; 
+				YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_MATCH}); 
+			}
+			| binary_expression T_NMATCH binary_expression   { 
+				$$.ident.type = PKS_VT_BOOLEAN; 
+				YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NMATCH}); 
+			}
+			| binary_expression '&' binary_expression 	{ 
+				$$.ident.type = $1.ident.type;
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AND}); 
+			}
+			| binary_expression '|' binary_expression 	{ 
+				$$.ident.type = $1.ident.type; 
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_OR}); 
+			}
+			| binary_expression '^' binary_expression 	{ 
+				$$.ident.type = $1.ident.type; 
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_XOR}); 
+			}
+			| multiplicative_expression { $$.ident.type = $1.ident.type; }
+			| additive_expression { $$.ident.type = $1.ident.type; }
+			| equality_expression { $$.ident.type = PKS_VT_BOOLEAN; }
+			| relational_expression { $$.ident.type = PKS_VT_BOOLEAN; }
+			| shift_expression { $$.ident.type = $1.ident.type; }
 			| binary_expression T_AND {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, andid, _shortcutJumpLevel,BRA_TOS_IF_FALSE);
 				$$.payload.num = _shortcutJumpLevel++;
@@ -999,12 +1014,6 @@ binary_expression:
 				$$.ident.type = PKS_VT_BOOLEAN; 
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, orid, (int)$3.payload.num);
 			}
-			| binary_expression '<' binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_LT}); }
-			| binary_expression '>' binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_GT}); }
-			| binary_expression T_LE binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_LE}); }
-			| binary_expression T_GE binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_GE}); }
-			| binary_expression T_EQ binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_EQ}); }
-			| binary_expression T_NE binary_expression { $$.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NE}); }
 			| '(' binary_expression ')'	{ $$.payload.v = $2.payload.v; $$.ident.type = $2.ident.type; }
 			| ternary_expression { 
 				$$.payload.v = $1.payload.v; 
@@ -1015,6 +1024,35 @@ binary_expression:
 				$$.ident.type = $1.ident.type;
 			}
 
+relational_expression:
+			binary_expression '<' binary_expression { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_LT}); }
+			| binary_expression '>' binary_expression { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_GT}); }
+			| binary_expression T_LE binary_expression { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_LE}); }
+			| binary_expression T_GE binary_expression { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_GE}); }
+
+equality_expression:
+			binary_expression T_EQ binary_expression { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_EQ}); }
+			| binary_expression T_NE binary_expression { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NE}); }
+
+shift_expression: 
+			binary_expression T_SHIFT_LEFT binary_expression 	{ $$.ident.type = $1.ident.type; YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SHIFT_LEFT}); }
+			| binary_expression T_SHIFT_RIGHT binary_expression { $$.ident.type = $1.ident.type; YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SHIFT_RIGHT}); }
+
+additive_expression: 
+			binary_expression '-' binary_expression 	{ 
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SUB}); 
+			}
+			| binary_expression '+' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_ADD}); }
+
+multiplicative_expression:
+			binary_expression '/' binary_expression 	{ $$.ident.type = $1.ident.type; YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_DIV}); }
+			| binary_expression T_POWER_TO binary_expression { $$.ident.type = $1.ident.type; YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_POWER}); }
+			| binary_expression '%' binary_expression 	{ YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MOD}); }
+			| binary_expression '*' binary_expression 	{ 
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MUL}); 
+				$$.ident.type = PKS_VT_AUTO;
+			}
+
 /*----- conditions ------------------------------------------*/
 
 condition:	'(' binary_expression ')'
@@ -1022,7 +1060,8 @@ condition:	'(' binary_expression ')'
 				yyerror("Missing closing parenthesis )");
 			}
 
-value:		T_VARIABLE {
+primary_expression:		
+			T_VARIABLE {
 				parser_emitPushVariable(&$1.ident, $1.payload.heapIndex);
 				$$.ident.type = $1.ident.type;
 			}
@@ -1200,7 +1239,8 @@ in_clause:	'(' in_clause_begin ':' expression ')' {
 				$$.ident = $2.ident;
 			}
 
-while:		T_WHILE {
+while_expression:
+			T_WHILE {
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lstartid,_breaklevel);
 			} condition {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, lendid,_breaklevel,BRA_IF_FALSE);
@@ -1340,7 +1380,7 @@ map_associate:
 				$$.payload.v.type = C_PUSH_STRING_LITERAL;
 				freeident(&$1.ident);
 				(*_currentFunctionCallParamIndexP) += 2;
-			} value
+			} primary_expression
 
 function_id_or_pointer:
 			'*' variable_reference {
@@ -1364,11 +1404,6 @@ parameter:	expression { $$.ident.type = $1.ident.type; (*_currentFunctionCallPar
 			| T_ELLIPSIS expression { 
 				$$.ident.type = $2.ident.type; (*_currentFunctionCallParamIndexP)++; 
 				YY_EMIT(C_SPREAD, (GENERIC_DATA){1});
-			}
-
-type_cast:	'(' type_name ')'	{	
-				$$.ident.type = $2.ident.type;
-				$$.ident.arraySize = $2.ident.arraySize;
 			}
 
 type_name:   T_TYPE_IDENTIFIER {

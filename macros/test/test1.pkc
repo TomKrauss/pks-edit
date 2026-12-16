@@ -428,6 +428,23 @@ static void Test-SwitchExpressions() {
 }
 
 /*
+ * Test unary operators.
+ */
+static void Test-UnaryOperators() {
+	int i = 12;
+	int j = 13;
+	boolean a = true;
+	boolean b = false;
+	string[] array = [1, 2];
+
+	AssertEquals(-25, -(i+j));
+	AssertTrue(!b);
+	AssertTrue(!!a);
+	AssertEquals(-3, -(array[0]+array[1]));
+	AssertEquals(25, +(i+j));
+}
+
+/*
  * Tests creation, processing and accessing maps in PKSMacroC
  */
 static void Test-Maps() {
