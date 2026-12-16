@@ -78,11 +78,12 @@ static int sym_destroyEntry(intptr_t tKey, intptr_t tValue) {
 	char* pszKey = (char*)tKey;
 	if (sym->s_type != S_RUNTIME_VALUE && sym->s_type != S_TYPE_IDENTIFIER) {
 		PKS_VALUE_TYPE vt = sym->s.symbol.s_valueType;
-		if (vt == PKS_VT_STRING && sym->s.symbol.s_pointer) {
-			free(sym->s.symbol.s_data.string);
-		}
-		else if (vt == PKS_VT_OBJECT_ARRAY) {
-			arraylist_destroyStringList(sym->s.symbol.s_data.stringList);
+		if (sym->s.symbol.s_pointer) {
+			if (vt == PKS_VT_STRING) {
+				free(sym->s.symbol.s_data.string);
+			} else if (vt == PKS_VT_OBJECT_ARRAY) {
+				arraylist_destroyStringList(sym->s.symbol.s_data.stringList);
+			}
 		}
 	}
 	free(sym);
@@ -240,7 +241,7 @@ int sym_createSymbol(IDENTIFIER_CONTEXT* pContext, char *name, SYMBOL_TYPE stTyp
 			}
 			sSymbol.s.symbol.s_pointer = TRUE;
 		}
-		else if (stValueType == PKS_VT_OBJECT_ARRAY) {
+		else if (stValueType == PKS_VT_OBJECT_ARRAY && stType != S_METHOD_ARGUMENT) {
 			if (value.stringList) {
 				void* pClone = arraylist_cloneStringList(value.stringList);
 				if (!pClone) {

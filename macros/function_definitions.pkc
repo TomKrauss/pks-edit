@@ -173,6 +173,17 @@ typedef enum {
 	CUT_DELETE=0x800
 } CUT_OPTION;
 
+/* Flags for marked line delta */
+typedef enum {
+	MLN_DELETE = 0,
+	MLN_JOIN = 1,
+	MLN_TOGGLE = 2,
+	MLN_FINDSOFT = 3,
+	MLN_MAKESOFT = 4,
+	MLN_MAKEHARD = 5,
+	MLN_CUT = 6
+} MARKED_LINE_OPERATION;
+
 /*
  * MessageBox() Flags
  */
@@ -658,18 +669,18 @@ native int EdAbout();
  * Copy the selected block of text to the caret position in the specified editor.
  */
 @Method(name="CopyBlock")
-native int EdBlockCopy(EDITOR editor);
+native int EdBlockCopy(EDITOR? editor);
 /*
  * Delete the current selection and save the contents optionally on the clipboard.
  */
 @Method(name="DeleteBlock")
-native int EdBlockDelete(EDITOR editor, boolean saveOnClipboard);
+native int EdBlockDelete(EDITOR? editor, boolean saveOnClipboard);
 
 /*
  * Moves the caret to end of the current selection.
  */
 @Method(name="FindBlockEnd")
-native int EdBlockFindEnd(EDITOR editor);
+native int EdBlockFindEnd(EDITOR? editor);
 
 /*
  * Moves the caret to beginning of the current selection.
@@ -681,21 +692,21 @@ native int EdBlockFindStart();
  * Moves the selected block of text to the caret.
  */
 @Method(name="MoveBlock")
-native int EdBlockMove(EDITOR editor);
+native int EdBlockMove(EDITOR? editor);
 
 /*
  * Reads a text from a file and inserts it at the current caret position of the passed
  * editor.
  */
 @Method(name="ReadBlock")
-native int EdBlockRead(EDITOR editor);
+native int EdBlockRead(EDITOR? editor);
 
 /*
  * Saves the current selected text in the passed editor to a file.
  * @see ReadBlock
  */
 @Method(name="WriteBlock")
-native int EdBlockWrite(EDITOR editor);
+native int EdBlockWrite(EDITOR? editor);
 
 /*
  * Cut or copies a selected block of text from the passed editor with the given flags.
@@ -709,40 +720,40 @@ native int EdBlockWrite(EDITOR editor);
  * @see CUT_ENUM#CUT_APPND
  */
 @Method(name="CutBlock", signature="iWeCUT_")
-native int bl_cutOrCopy(EDITOR editor, int flags);
+native int bl_cutOrCopy(EDITOR? editor, int flags);
 
 /*
  * Paste the contents of a clipboard at the current caret position for
  * the given editor.
  */
 @Method(name="PasteBlock", signature="ibPASTE_bFORM_i")
-native int EdBlockPaste(EDITOR editor, int nPasteFlag, int nFormFlag);
+native int EdBlockPaste(EDITOR? editor, int nPasteFlag, int nFormFlag);
 
 /*
  * Hide / removes the selection in the passed editor.
  */
 @Method(name="HideBlock")
-native int bl_hideSelectionInCurrentWindow(EDITOR editor);
+native int bl_hideSelectionInCurrentWindow(EDITOR? editor);
 
 /*
  * Sync either the selection start or end with the current caret position
  * in the passed editor.
  */
 @Method(name="SetBlockMark", signature="iWeMARK_")
-native int EdSyncSelectionWithCaret(EDITOR editor, int nMarkType);
+native int EdSyncSelectionWithCaret(EDITOR? editor, int nMarkType);
 
 /*
  * Delete the selected lines of text from the editor passed as an argument.
  */
 @Method(name="CutLines")
-native int bl_cutLines(EDITOR editor);
+native int bl_cutLines(EDITOR? editor);
 
 /*
  * Delete the line in the current editor. The behavior
  * of the current caret position depends on the passed ELO flags.
  */
 @Method(name="DeleteLines", signature="iWbELO_")
-native int EdLineDelete(EDITOR editor, int lineOptions);
+native int EdLineDelete(EDITOR? editor, int lineOptions);
 
 /*
  * Destroy / release all input buffers.
@@ -761,7 +772,7 @@ native int EdKeycodeInsert();
  * Insert a character into the editor passed at the current care position.
  */
 @Method(name="InsertChar")
-native int EdCharInsert(EDITOR editor, char c);
+native int EdCharInsert(EDITOR? editor, char c);
 
 /*
  * Opens a dialog allowing to format the text in the current editor.
@@ -775,14 +786,14 @@ native int EdFormatText();
  * new line indent and the caret movement is defined by the ELO_ flag passed.
  */
 @Method(name="InsertLine", signature="iWeELO_")
-native int edit_insertLine(EDITOR editor, int lineInsertOptions);
+native int edit_insertLine(EDITOR? editor, int lineInsertOptions);
 
 /*
  * Perform the given operation on the lines of the specified edior. Some of
  * the given operations require the line being marked before with "mark line".
  */
 @Method(name="MarkLineOp", signature="iWeMLN_")
-native int edit_performLineFlagOperation(EDITOR editor, int lineMarkOptions);
+native int edit_performLineFlagOperation(EDITOR? editor, int lineMarkOptions);
 /*
  * Opens a file selector to read a previously saved search list.
  */
@@ -801,7 +812,7 @@ native int EdErrorListRead();
  * @param factor the scaling/zoom factor to use multiplied by 100 (120 == 120%).
  */
 @Method(name="ZoomWindow")
-native int ww_zoomWindow(EDITOR editor, int factor);
+native int ww_zoomWindow(EDITOR? editor, int factor);
 
 /*
  * Opens the macro administration editor.
@@ -891,42 +902,42 @@ native int EdReplaceTabs();
  * Handling of indentation in the new line created depends on the RET_ flag.
  */
 @Method(name="SplitLine", signature="iWeRET_")
-native int EdLineSplit(EDITOR editor, int newLineBehavior);
+native int EdLineSplit(EDITOR? editor, int newLineBehavior);
 /*
  * Moves the input caret to the beginning / end of the chapter depending on direction.
  */
 @Method(name="GotoChapterStart", signature="iWeDIR_")
-native int EdChapterGotoBegin(EDITOR editor, int direction);
+native int EdChapterGotoBegin(EDITOR? editor, int direction);
 /*
  * Moves the input caret to the beginning / end of the paragraph depending on direction.
  */
 @Method(name="GotoChapterEnd", signature="iWeMOT_")
-native int EdChapterGotoEnd(EDITOR editorr, int motionType);
+native int EdChapterGotoEnd(EDITOR? editorr, int motionType);
 /*
  * Moves the input caret to the beginning of the page/... depending on the motion flag.
  */
 @Method(name="GotoPgrphStart", signature="iWeMOT_")
-native int EdParaGotoBegin(EDITOR editorr, int motionType);
+native int EdParaGotoBegin(EDITOR? editorr, int motionType);
 
 /*
  * Moves the input caret to the end of the page/... depending on the motion flag.
  */
 @Method(name="GotoPgrphEnd", signature="iWeMOT_")
-native int EdParaGotoEnd(EDITOR editor);
+native int EdParaGotoEnd(EDITOR? editor);
 
 /*
  * Moves the input caret to the right by one position / word etc... depending on
  * the motion flag.
  */
 @Method(name="CursorRight", signature="iWeMOT_")
-native int EdCursorRight(EDITOR editor);
+native int EdCursorRight(EDITOR? editor);
 
 /*
  * Moves the input caret to the left by one position / word etc... depending on
  * the motion flag.
  */
 @Method(name="CursorLeft", signature="iWeMOT_")
-native int EdCursorLeft(EDITOR editor);
+native int EdCursorLeft(EDITOR? editor);
 
 /*
  * Register a macro C function given the name with which it should be visible in PKSMacroC, the windows proc name, the optional
@@ -941,20 +952,20 @@ native int function_registerNativeFunction(string pszMacroCName, string pszFunct
  * the motion flag.
  */
 @Method(name="CursorUp", signature="iWeMOT_")
-native int EdCursorUp(EDITOR editor);
+native int EdCursorUp(EDITOR? editor);
 
 /*
  * Moves the input caret one line / page etc... down depending on
  * the motion flag.
  */
 @Method(name="CursorDown", signature="iWeMOT_")
-native int EdCursorDown(EDITOR editor);
+native int EdCursorDown(EDITOR? editor);
 
 /*
  * Delete one character and move the input caret depending on the motion flag.
  */
 @Method(name="Delete", signature="iWeMOT_")
-native int EdCharDelete(EDITOR editor);
+native int EdCharDelete(EDITOR? editor);
 /*
  * Internal PKS-Edit method to switch the function keyboard to display the function key settings for
  * the current keyboard modifier state.
@@ -996,12 +1007,12 @@ native int EdReplace();
  * Repeat the last search in the given direction.
  */
 @Method(name="FindAgain", signature="ieDIR_")
-native int EdFindAgain(EDITOR editor);
+native int EdFindAgain(EDITOR? editor);
 /*
  * Repeat the last replacement in the given editor.
  */
 @Method(name="ReplaceAgain")
-native int EdReplaceAgain(EDITOR editor);
+native int EdReplaceAgain(EDITOR? editor);
 /*
  * Open a dialog allowing to select a special (control) character
  * to insert into the text.
@@ -1037,7 +1048,7 @@ native int menu_openContextMenu();
  * Join the line with the caret with the next line in the given editor.
  */
 @Method(name="JoinLines", signature="i")
-native int EdLinesJoin(EDITOR editor);
+native int EdLinesJoin(EDITOR? editor);
 /*
  * Open a file selector to edit a file.
  */
@@ -1095,7 +1106,7 @@ native int EdExecute(int flags, string cmdline, string directory, string errfile
  * Shift the lines between the current brackets in the passed editor in the given direction.
  */
 @Method(name="ShiftBetweenBrackets", signature="iWeDIR_")
-native int EdShiftBetweenBrackets(EDITOR editor);
+native int EdShiftBetweenBrackets(EDITOR? editor);
 
 /*
  * Interprete the clicked line as an "error output line" and try to navigate to the corresponding
@@ -1114,7 +1125,7 @@ native int EdSort();
  * in the given EDITOR in the given direction.
  */
 @Method(name="ShiftLines", signature="iWeDIR_")
-native int EdLinesShift(EDITOR editor);
+native int EdLinesShift(EDITOR? editor);
 /*
  * Shows the info dialog showing all files and their edit start.
  */
@@ -1125,20 +1136,20 @@ native int EdInfoFiles();
  * Check the current brackets at the current caret position in the given editor.
  */
 @Method(name="CheckBrackets")
-native int EdShowMatch(EDITOR editor);
+native int EdShowMatch(EDITOR? editor);
 
 /*
  * Convert the casing of the selected characters in the passed editor.
  */
 @Method(name="UpToLow", signature="iWeCC_")
-native int edit_convertCharacterCase(EDITOR editor);
+native int edit_convertCharacterCase(EDITOR? editor);
 
 /*
  * Evaluate the currently selected text (interpret it as e.g. PKSMacroC commands to execute).
  * Will try to interpret the evaluation based on the underlying grammar of the document edited.
  */
 @Method(name="EvaluateSelection", signature="i")
-native int evaluator_evaluateCurrentSelection(EDITOR editor);
+native int evaluator_evaluateCurrentSelection(EDITOR? editor);
 /*
  * Open the dialog to configure the options for editing.
  */
@@ -1167,31 +1178,31 @@ native int EdOptionToggle(EDITOR? editor, WORKING_MODE_FLAG flag);
  * remove a flag depending on 'nSet' parameter.
  */
 @Method(name="EditorChangeOption")
-native int op_changeEditorOption(EDITOR editor, OP_FLAGTYPE flType, int nFlag, boolean bSet);
+native int op_changeEditorOption(EDITOR? editor, OP_FLAGTYPE flType, int nFlag, boolean bSet);
 
 /*
  * Find a cross reference from the word under the caret in the specified editor.
  */
 @Method(name="FindTag", signature="iibFORM_s")
-native int EdFindTag(EDITOR editor);
+native int EdFindTag(EDITOR? editor);
 /*
  * Find a file (navigate a hyperlink) for the file name under the caret (e.g. navigate
  * to an include file in a C-source code for the given editor.
  */
 @Method(name="CursorFindFile")
-native int EdFindFileCursor(EDITOR editor);
+native int EdFindFileCursor(EDITOR? editor);
 
 /*
  * Find the cross reference under the caret in the specified editor.
  */
 @Method(name="CursorFindTag")
-native int EdFindTagCursor(EDITOR editor);
+native int EdFindTagCursor(EDITOR? editor);
 
 /*
  * Find the word under the caret in the given editor and specified direction.
  */
 @Method(name="CursorFindWord", signature="iWeDIR_")
-native int EdFindWordCursor(EDITOR editor);
+native int EdFindWordCursor(EDITOR? editor);
 
 /*
  * Manage the PKS-Edit main frame layout and hide / show additional areas.
@@ -1215,7 +1226,7 @@ native int EdRangeShift();
  * Undo the last modification in the passed editor.
  */
 @Method(name="Undo", signature="i")
-native int EdUndo(EDITOR editor);
+native int EdUndo(EDITOR? editor);
 /*
  * Start a file comparison.
  */
@@ -1225,12 +1236,12 @@ native int EdFilesCompare();
  * Scroll the screen in the passed editor.
  */
 @Method(name="ScrollScreen", signature="iWeMOT_")
-native int EdScrollScreen(EDITOR editor);
+native int EdScrollScreen(EDITOR? editor);
 /*
  * Scroll the screen with the caret staying on the same logical position on the screen.
  */
 @Method(name="ScrollCursor", signature="iWeMOT_")
-native int EdScrollCursor(EDITOR editor);
+native int EdScrollCursor(EDITOR? editor);
 /*
  * Goto (move the caret) to the location before the previous
  * search or major navigation (e.g. having followed a hyperlink).
@@ -1253,7 +1264,7 @@ native int error_setShowMessages(boolean bEnable);
  * Used to start a text selection gesture.
  */
 @Method(name="MouseMarkParts", signature="iWeMOT_")
-native int EdMouseMarkParts(EDITOR editor);
+native int EdMouseMarkParts(EDITOR? editor);
 /*
  * Use to move the selected text with the mouse.
  */
@@ -1263,7 +1274,7 @@ native int EdMouseMoveText();
  * Use to move the (un)"mark" a line with the mouse.
  */
 @Method(name="MouseSelectLines", signature="ii")
-native int EdMouseSelectLines(EDITOR editor, int selectOrUnselect);
+native int EdMouseSelectLines(EDITOR? editor, int selectOrUnselect);
 /*
  * Positions the mouse.
  */
@@ -1294,19 +1305,19 @@ native string EdPromptAssign(string message, string initialString);
  * Returns the text currently selected in the passed editor.
  */
 @Method(name="GetSelected")
-native string macro_getSelectedText(EDITOR editor);
+native string macro_getSelectedText(EDITOR? editor);
 
 /*
  * Hides the lines currently selected in the passed editor.
  */
 @Method(name="HideLines")
-native int EdHideLines(EDITOR editor);
+native int EdHideLines(EDITOR? editor);
 
 /*
  * Shows all hidden lines currently selected in the passed editor.
  */
 @Method(name="UnHideLine")
-native int EdUnHideLine(EDITOR editor);
+native int EdUnHideLine(EDITOR? editor);
 
 /*
  * Replace a given pattern in a target string with another pattern and the given
@@ -1326,7 +1337,7 @@ native int macro_findPattern(string target, string pattern, int reFlags);
  * the specified editor and expand it.
  */
 @Method(name="ExpandAbbreviation")
-native int EdExpandAbbreviation(EDITOR editor);
+native int EdExpandAbbreviation(EDITOR? editor);
 
 /*
  * Adds a secondary caret with the mouse.
@@ -1350,9 +1361,10 @@ native int EdListBindings();
  * Compile the macros either edited in  the currently active editor or
  * by opening a dialog allowing to select the editor displaying the macros
  * to compile.
+ * @param bShowList whether the list should be displayed - by default true.
  */
 @Method(name="CompileMacros")
-native int EdCompileMacros(boolean bShowList);
+native int EdCompileMacros(boolean? bShowList);
 
 /*
  * Opens the dialog to define the document types.
@@ -1391,12 +1403,12 @@ native int caret_moveAndAddSecondary();
  * Extend the selection, when the caret moves to a new position.
  */
 @Method(name="SetSelectionExtensionMode", signature="iWi")
-native int EdBlockXtndMode(EDITOR editor);
+native int EdBlockXtndMode(EDITOR? editor);
 /*
  * Redo the last undone command in the passed editor.
  */
 @Method(name="Redo")
-native int EdRedo(EDITOR editor);
+native int EdRedo(EDITOR? editor);
 
 /*
  * Save all files, which are currently in state dirty.
@@ -1407,7 +1419,7 @@ native int EdSaveAllFiles();
  * Clone the window of the passed editor or of the current editor.
  */
 @Method(name="CloneWindow")
-native int ft_cloneWindow(EDITOR editor);
+native int ft_cloneWindow(EDITOR? editor);
 /*
  * Indent/outdent the current selection in the current editor depending on direction.
  */
@@ -1417,7 +1429,7 @@ native int edit_shiftSelection(int direction);
  * Toggle the comment in the currently selected lines in the passed editor or in the current line.
  */
 @Method(name="ToggleComment")
-native int edit_toggleComment(EDITOR editor);
+native int edit_toggleComment(EDITOR? editor);
 /*
  * Show the window list selector.
  */
@@ -1445,7 +1457,7 @@ native int bl_moveSelectionUpDown(int direction);
  * currently active editor.
  */
 @Method(name="EditorInsertString")
-native int edit_insertString(EDITOR editor, string stringToInsert);
+native int edit_insertString(EDITOR? editor, string stringToInsert);
 
 /*
  * Search for an occurrence of a string in another string and return the index.
@@ -1669,20 +1681,20 @@ native EDITOR ww_getCurrentEditorWindow();
  * defined using the last argument.
  */
 @Method(name="EditorReplaceText", signature="iWssbRE_eRNG_eREP_")
-native int edit_replaceText(EDITOR anEditor, string aSearch, string aReplace, int reOptions, int nRange, int nReplaceActions);
+native int edit_replaceText(EDITOR? anEditor, string aSearch, string aReplace, int reOptions, int nRange, int nReplaceActions);
 
 /*
  * Return the fully qualified file name of the file edited in the editor identified
  * by the editor handle.
  */
 @Method(name="EditorGetFilename")
-native string ww_getFilename(EDITOR anEditor);
+native string ww_getFilename(EDITOR? anEditor);
 
 /*
  * Select (i.e. activate) the editor identified by the editor handle.
  */
 @Method(name="EditorSetCurrent")
-native boolean ww_selectWindow(EDITOR anEditor);
+native boolean ww_selectWindow(EDITOR? anEditor);
 
 /*
  * Returns a list of all open editors.
@@ -1715,13 +1727,15 @@ native string[] memory_mapKeys(map hashMap);
  * active editor is used.
  */
 @Method(name="EditorGetFilename")
-native string ww_getFilename(EDITOR anEditor);
+native string ww_getFilename(EDITOR? anEditor);
 
 /*
  * Open the file with the given filename and return an editor handle for manipulating it.
+ * @param aFilename the name of the file to open
+ * @param nSomeFlags - currently unused - can be ommitted.
  */
 @Method(name="EditorOpenFile")
-native EDITOR ww_openFile(string aFilename, int nSomeFlags);
+native EDITOR ww_openFile(string aFilename, int? nSomeFlags);
 
 /*
  * Returns a range of the lines currently selected in the editor passed as the 1st argument or
@@ -1729,14 +1743,14 @@ native EDITOR ww_openFile(string aFilename, int nSomeFlags);
  * the caret is returned.
  */
 @Method(name="EditorSelectedLineRange", signature="P")
-native range edit_getSelectedLineRange(EDITOR editor);
+native range edit_getSelectedLineRange(EDITOR? editor);
 
 /*
  * Returns the length of the specified line in number of characters.
  * If you pass -1 as a line number, the length of the current line is returned.
  */
 @Method(name="EditorGetLineLen")
-native int edit_getLineLen(EDITOR editor, int lineNumber);
+native int edit_getLineLen(EDITOR? editor, int lineNumber);
 
 /*
  * Sets the caret position to the given line number and offset. Offset is interpreted
@@ -1745,27 +1759,27 @@ native int edit_getLineLen(EDITOR editor, int lineNumber);
  * If you pass -1 as a line number, the length of the current line is returned.
  */
 @Method(name="EditorSetCaret")
-native int edit_setCaret(EDITOR editor, int lineNumber, int offset);
+native int edit_setCaret(EDITOR? editor, int lineNumber, int offset);
 
 /*
  * Returns the string representing the contents of the specified line.
  * If you pass -1 as a line number, the current line is used.
  */
 @Method(name="EditorGetLineText")
-native string edit_getLineText(EDITOR editor, int lineNumber);
+native string edit_getLineText(EDITOR? editor, int lineNumber);
 
 /*
  * Calculate an offset of character buffer positions to the corresponding number
  * of columns as displayed on the screen.
  */
 @Method(name="EditorBufferOffset2Screen")
-native int caret_bufferOffset2Screen(EDITOR wp, string buffer, int lineOffset);
+native int caret_bufferOffset2Screen(EDITOR? editor, string buffer, int lineOffset);
 
 /*
  * Calculate the buffer offset in a line given the corresponding screeen column.
  */
 @Method(name="EditorScreenOffset2Buffer")
-native int caret_screenOffset2Buffer(EDITOR wp, string buffer, int lineLen, int column);
+native int caret_screenOffset2Buffer(EDITOR? editor, string buffer, int lineLen, int column);
 
 /*
  * Replace a range of lines text with a list of other lines. The algorithm tries to modify only lines
@@ -1773,19 +1787,19 @@ native int caret_screenOffset2Buffer(EDITOR wp, string buffer, int lineLen, int 
  * lines to insert differs.
  */
 @Method(name="EditorReplaceLines", signature="P")
-native boolean edit_replaceLines(EDITOR wp, range lineRange, string[] lines);
+native boolean edit_replaceLines(EDITOR? editor, range lineRange, string[] lines);
 
 /*
  * In the passed text replace spaces with tabs according to the tab stop specification for the given editor.
  */
 @Method(name="EditorReplaceSpacesWithTabs")
-native string edit_replaceSpacesWithTabs(EDITOR editor, string text);
+native string edit_replaceSpacesWithTabs(EDITOR? editor, string text);
 
 /*
  * In the passed text replace all tabs with spaces according to the tab stop specification for the given editor.
  */
 @Method(name="EditorReplaceTabsWithSpaces")
-native string edit_replaceTabsWithSpaces(EDITOR editor, string text);
+native string edit_replaceTabsWithSpaces(EDITOR? editor, string text);
 
 /*
  * Retrieves the calling thread's last-error code value. The last-error code is maintained on a per-thread basis.

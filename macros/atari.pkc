@@ -1,20 +1,20 @@
 ###############################################################################
 #
 #
-# Standard Tastenbelegung PKSEDIT: traditioneller PKSEDIT-Modus
-#
-#
+# Standard Key Assignment PKSEDIT: traditional PKSEDIT-Mode
 #
 ###############################################################################
 
-const MB_YESNO	      = 0x0004;
+namespace atari;
+
+const ATARI_MB_YESNO	      = 0x0004;
 const IDYES	      = 6;
 
 /**
  * Konvertiert einen Text mit OEM Zeichensatz in ANSI - Zeichensatz
  * die folgenden Makros beachten nur die Umlaute bei der Konvertierung
  */
-void ConvertOemToAnsi() 
+void ConvertOemToAnsi()
 {
 	Replace(FORM_INIT,"[„”™šá]","\\[„”™šá=äöüÄÖÜßß]\\&",
 		REP_REPLACE, RNG_GLOBAL, RE_WRAPSCAN|RE_DOREX, 0);
@@ -23,7 +23,7 @@ void ConvertOemToAnsi()
 /*
  * Konvertiert einen Text mit ANSI Zeichensatz in OEM - Zeichensatz
  */
-void ConvertAnsiToOem() 
+void ConvertAnsiToOem()
 {
 	Replace(FORM_INIT,"[äöüÄÖÜß]","\\[äöüÄÖÜß=„”™šá]\\&",
 		REP_REPLACE, RNG_GLOBAL, RE_WRAPSCAN|RE_DOREX, 0);
@@ -42,34 +42,34 @@ void HelpInternalMacs()
 void CompileMacro()
 {
     if (IsActive(QUERY_FILEMODIFIED) &&
-    	MessageBox(MB_YESNO, 0, 
-		"Sollen die Makros in diesem Fensters compiliert werden") == IDYES) {
+    	MessageBox(MB_YESNO, 0,
+		"Do you want to compile the macros in the active editor?") == IDYES) {
     	return CompileMacros();
     }
     return 1;
 }
 
-/* 
- * Zeichentausch Textblock Klein->Groß
+/*
+ * Transpose all characters from lower to upper case
  */
-void CharacterLow2Up() 
+void CharacterLow2Up()
 {
 	Replace(FORM_INIT,"([a-zäöü])","\\u\\1",
 		REP_REPLACE, RNG_BLOCK, RE_DOREX|RE_WRAPSCAN,0);
 }
 
-/* 
- * Zeichentausch Textblock Groß->Klein
+/*
+ * Transpose all characters from upper to lower case
  */
 void CharacterUp2Low() {
 	Replace(FORM_INIT,"([A-ZÄÖÜ])","\\l\\1",
 		REP_REPLACE, RNG_BLOCK, RE_DOREX|RE_WRAPSCAN,0);
 }
 
-/* 
- * Zeichentausch Textblock Versalien
+/*
+ * Exchange the versales in the current text block.
  */
-void CharacterVersale() 
+void CharacterVersale()
 {
 	Replace(FORM_INIT,"([a-zäöüA-ZÄÖÜ])([a-zäöüA-ZÄÖÜ]+)","\\u\\1\\l\\2",
 		REP_REPLACE, RNG_BLOCK, RE_DOREX|RE_WRAPSCAN,0);

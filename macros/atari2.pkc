@@ -7,7 +7,9 @@
 #
 # Definitionen für MessageBox (analog zu windows.h aus SDK)
 #
-const MB_YESNO	      = 0x0004;
+
+namespace atari2;
+
 const IDYES	          = 6;
 
 void HelpMakroC() {
@@ -66,7 +68,7 @@ void CharacterVersale()
 void XtndBlockCursRight()
 {
 
-	CursorRight(MOT_SINGLE|MOT_XTNDBLOCK);
+	CursorRight(MOT_SINGLE|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -74,7 +76,7 @@ void XtndBlockCursRight()
  */
 void XtndBlockCursLeft()
 {
-	CursorLeft(MOT_SINGLE|MOT_XTNDBLOCK);
+	CursorLeft(MOT_SINGLE|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -82,7 +84,7 @@ void XtndBlockCursLeft()
  */
 void XtndBlockCursDown()
 {
-	CursorDown(MOT_SINGLE|MOT_XTNDBLOCK);
+	CursorDown(MOT_SINGLE|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -90,7 +92,7 @@ void XtndBlockCursDown()
  */
 void XtndBlockCursUp()
 {
-	CursorUp(MOT_SINGLE|MOT_XTNDBLOCK);
+	CursorUp(MOT_SINGLE|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -98,7 +100,7 @@ void XtndBlockCursUp()
  */
 void XtndBlockCursWordRight()
 {
-	CursorRight(MOT_WORD|MOT_XTNDBLOCK);
+	CursorRight(MOT_WORD|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -106,7 +108,7 @@ void XtndBlockCursWordRight()
  */
 void XtndBlockCursWordLeft()
 {
-	CursorLeft(MOT_WORD|MOT_XTNDBLOCK);
+	CursorLeft(MOT_WORD|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -114,7 +116,7 @@ void XtndBlockCursWordLeft()
  */
 void XtndBlockCursHome()
 {
-	CursorUp(MOT_FILE|MOT_XTNDBLOCK);
+	CursorUp(MOT_FILE|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -122,7 +124,7 @@ void XtndBlockCursHome()
  */
 void XtndBlockCursBottom()
 {
-	CursorDown(MOT_FILE|MOT_XTNDBLOCK);
+	CursorDown(MOT_FILE|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -130,7 +132,7 @@ void XtndBlockCursBottom()
  */
 void XtndBlockCursLineStart()
 {
-	CursorLeft(MOT_TOEND|MOT_XTNDBLOCK);
+	CursorLeft(MOT_TOEND|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -138,7 +140,7 @@ void XtndBlockCursLineStart()
  */
 void XtndBlockCursLineEnd()
 {
-	CursorRight(MOT_TOEND|MOT_XTNDBLOCK);
+	CursorRight(MOT_TOEND|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -146,7 +148,7 @@ void XtndBlockCursLineEnd()
  */
 void XtndBlockCursPageUp()
 {
-	CursorUp(MOT_PAGE|MOT_XTNDBLOCK);
+	CursorUp(MOT_PAGE|MOT_EXTEND_SELECTION);
 }
 
 /*
@@ -154,7 +156,7 @@ void XtndBlockCursPageUp()
  */
 void XtndBlockCursPageDown()
 {
-	CursorDown(MOT_PAGE|MOT_XTNDBLOCK);
+	CursorDown(MOT_PAGE|MOT_EXTEND_SELECTION);
 }
 
 void PreviousCFunction()

@@ -607,10 +607,12 @@ constant_list:
 
 constdef:	{ _bDefiningConst = 1; } variable_identifier T_ASSIGN constant_literal { _bDefiningConst = 0; } 
 			{
+				if ($2.ident.s != 0) {
+					sym_createSymbol(_currentIdentifierContext, $2.ident.s,
+						S_CONSTANT, $4.payload.v.type, $4.payload.v.data, 0);
+					freeident(&$2.ident);
+				}
 				BOOL bString = ($4.payload.v.type == PKS_VT_STRING);
-				sym_createSymbol(_currentIdentifierContext, $2.ident.s,
-					S_CONSTANT, $4.payload.v.type, $4.payload.v.data, 0);
-				freeident(&$2.ident);
 				if (bString) {
 					freeitem(&$4.payload.v.data.string);
 				}

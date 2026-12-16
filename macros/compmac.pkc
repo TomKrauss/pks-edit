@@ -1,6 +1,4 @@
 
-// MessageBox Flags
-const MB_YESNO	                = 0x0004;
 
 // MessageBox button ID returns
 const IDOK	                = 1;

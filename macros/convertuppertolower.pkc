@@ -1,20 +1,24 @@
-void CharacterLow2Up() 
-"Zeichentausch Textblock Klein->Groß"
-{
+
+/*
+ * Transpose characters from lower to upper case.
+ */
+void CharacterLow2Up() {
 	Replace(FORM_INIT,"([a-zäöü])","\\u\\1",
 		REP_REPLACE, RNG_BLOCK, RE_DOREX|RE_WRAPSCAN,0);
 }
 
-void CharacterUp2Low() 
-"Zeichentausch Textblock Groß->Klein"
-{
+/*
+ * Transpose characters from upper to lower case.
+ */
+void CharacterUp2Low() {
 	Replace(FORM_INIT,"([A-ZÄÖÜ])","\\l\\1",
 		REP_REPLACE, RNG_BLOCK, RE_DOREX|RE_WRAPSCAN,0);
 }
 
-void CharacterVersale() 
-"Zeichentausch Textblock Versalien"
-{
+/*
+ * Transpose characters ...
+ */
+void CharacterVersale() {
 	Replace(FORM_INIT,"([a-zäöüA-ZÄÖÜ])([a-zäöüA-ZÄÖÜ]+)","\\u\\1\\l\\2",
 		REP_REPLACE, RNG_BLOCK, RE_DOREX|RE_WRAPSCAN,0);
 }
