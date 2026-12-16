@@ -1461,9 +1461,10 @@ native int macroc_print(string stringToPrint);
 
 /*
  * Print the passed string including a newline to the console.
+ * @param the string to print. If not passed, a newline is printed by default to the console.
  */
 @Method(name="println")
-native int macroc_println(string stringToPrint);
+native int macroc_println(string? stringToPrint);
 
 /*
  * Clear the console.
@@ -1499,7 +1500,7 @@ native string macroc_tolower(string stringToLowerCase);
  * When no tokenSeparators are passed, the default behavior is to split at space positions.
  */
 @Method(name="StringTokenize", signature="ass")
-native string[] macroc_stringTokenize(string stringToSplit, string tokenSeparators);
+native string[] macroc_stringTokenize(string stringToSplit, string? tokenSeparators);
 
 /*
  * Internal PKSMacroC function used to implement for(x :y) loops.
@@ -1613,6 +1614,8 @@ native string macroc_fileClose(FILE file);
 
 /*
  * Open the file with the given name in the given mode. <code>mode</code> is one of "r" (read-only) "w" (for reading) and "w+" (for appending).
+ * @param filename the name of the file
+ * @param mode the mode in which the file is opened.
  * @see FileClose
  * @see FileTest
  * @see FileWriteLine
@@ -1623,6 +1626,8 @@ native FILE macroc_fileOpen(string filename, string mode);
 
 /*
  * Test a number of flags to check the type/mode of a file.
+ * @param file the name of the file
+ * @param mode the optional mode of a file - by default (if not specified) whether it exists.
  * -e - file exists?
  * -d - file is directory?
  * -s - file is a system file?
@@ -1630,7 +1635,7 @@ native FILE macroc_fileOpen(string filename, string mode);
  * -a - file is archive?
  */
 @Method(name="FileTest", signature="P")
-native string macroc_fileTest(string file, string mode);
+native string macroc_fileTest(string file, string? mode);
 
 /*
  * Lists all files in a directory given a matching pattern.

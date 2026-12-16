@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PKS-MacroC supports now simple expressions, when defining enum values.
 - PKS-MacroC supports now ternary operators (e.g. `a ? b : c`) in expressions.
 - PKS-MacroC namespaces support a comment now.
+- PKS-MacroC compiler treats now a wrong number of parameters passed to a function as an error rather than silently ignoring the wrong call.
 
 ### Changed
 - Arrays coerced to strings will now be joined enclosed in '[' and ']' to consistently 

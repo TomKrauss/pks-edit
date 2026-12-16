@@ -123,6 +123,11 @@ extern PARAMETER_ENUM_VALUE* function_getParameterEnumValue(const char* pszEnumT
  */
 extern int function_getParameterCount(NATIVE_FUNCTION* ep);
 
+/*
+ * Returns the signature of a native function.
+ */
+extern API_SIGNATURE function_getSignature(NATIVE_FUNCTION* ep);
+
 #define MAX_NATIVE_FUNCTIONS				256
 
 extern int 		_functionTableSize;

@@ -1,11 +1,13 @@
 State 13 conflicts: 2 shift/reduce, 1 reduce/reduce
 State 133 conflicts: 24 shift/reduce
+State 220 conflicts: 1 shift/reduce
 State 233 conflicts: 23 shift/reduce
+State 257 conflicts: 1 shift/reduce
 State 285 conflicts: 1 shift/reduce
 State 313 conflicts: 1 shift/reduce
-State 386 conflicts: 2 shift/reduce
-State 405 conflicts: 17 shift/reduce, 1 reduce/reduce
-State 420 conflicts: 1 shift/reduce
+State 387 conflicts: 2 shift/reduce
+State 406 conflicts: 17 shift/reduce, 1 reduce/reduce
+State 421 conflicts: 1 shift/reduce
 
 
 Grammar
@@ -399,60 +401,61 @@ Grammar
   254          | statement stmntlist
 
   255 closing_paren: ')'
+  256              | error
 
-  256 @31: %empty
+  257 @31: %empty
 
-  257 call_expression: T_FUNC '(' @31 parameter_list closing_paren
+  258 call_expression: T_FUNC '(' @31 parameter_list closing_paren
 
-  258 @32: %empty
+  259 @32: %empty
 
-  259 call_expression: function_id_or_pointer '(' @32 parameter_list closing_paren
-  260                | array_constructor
-  261                | map_constructor
+  260 call_expression: function_id_or_pointer '(' @32 parameter_list closing_paren
+  261                | array_constructor
+  262                | map_constructor
 
-  262 @33: %empty
+  263 @33: %empty
 
-  263 array_constructor: '[' @33 parameter_list ']'
+  264 array_constructor: '[' @33 parameter_list ']'
 
-  264 @34: %empty
+  265 @34: %empty
 
-  265 map_constructor: '{' @34 map_associates '}'
+  266 map_constructor: '{' @34 map_associates '}'
 
-  266 map_associates: map_associate
-  267               | map_associates ',' map_associate
+  267 map_associates: map_associate
+  268               | map_associates ',' map_associate
 
-  268 @35: %empty
+  269 @35: %empty
 
-  269 map_associate: T_STRING ':' @35 primary_expression
+  270 map_associate: T_STRING ':' @35 primary_expression
 
-  270 function_id_or_pointer: '*' variable_reference
-  271                       | T_IDENT
+  271 function_id_or_pointer: '*' variable_reference
+  272                       | T_IDENT
 
-  272 parameter: expression
-  273          | T_ELLIPSIS expression
+  273 parameter: expression
+  274          | T_ELLIPSIS expression
 
-  274 type_name: T_TYPE_IDENTIFIER
-  275          | T_TYPE_IDENTIFIER array_size
+  275 type_name: T_TYPE_IDENTIFIER
+  276          | T_TYPE_IDENTIFIER array_size
 
-  276 array_size: '[' ']'
-  277           | '[' T_NUM ']'
+  277 array_size: '[' ']'
+  278           | '[' T_NUM ']'
 
-  278 boolean_literal: T_TRUE
-  279                | T_FALSE
+  279 boolean_literal: T_TRUE
+  280                | T_FALSE
 
-  280 null_literal: T_NULL
+  281 null_literal: T_NULL
 
-  281 float_literal: T_FLOATING_POINT_NUMBER
+  282 float_literal: T_FLOATING_POINT_NUMBER
 
-  282 integer_literal: T_NUM
+  283 integer_literal: T_NUM
 
-  283 character_literal: T_CHARACTER
+  284 character_literal: T_CHARACTER
 
-  284 simple_literal: integer_literal
-  285               | float_literal
-  286               | character_literal
-  287               | null_literal
-  288               | boolean_literal
+  285 simple_literal: integer_literal
+  286               | float_literal
+  287               | character_literal
+  288               | null_literal
+  289               | boolean_literal
 
 
 Terminals, with rules where they appear
@@ -461,27 +464,27 @@ Terminals, with rules where they appear
     '!' (33) 6 149
     '%' (37) 192
     '&' (38) 177
-    '(' (40) 46 69 91 147 148 155 170 194 195 219 227 236 257 259
+    '(' (40) 46 69 91 147 148 155 170 194 195 219 227 236 258 260
     ')' (41) 46 69 91 147 148 155 170 194 219 227 236 255
-    '*' (42) 193 270
+    '*' (42) 193 271
     '+' (43) 42 152 189
-    ',' (44) 36 53 78 82 97 267
+    ',' (44) 36 53 78 82 97 268
     '-' (45) 40 44 153 188
     '.' (46) 123 158
     '/' (47) 190
-    ':' (58) 211 212 216 236 249 269
+    ':' (58) 211 212 216 236 249 270
     ';' (59) 10 13 15 16 17 18 32 104 105 106 107 115 117 120 202 203 204 205 227
     '<' (60) 180
     '>' (62) 181
     '?' (63) 85 249
-    '[' (91) 124 157 263 276 277
-    ']' (93) 124 157 263 276 277
+    '[' (91) 124 157 264 277 278
+    ']' (93) 124 157 264 277 278
     '^' (94) 179
-    '{' (123) 23 25 219 241 242 265
+    '{' (123) 23 25 219 241 242 266
     '|' (124) 43 178
-    '}' (125) 23 25 219 241 242 265
+    '}' (125) 23 25 219 241 242 266
     '~' (126) 151 161
-    error (256) 83 100 120 233
+    error (256) 83 100 120 233 256
     T_NAMESPACE (258) 10
     T_TYPEDEF (259) 18
     T_ENUM (260) 25
@@ -493,18 +496,18 @@ Terminals, with rules where they appear
     T_NEW (266) 147
     T_STATIC (267) 50
     T_VOID (268) 67
-    T_TYPE_IDENTIFIER (269) 29 147 274 275
-    T_ELLIPSIS (270) 87 273
-    T_IDENT (271) 10 28 37 39 59 64 65 92 93 123 158 199 216 217 271
-    T_NUM (272) 38 61 207 215 277 282
-    T_FLOATING_POINT_NUMBER (273) 281
-    T_STRING (274) 13 58 62 74 92 94 200 201 214 269
-    T_CHARACTER (275) 283
+    T_TYPE_IDENTIFIER (269) 29 147 275 276
+    T_ELLIPSIS (270) 87 274
+    T_IDENT (271) 10 28 37 39 59 64 65 92 93 123 158 199 216 217 272
+    T_NUM (272) 38 61 207 215 278 283
+    T_FLOATING_POINT_NUMBER (273) 282
+    T_STRING (274) 13 58 62 74 92 94 200 201 214 270
+    T_CHARACTER (275) 284
     T_CONST (276) 51
-    T_TRUE (277) 278
-    T_FALSE (278) 279
-    T_NULL (279) 280
-    T_FUNC (280) 66 257
+    T_TRUE (277) 279
+    T_FALSE (278) 280
+    T_NULL (279) 281
+    T_FUNC (280) 66 258
     T_DOTDOT (281) 138 140 215
     T_PLUSPLUS (282) 142
     T_MINUSMINUS (283) 141
@@ -642,7 +645,7 @@ Nonterminals, with rules where they appear
         on right: 32 56 71 72 86 230 234
     variable_reference (113)
         on left: 63 64
-        on right: 121 127 128 143 172 270
+        on right: 121 127 128 143 172 271
     macro_declaration (114)
         on left: 65 66
         on right: 69
@@ -669,7 +672,7 @@ Nonterminals, with rules where they appear
         on right: 76 78
     parameter_list (122)
         on left: 79 80
-        on right: 257 259 263
+        on right: 258 260 264
     non_empty_parameters (123)
         on left: 81 82 83
         on right: 80 82
@@ -735,7 +738,7 @@ Nonterminals, with rules where they appear
         on right: 71 121 123 124 172 230
     expression (144)
         on left: 135 136
-        on right: 127 134 150 157 205 219 236 272 273
+        on right: 127 134 150 157 205 219 236 273 274
     range_expression (145)
         on left: 138
         on right: 136
@@ -804,7 +807,7 @@ Nonterminals, with rules where they appear
         on right: 239 245
     primary_expression (167)
         on left: 196 197 198 199
-        on right: 144 269
+        on right: 144 270
     string (168)
         on left: 200 201
         on right: 197 201
@@ -926,67 +929,67 @@ Nonterminals, with rules where they appear
         on left: 253 254
         on right: 210 241 242 254
     closing_paren (208)
-        on left: 255
-        on right: 257 259
+        on left: 255 256
+        on right: 258 260
     call_expression (209)
-        on left: 257 259 260 261
+        on left: 258 260 261 262
         on right: 106 145
     @31 (210)
-        on left: 256
-        on right: 257
+        on left: 257
+        on right: 258
     @32 (211)
-        on left: 258
-        on right: 259
-    array_constructor (212)
-        on left: 263
+        on left: 259
         on right: 260
-    @33 (213)
-        on left: 262
-        on right: 263
-    map_constructor (214)
-        on left: 265
-        on right: 261
-    @34 (215)
+    array_constructor (212)
         on left: 264
-        on right: 265
+        on right: 261
+    @33 (213)
+        on left: 263
+        on right: 264
+    map_constructor (214)
+        on left: 266
+        on right: 262
+    @34 (215)
+        on left: 265
+        on right: 266
     map_associates (216)
-        on left: 266 267
-        on right: 265 267
+        on left: 267 268
+        on right: 266 268
     map_associate (217)
-        on left: 269
-        on right: 266 267
+        on left: 270
+        on right: 267 268
     @35 (218)
-        on left: 268
-        on right: 269
+        on left: 269
+        on right: 270
     function_id_or_pointer (219)
-        on left: 270 271
-        on right: 259
+        on left: 271 272
+        on right: 260
     parameter (220)
-        on left: 272 273
+        on left: 273 274
         on right: 81 82
     type_name (221)
-        on left: 274 275
+        on left: 275 276
         on right: 32 68 71 72 84 85 148 230 234
     array_size (222)
-        on left: 276 277
-        on right: 275
+        on left: 277 278
+        on right: 276
     boolean_literal (223)
-        on left: 278 279
-        on right: 288
+        on left: 279 280
+        on right: 289
     null_literal (224)
-        on left: 280
-        on right: 287
-    float_literal (225)
         on left: 281
-        on right: 285
-    integer_literal (226)
+        on right: 288
+    float_literal (225)
         on left: 282
-        on right: 213 284
-    character_literal (227)
-        on left: 283
         on right: 286
+    integer_literal (226)
+        on left: 283
+        on right: 213 285
+    character_literal (227)
+        on left: 284
+        on right: 287
     simple_literal (228)
-        on left: 284 285 286 287 288
+        on left: 285 286 287 288 289
         on right: 57 198
 
 
@@ -1345,12 +1348,12 @@ State 37
 
 State 38
 
-  274 type_name: T_TYPE_IDENTIFIER .
-  275          | T_TYPE_IDENTIFIER . array_size
+  275 type_name: T_TYPE_IDENTIFIER .
+  276          | T_TYPE_IDENTIFIER . array_size
 
     '['  shift, and go to state 60
 
-    $default  reduce using rule 274 (type_name)
+    $default  reduce using rule 275 (type_name)
 
     array_size  go to state 61
 
@@ -1531,8 +1534,8 @@ State 59
 
 State 60
 
-  276 array_size: '[' . ']'
-  277           | '[' . T_NUM ']'
+  277 array_size: '[' . ']'
+  278           | '[' . T_NUM ']'
 
     T_NUM  shift, and go to state 77
     ']'    shift, and go to state 78
@@ -1540,9 +1543,9 @@ State 60
 
 State 61
 
-  275 type_name: T_TYPE_IDENTIFIER array_size .
+  276 type_name: T_TYPE_IDENTIFIER array_size .
 
-    $default  reduce using rule 275 (type_name)
+    $default  reduce using rule 276 (type_name)
 
 
 State 62
@@ -1696,16 +1699,16 @@ State 76
 
 State 77
 
-  277 array_size: '[' T_NUM . ']'
+  278 array_size: '[' T_NUM . ']'
 
     ']'  shift, and go to state 110
 
 
 State 78
 
-  276 array_size: '[' ']' .
+  277 array_size: '[' ']' .
 
-    $default  reduce using rule 276 (array_size)
+    $default  reduce using rule 277 (array_size)
 
 
 State 79
@@ -1896,16 +1899,16 @@ State 93
 
 State 94
 
-  282 integer_literal: T_NUM .
+  283 integer_literal: T_NUM .
 
-    $default  reduce using rule 282 (integer_literal)
+    $default  reduce using rule 283 (integer_literal)
 
 
 State 95
 
-  281 float_literal: T_FLOATING_POINT_NUMBER .
+  282 float_literal: T_FLOATING_POINT_NUMBER .
 
-    $default  reduce using rule 281 (float_literal)
+    $default  reduce using rule 282 (float_literal)
 
 
 State 96
@@ -1917,30 +1920,30 @@ State 96
 
 State 97
 
-  283 character_literal: T_CHARACTER .
+  284 character_literal: T_CHARACTER .
 
-    $default  reduce using rule 283 (character_literal)
+    $default  reduce using rule 284 (character_literal)
 
 
 State 98
 
-  278 boolean_literal: T_TRUE .
-
-    $default  reduce using rule 278 (boolean_literal)
-
-
-State 99
-
-  279 boolean_literal: T_FALSE .
+  279 boolean_literal: T_TRUE .
 
     $default  reduce using rule 279 (boolean_literal)
 
 
+State 99
+
+  280 boolean_literal: T_FALSE .
+
+    $default  reduce using rule 280 (boolean_literal)
+
+
 State 100
 
-  280 null_literal: T_NULL .
+  281 null_literal: T_NULL .
 
-    $default  reduce using rule 280 (null_literal)
+    $default  reduce using rule 281 (null_literal)
 
 
 State 101
@@ -1954,37 +1957,37 @@ State 101
 
 State 102
 
-  288 simple_literal: boolean_literal .
+  289 simple_literal: boolean_literal .
 
-    $default  reduce using rule 288 (simple_literal)
+    $default  reduce using rule 289 (simple_literal)
 
 
 State 103
 
-  287 simple_literal: null_literal .
+  288 simple_literal: null_literal .
 
-    $default  reduce using rule 287 (simple_literal)
+    $default  reduce using rule 288 (simple_literal)
 
 
 State 104
 
-  285 simple_literal: float_literal .
+  286 simple_literal: float_literal .
 
-    $default  reduce using rule 285 (simple_literal)
+    $default  reduce using rule 286 (simple_literal)
 
 
 State 105
 
-  284 simple_literal: integer_literal .
+  285 simple_literal: integer_literal .
 
-    $default  reduce using rule 284 (simple_literal)
+    $default  reduce using rule 285 (simple_literal)
 
 
 State 106
 
-  286 simple_literal: character_literal .
+  287 simple_literal: character_literal .
 
-    $default  reduce using rule 286 (simple_literal)
+    $default  reduce using rule 287 (simple_literal)
 
 
 State 107
@@ -2016,9 +2019,9 @@ State 109
 
 State 110
 
-  277 array_size: '[' T_NUM ']' .
+  278 array_size: '[' T_NUM ']' .
 
-    $default  reduce using rule 277 (array_size)
+    $default  reduce using rule 278 (array_size)
 
 
 State 111
@@ -2032,10 +2035,10 @@ State 112
 
    64 variable_reference: T_IDENT .
   199 primary_expression: T_IDENT .
-  271 function_id_or_pointer: T_IDENT .
+  272 function_id_or_pointer: T_IDENT .
 
     T_ASSIGN  reduce using rule 64 (variable_reference)
-    '('       reduce using rule 271 (function_id_or_pointer)
+    '('       reduce using rule 272 (function_id_or_pointer)
     $default  reduce using rule 199 (primary_expression)
 
 
@@ -2048,7 +2051,7 @@ State 113
 
 State 114
 
-  257 call_expression: T_FUNC . '(' @31 parameter_list closing_paren
+  258 call_expression: T_FUNC . '(' @31 parameter_list closing_paren
 
     '('  shift, and go to state 166
 
@@ -2280,7 +2283,7 @@ State 119
 
 State 120
 
-  270 function_id_or_pointer: '*' . variable_reference
+  271 function_id_or_pointer: '*' . variable_reference
 
     T_IDENT     shift, and go to state 171
     T_VARIABLE  shift, and go to state 172
@@ -2290,18 +2293,18 @@ State 120
 
 State 121
 
-  263 array_constructor: '[' . @33 parameter_list ']'
+  264 array_constructor: '[' . @33 parameter_list ']'
 
-    $default  reduce using rule 262 (@33)
+    $default  reduce using rule 263 (@33)
 
     @33  go to state 174
 
 
 State 122
 
-  265 map_constructor: '{' . @34 map_associates '}'
+  266 map_constructor: '{' . @34 map_associates '}'
 
-    $default  reduce using rule 264 (@34)
+    $default  reduce using rule 265 (@34)
 
     @34  go to state 175
 
@@ -2644,21 +2647,21 @@ State 144
 
 State 145
 
-  260 call_expression: array_constructor .
-
-    $default  reduce using rule 260 (call_expression)
-
-
-State 146
-
-  261 call_expression: map_constructor .
+  261 call_expression: array_constructor .
 
     $default  reduce using rule 261 (call_expression)
 
 
+State 146
+
+  262 call_expression: map_constructor .
+
+    $default  reduce using rule 262 (call_expression)
+
+
 State 147
 
-  259 call_expression: function_id_or_pointer . '(' @32 parameter_list closing_paren
+  260 call_expression: function_id_or_pointer . '(' @32 parameter_list closing_paren
 
     '('  shift, and go to state 206
 
@@ -2807,9 +2810,9 @@ State 165
 
 State 166
 
-  257 call_expression: T_FUNC '(' . @31 parameter_list closing_paren
+  258 call_expression: T_FUNC '(' . @31 parameter_list closing_paren
 
-    $default  reduce using rule 256 (@31)
+    $default  reduce using rule 257 (@31)
 
     @31  go to state 220
 
@@ -3003,14 +3006,14 @@ State 172
 
 State 173
 
-  270 function_id_or_pointer: '*' variable_reference .
+  271 function_id_or_pointer: '*' variable_reference .
 
-    $default  reduce using rule 270 (function_id_or_pointer)
+    $default  reduce using rule 271 (function_id_or_pointer)
 
 
 State 174
 
-  263 array_constructor: '[' @33 . parameter_list ']'
+  264 array_constructor: '[' @33 . parameter_list ']'
 
     error                    shift, and go to state 221
     T_NEW                    shift, and go to state 111
@@ -3073,7 +3076,7 @@ State 174
 
 State 175
 
-  265 map_constructor: '{' @34 . map_associates '}'
+  266 map_constructor: '{' @34 . map_associates '}'
 
     T_STRING  shift, and go to state 227
 
@@ -4333,9 +4336,9 @@ State 205
 
 State 206
 
-  259 call_expression: function_id_or_pointer '(' . @32 parameter_list closing_paren
+  260 call_expression: function_id_or_pointer '(' . @32 parameter_list closing_paren
 
-    $default  reduce using rule 258 (@32)
+    $default  reduce using rule 259 (@32)
 
     @32  go to state 257
 
@@ -4465,7 +4468,7 @@ State 219
 
 State 220
 
-  257 call_expression: T_FUNC '(' @31 . parameter_list closing_paren
+  258 call_expression: T_FUNC '(' @31 . parameter_list closing_paren
 
     error                    shift, and go to state 221
     T_NEW                    shift, and go to state 111
@@ -4489,7 +4492,8 @@ State 220
     '{'                      shift, and go to state 122
     '('                      shift, and go to state 123
 
-    ')'  reduce using rule 79 (parameter_list)
+    error  [reduce using rule 79 (parameter_list)]
+    ')'    reduce using rule 79 (parameter_list)
 
     variable_reference         go to state 124
     parameter_list             go to state 273
@@ -4535,7 +4539,7 @@ State 221
 
 State 222
 
-  273 parameter: T_ELLIPSIS . expression
+  274 parameter: T_ELLIPSIS . expression
 
     T_NEW                    shift, and go to state 111
     T_IDENT                  shift, and go to state 112
@@ -4591,7 +4595,7 @@ State 222
 
 State 223
 
-  263 array_constructor: '[' @33 parameter_list . ']'
+  264 array_constructor: '[' @33 parameter_list . ']'
 
     ']'  shift, and go to state 275
 
@@ -4608,9 +4612,9 @@ State 224
 
 State 225
 
-  272 parameter: expression .
+  273 parameter: expression .
 
-    $default  reduce using rule 272 (parameter)
+    $default  reduce using rule 273 (parameter)
 
 
 State 226
@@ -4622,15 +4626,15 @@ State 226
 
 State 227
 
-  269 map_associate: T_STRING . ':' @35 primary_expression
+  270 map_associate: T_STRING . ':' @35 primary_expression
 
     ':'  shift, and go to state 277
 
 
 State 228
 
-  265 map_constructor: '{' @34 map_associates . '}'
-  267 map_associates: map_associates . ',' map_associate
+  266 map_constructor: '{' @34 map_associates . '}'
+  268 map_associates: map_associates . ',' map_associate
 
     '}'  shift, and go to state 278
     ','  shift, and go to state 279
@@ -4638,9 +4642,9 @@ State 228
 
 State 229
 
-  266 map_associates: map_associate .
+  267 map_associates: map_associate .
 
-    $default  reduce using rule 266 (map_associates)
+    $default  reduce using rule 267 (map_associates)
 
 
 State 230
@@ -5694,7 +5698,7 @@ State 256
 
 State 257
 
-  259 call_expression: function_id_or_pointer '(' @32 . parameter_list closing_paren
+  260 call_expression: function_id_or_pointer '(' @32 . parameter_list closing_paren
 
     error                    shift, and go to state 221
     T_NEW                    shift, and go to state 111
@@ -5718,7 +5722,8 @@ State 257
     '{'                      shift, and go to state 122
     '('                      shift, and go to state 123
 
-    ')'  reduce using rule 79 (parameter_list)
+    error  [reduce using rule 79 (parameter_list)]
+    ')'    reduce using rule 79 (parameter_list)
 
     variable_reference         go to state 124
     parameter_list             go to state 289
@@ -5956,25 +5961,26 @@ State 272
 
 State 273
 
-  257 call_expression: T_FUNC '(' @31 parameter_list . closing_paren
+  258 call_expression: T_FUNC '(' @31 parameter_list . closing_paren
 
-    ')'  shift, and go to state 331
+    error  shift, and go to state 331
+    ')'    shift, and go to state 332
 
-    closing_paren  go to state 332
+    closing_paren  go to state 333
 
 
 State 274
 
-  273 parameter: T_ELLIPSIS expression .
+  274 parameter: T_ELLIPSIS expression .
 
-    $default  reduce using rule 273 (parameter)
+    $default  reduce using rule 274 (parameter)
 
 
 State 275
 
-  263 array_constructor: '[' @33 parameter_list ']' .
+  264 array_constructor: '[' @33 parameter_list ']' .
 
-    $default  reduce using rule 263 (array_constructor)
+    $default  reduce using rule 264 (array_constructor)
 
 
 State 276
@@ -6026,7 +6032,7 @@ State 276
     array_constructor          go to state 145
     map_constructor            go to state 146
     function_id_or_pointer     go to state 147
-    parameter                  go to state 333
+    parameter                  go to state 334
     boolean_literal            go to state 102
     null_literal               go to state 103
     float_literal              go to state 104
@@ -6037,35 +6043,35 @@ State 276
 
 State 277
 
-  269 map_associate: T_STRING ':' . @35 primary_expression
+  270 map_associate: T_STRING ':' . @35 primary_expression
 
-    $default  reduce using rule 268 (@35)
+    $default  reduce using rule 269 (@35)
 
-    @35  go to state 334
+    @35  go to state 335
 
 
 State 278
 
-  265 map_constructor: '{' @34 map_associates '}' .
+  266 map_constructor: '{' @34 map_associates '}' .
 
-    $default  reduce using rule 265 (map_constructor)
+    $default  reduce using rule 266 (map_constructor)
 
 
 State 279
 
-  267 map_associates: map_associates ',' . map_associate
+  268 map_associates: map_associates ',' . map_associate
 
     T_STRING  shift, and go to state 227
 
-    map_associate  go to state 335
+    map_associate  go to state 336
 
 
 State 280
 
   199 primary_expression: T_IDENT .
-  271 function_id_or_pointer: T_IDENT .
+  272 function_id_or_pointer: T_IDENT .
 
-    '('       reduce using rule 271 (function_id_or_pointer)
+    '('       reduce using rule 272 (function_id_or_pointer)
     $default  reduce using rule 199 (primary_expression)
 
 
@@ -6107,7 +6113,7 @@ State 282
     unary_expression           go to state 130
     sub_expression             go to state 131
     postfix_expression         go to state 132
-    binary_expression          go to state 336
+    binary_expression          go to state 337
     logical_expression         go to state 134
     bit_expression             go to state 135
     relational_expression      go to state 136
@@ -6143,19 +6149,19 @@ State 284
 
     $default  reduce using rule 247 ($@28)
 
-    $@28  go to state 337
+    $@28  go to state 338
 
 
 State 285
 
   138 range_expression: binary_expression T_DOTDOT binary_expression $@14 . range_increment
 
-    T_DOTDOT  shift, and go to state 338
+    T_DOTDOT  shift, and go to state 339
 
     T_DOTDOT  [reduce using rule 139 (range_increment)]
     $default  reduce using rule 139 (range_increment)
 
-    range_increment  go to state 339
+    range_increment  go to state 340
 
 
 State 286
@@ -6271,22 +6277,23 @@ State 288
 
 State 289
 
-  259 call_expression: function_id_or_pointer '(' @32 parameter_list . closing_paren
+  260 call_expression: function_id_or_pointer '(' @32 parameter_list . closing_paren
 
-    ')'  shift, and go to state 331
+    error  shift, and go to state 331
+    ')'    shift, and go to state 332
 
-    closing_paren  go to state 340
+    closing_paren  go to state 341
 
 
 State 290
 
    69 macrostart: macro_type macro_declaration '(' argument_list ')' . optional_description
 
-    T_STRING  shift, and go to state 341
+    T_STRING  shift, and go to state 342
 
     $default  reduce using rule 73 (optional_description)
 
-    optional_description  go to state 342
+    optional_description  go to state 343
 
 
 State 291
@@ -6297,7 +6304,7 @@ State 291
     T_ELLIPSIS         shift, and go to state 258
 
     type_name_optional    go to state 261
-    argument_declaration  go to state 343
+    argument_declaration  go to state 344
     type_name             go to state 263
 
 
@@ -6397,30 +6404,30 @@ State 300
 
   120 statement: error . ';'
 
-    ';'  shift, and go to state 344
+    ';'  shift, and go to state 345
 
 
 State 301
 
   221 for_loop_expression: T_FOR . for_clause $@18 local_block
 
-    error  shift, and go to state 345
-    '('    shift, and go to state 346
+    error  shift, and go to state 346
+    '('    shift, and go to state 347
 
-    for_to_clause  go to state 347
-    for_clause     go to state 348
-    in_clause      go to state 349
+    for_to_clause  go to state 348
+    for_clause     go to state 349
+    in_clause      go to state 350
 
 
 State 302
 
    64 variable_reference: T_IDENT .
   216 label: T_IDENT . ':'
-  271 function_id_or_pointer: T_IDENT .
+  272 function_id_or_pointer: T_IDENT .
 
-    ':'  shift, and go to state 350
+    ':'  shift, and go to state 351
 
-    '('       reduce using rule 271 (function_id_or_pointer)
+    '('       reduce using rule 272 (function_id_or_pointer)
     $default  reduce using rule 64 (variable_reference)
 
 
@@ -6428,9 +6435,9 @@ State 303
 
   245 if_expression: T_IF . condition $@25 local_block $@26 else_clause
 
-    '('  shift, and go to state 351
+    '('  shift, and go to state 352
 
-    condition  go to state 352
+    condition  go to state 353
 
 
 State 304
@@ -6439,43 +6446,43 @@ State 304
 
     $default  reduce using rule 237 ($@23)
 
-    $@23  go to state 353
+    $@23  go to state 354
 
 
 State 305
 
   217 goto_expression: T_GOTO . T_IDENT
 
-    T_IDENT  shift, and go to state 354
+    T_IDENT  shift, and go to state 355
 
 
 State 306
 
   219 switch_expression: T_SWITCH . '(' expression ')' $@17 '{' case_clauses '}'
 
-    '('  shift, and go to state 355
+    '('  shift, and go to state 356
 
 
 State 307
 
   202 break: T_BREAK . opt_num ';'
 
-    T_NUM  shift, and go to state 356
+    T_NUM  shift, and go to state 357
 
     $default  reduce using rule 206 (opt_num)
 
-    opt_num  go to state 357
+    opt_num  go to state 358
 
 
 State 308
 
   203 continue: T_CONTINUE . opt_num ';'
 
-    T_NUM  shift, and go to state 356
+    T_NUM  shift, and go to state 357
 
     $default  reduce using rule 206 (opt_num)
 
-    opt_num  go to state 358
+    opt_num  go to state 359
 
 
 State 309
@@ -6500,12 +6507,12 @@ State 309
     '-'                      shift, and go to state 119
     '*'                      shift, and go to state 120
     '['                      shift, and go to state 121
-    ';'                      shift, and go to state 359
+    ';'                      shift, and go to state 360
     '{'                      shift, and go to state 122
     '('                      shift, and go to state 123
 
     variable_reference         go to state 124
-    expression                 go to state 360
+    expression                 go to state 361
     range_expression           go to state 126
     simple_term                go to state 127
     constructor_expression     go to state 128
@@ -6546,9 +6553,9 @@ State 310
 State 311
 
   242 block: '{' . var_decls stmntlist '}'
-  265 map_constructor: '{' . @34 map_associates '}'
+  266 map_constructor: '{' . @34 map_associates '}'
 
-    T_STRING  reduce using rule 264 (@34)
+    T_STRING  reduce using rule 265 (@34)
     $default  reduce using rule 103 (var_decls)
 
     var_decls  go to state 271
@@ -6562,17 +6569,17 @@ State 312
   128 assignment_target: variable_reference .
   143 increment_expression: variable_reference . minusminus_plusplus
 
-    T_PLUSPLUS    shift, and go to state 361
-    T_MINUSMINUS  shift, and go to state 362
+    T_PLUSPLUS    shift, and go to state 362
+    T_MINUSMINUS  shift, and go to state 363
     T_ASSIGN      shift, and go to state 79
 
     '['       reduce using rule 128 (assignment_target)
     '.'       reduce using rule 128 (assignment_target)
     $default  reduce using rule 126 (@13)
 
-    @13                    go to state 363
-    assignment_expression  go to state 364
-    minusminus_plusplus    go to state 365
+    @13                    go to state 364
+    assignment_expression  go to state 365
+    minusminus_plusplus    go to state 366
 
 
 State 313
@@ -6580,7 +6587,7 @@ State 313
   104 var_decls: var_decls var_decl . ';'
   119 statement: var_decl .
 
-    ';'  shift, and go to state 366
+    ';'  shift, and go to state 367
 
     ';'       [reduce using rule 119 (statement)]
     $default  reduce using rule 119 (statement)
@@ -6613,7 +6620,7 @@ State 314
     '}'        reduce using rule 253 (stmntlist)
 
     variable_reference      go to state 312
-    var_decl                go to state 367
+    var_decl                go to state 368
     statement               go to state 314
     assignment              go to state 315
     shorthand_assignment    go to state 316
@@ -6629,7 +6636,7 @@ State 314
     while_expression        go to state 326
     block                   go to state 327
     if_expression           go to state 328
-    stmntlist               go to state 368
+    stmntlist               go to state 369
     call_expression         go to state 330
     array_constructor       go to state 145
     map_constructor         go to state 146
@@ -6641,7 +6648,7 @@ State 315
 
   107 statement: assignment . ';'
 
-    ';'  shift, and go to state 369
+    ';'  shift, and go to state 370
 
 
 State 316
@@ -6656,15 +6663,15 @@ State 317
   123 assignment: assignment_target . '.' T_IDENT $@12 assignment_expression
   124           | assignment_target . '[' binary_expression ']' assignment_expression
 
-    '['  shift, and go to state 370
-    '.'  shift, and go to state 371
+    '['  shift, and go to state 371
+    '.'  shift, and go to state 372
 
 
 State 318
 
   117 statement: increment_expression . ';'
 
-    ';'  shift, and go to state 372
+    ';'  shift, and go to state 373
 
 
 State 319
@@ -6699,7 +6706,7 @@ State 323
 
   115 statement: goto_expression . ';'
 
-    ';'  shift, and go to state 373
+    ';'  shift, and go to state 374
 
 
 State 324
@@ -6741,42 +6748,49 @@ State 329
 
   242 block: '{' var_decls stmntlist . '}'
 
-    '}'  shift, and go to state 374
+    '}'  shift, and go to state 375
 
 
 State 330
 
   106 statement: call_expression . ';'
 
-    ';'  shift, and go to state 375
+    ';'  shift, and go to state 376
 
 
 State 331
+
+  256 closing_paren: error .
+
+    $default  reduce using rule 256 (closing_paren)
+
+
+State 332
 
   255 closing_paren: ')' .
 
     $default  reduce using rule 255 (closing_paren)
 
 
-State 332
-
-  257 call_expression: T_FUNC '(' @31 parameter_list closing_paren .
-
-    $default  reduce using rule 257 (call_expression)
-
-
 State 333
+
+  258 call_expression: T_FUNC '(' @31 parameter_list closing_paren .
+
+    $default  reduce using rule 258 (call_expression)
+
+
+State 334
 
    82 non_empty_parameters: non_empty_parameters ',' parameter .
 
     $default  reduce using rule 82 (non_empty_parameters)
 
 
-State 334
+State 335
 
-  269 map_associate: T_STRING ':' @35 . primary_expression
+  270 map_associate: T_STRING ':' @35 . primary_expression
 
-    T_IDENT                  shift, and go to state 376
+    T_IDENT                  shift, and go to state 377
     T_NUM                    shift, and go to state 94
     T_FLOATING_POINT_NUMBER  shift, and go to state 95
     T_STRING                 shift, and go to state 113
@@ -6786,7 +6800,7 @@ State 334
     T_NULL                   shift, and go to state 100
     T_VARIABLE               shift, and go to state 281
 
-    primary_expression  go to state 377
+    primary_expression  go to state 378
     string              go to state 142
     boolean_literal     go to state 102
     null_literal        go to state 103
@@ -6796,14 +6810,14 @@ State 334
     simple_literal      go to state 148
 
 
-State 335
-
-  267 map_associates: map_associates ',' map_associate .
-
-    $default  reduce using rule 267 (map_associates)
-
-
 State 336
+
+  268 map_associates: map_associates ',' map_associate .
+
+    $default  reduce using rule 268 (map_associates)
+
+
+State 337
 
   155 sub_expression: '(' binary_expression . ')'
   157 postfix_expression: binary_expression . '[' expression ']'
@@ -6853,17 +6867,17 @@ State 336
     '%'            shift, and go to state 202
     '['            shift, and go to state 203
     '.'            shift, and go to state 204
-    ')'            shift, and go to state 378
-
-
-State 337
-
-  249 ternary_expression: sub_expression $@27 '?' sub_expression $@28 . ':' $@29 sub_expression
-
-    ':'  shift, and go to state 379
+    ')'            shift, and go to state 379
 
 
 State 338
+
+  249 ternary_expression: sub_expression $@27 '?' sub_expression $@28 . ':' $@29 sub_expression
+
+    ':'  shift, and go to state 380
+
+
+State 339
 
   140 range_increment: T_DOTDOT . binary_expression
 
@@ -6894,7 +6908,7 @@ State 338
     unary_expression           go to state 130
     sub_expression             go to state 131
     postfix_expression         go to state 132
-    binary_expression          go to state 380
+    binary_expression          go to state 381
     logical_expression         go to state 134
     bit_expression             go to state 135
     relational_expression      go to state 136
@@ -6917,101 +6931,101 @@ State 338
     simple_literal             go to state 148
 
 
-State 339
+State 340
 
   138 range_expression: binary_expression T_DOTDOT binary_expression $@14 range_increment .
 
     $default  reduce using rule 138 (range_expression)
 
 
-State 340
-
-  259 call_expression: function_id_or_pointer '(' @32 parameter_list closing_paren .
-
-    $default  reduce using rule 259 (call_expression)
-
-
 State 341
+
+  260 call_expression: function_id_or_pointer '(' @32 parameter_list closing_paren .
+
+    $default  reduce using rule 260 (call_expression)
+
+
+State 342
 
    74 optional_description: T_STRING .
 
     $default  reduce using rule 74 (optional_description)
 
 
-State 342
+State 343
 
    69 macrostart: macro_type macro_declaration '(' argument_list ')' optional_description .
 
     $default  reduce using rule 69 (macrostart)
 
 
-State 343
+State 344
 
    78 non_empty_arguments: non_empty_arguments ',' argument_declaration .
 
     $default  reduce using rule 78 (non_empty_arguments)
 
 
-State 344
+State 345
 
   120 statement: error ';' .
 
     $default  reduce using rule 120 (statement)
 
 
-State 345
+State 346
 
   233 for_clause: error .
 
     $default  reduce using rule 233 (for_clause)
 
 
-State 346
+State 347
 
   227 for_to_clause: '(' . opt_for_initializer $@19 ';' binary_expression ';' $@20 for_increment $@21 ')'
   236 in_clause: '(' . in_clause_begin ':' expression ')'
 
     T_TYPE_IDENTIFIER  shift, and go to state 38
-    T_VARIABLE         shift, and go to state 381
+    T_VARIABLE         shift, and go to state 382
 
     $default  reduce using rule 228 (opt_for_initializer)
 
-    opt_for_initializer  go to state 382
-    in_clause_begin      go to state 383
-    type_name            go to state 384
+    opt_for_initializer  go to state 383
+    in_clause_begin      go to state 384
+    type_name            go to state 385
 
 
-State 347
+State 348
 
   231 for_clause: for_to_clause .
 
     $default  reduce using rule 231 (for_clause)
 
 
-State 348
+State 349
 
   221 for_loop_expression: T_FOR for_clause . $@18 local_block
 
     $default  reduce using rule 220 ($@18)
 
-    $@18  go to state 385
+    $@18  go to state 386
 
 
-State 349
+State 350
 
   232 for_clause: in_clause .
 
     $default  reduce using rule 232 (for_clause)
 
 
-State 350
+State 351
 
   216 label: T_IDENT ':' .
 
     $default  reduce using rule 216 (label)
 
 
-State 351
+State 352
 
   194 condition: '(' . binary_expression ')'
   195          | '(' . binary_expression
@@ -7043,7 +7057,7 @@ State 351
     unary_expression           go to state 130
     sub_expression             go to state 131
     postfix_expression         go to state 132
-    binary_expression          go to state 386
+    binary_expression          go to state 387
     logical_expression         go to state 134
     bit_expression             go to state 135
     relational_expression      go to state 136
@@ -7066,32 +7080,32 @@ State 351
     simple_literal             go to state 148
 
 
-State 352
+State 353
 
   245 if_expression: T_IF condition . $@25 local_block $@26 else_clause
 
     $default  reduce using rule 243 ($@25)
 
-    $@25  go to state 387
-
-
-State 353
-
-  239 while_expression: T_WHILE $@23 . condition $@24 local_block
-
-    '('  shift, and go to state 351
-
-    condition  go to state 388
+    $@25  go to state 388
 
 
 State 354
+
+  239 while_expression: T_WHILE $@23 . condition $@24 local_block
+
+    '('  shift, and go to state 352
+
+    condition  go to state 389
+
+
+State 355
 
   217 goto_expression: T_GOTO T_IDENT .
 
     $default  reduce using rule 217 (goto_expression)
 
 
-State 355
+State 356
 
   219 switch_expression: T_SWITCH '(' . expression ')' $@17 '{' case_clauses '}'
 
@@ -7116,7 +7130,7 @@ State 355
     '('                      shift, and go to state 123
 
     variable_reference         go to state 124
-    expression                 go to state 389
+    expression                 go to state 390
     range_expression           go to state 126
     simple_term                go to state 127
     constructor_expression     go to state 128
@@ -7147,111 +7161,111 @@ State 355
     simple_literal             go to state 148
 
 
-State 356
+State 357
 
   207 opt_num: T_NUM .
 
     $default  reduce using rule 207 (opt_num)
 
 
-State 357
-
-  202 break: T_BREAK opt_num . ';'
-
-    ';'  shift, and go to state 390
-
-
 State 358
 
-  203 continue: T_CONTINUE opt_num . ';'
+  202 break: T_BREAK opt_num . ';'
 
     ';'  shift, and go to state 391
 
 
 State 359
 
+  203 continue: T_CONTINUE opt_num . ';'
+
+    ';'  shift, and go to state 392
+
+
+State 360
+
   204 return_expression: T_RETURN ';' .
 
     $default  reduce using rule 204 (return_expression)
 
 
-State 360
+State 361
 
   205 return_expression: T_RETURN expression . ';'
 
-    ';'  shift, and go to state 392
+    ';'  shift, and go to state 393
 
 
-State 361
+State 362
 
   142 minusminus_plusplus: T_PLUSPLUS .
 
     $default  reduce using rule 142 (minusminus_plusplus)
 
 
-State 362
+State 363
 
   141 minusminus_plusplus: T_MINUSMINUS .
 
     $default  reduce using rule 141 (minusminus_plusplus)
 
 
-State 363
+State 364
 
   127 shorthand_assignment: variable_reference @13 . shorthand_assignment_operator expression
 
-    T_SH_ASSIGN_PLUS   shift, and go to state 393
-    T_SH_ASSIGN_MINUS  shift, and go to state 394
-    T_SH_ASSIGN_MULT   shift, and go to state 395
-    T_SH_ASSIGN_DIV    shift, and go to state 396
-    T_SH_ASSIGN_MOD    shift, and go to state 397
+    T_SH_ASSIGN_PLUS   shift, and go to state 394
+    T_SH_ASSIGN_MINUS  shift, and go to state 395
+    T_SH_ASSIGN_MULT   shift, and go to state 396
+    T_SH_ASSIGN_DIV    shift, and go to state 397
+    T_SH_ASSIGN_MOD    shift, and go to state 398
 
-    shorthand_assignment_operator  go to state 398
+    shorthand_assignment_operator  go to state 399
 
 
-State 364
+State 365
 
   121 assignment: variable_reference assignment_expression .
 
     $default  reduce using rule 121 (assignment)
 
 
-State 365
+State 366
 
   143 increment_expression: variable_reference minusminus_plusplus .
 
     $default  reduce using rule 143 (increment_expression)
 
 
-State 366
+State 367
 
   104 var_decls: var_decls var_decl ';' .
 
     $default  reduce using rule 104 (var_decls)
 
 
-State 367
+State 368
 
   119 statement: var_decl .
 
     $default  reduce using rule 119 (statement)
 
 
-State 368
+State 369
 
   254 stmntlist: statement stmntlist .
 
     $default  reduce using rule 254 (stmntlist)
 
 
-State 369
+State 370
 
   107 statement: assignment ';' .
 
     $default  reduce using rule 107 (statement)
 
 
-State 370
+State 371
 
   124 assignment: assignment_target '[' . binary_expression ']' assignment_expression
 
@@ -7282,7 +7296,7 @@ State 370
     unary_expression           go to state 130
     sub_expression             go to state 131
     postfix_expression         go to state 132
-    binary_expression          go to state 399
+    binary_expression          go to state 400
     logical_expression         go to state 134
     bit_expression             go to state 135
     relational_expression      go to state 136
@@ -7305,72 +7319,72 @@ State 370
     simple_literal             go to state 148
 
 
-State 371
+State 372
 
   123 assignment: assignment_target '.' . T_IDENT $@12 assignment_expression
 
-    T_IDENT  shift, and go to state 400
+    T_IDENT  shift, and go to state 401
 
 
-State 372
+State 373
 
   117 statement: increment_expression ';' .
 
     $default  reduce using rule 117 (statement)
 
 
-State 373
+State 374
 
   115 statement: goto_expression ';' .
 
     $default  reduce using rule 115 (statement)
 
 
-State 374
+State 375
 
   242 block: '{' var_decls stmntlist '}' .
 
     $default  reduce using rule 242 (block)
 
 
-State 375
+State 376
 
   106 statement: call_expression ';' .
 
     $default  reduce using rule 106 (statement)
 
 
-State 376
+State 377
 
   199 primary_expression: T_IDENT .
 
     $default  reduce using rule 199 (primary_expression)
 
 
-State 377
-
-  269 map_associate: T_STRING ':' @35 primary_expression .
-
-    $default  reduce using rule 269 (map_associate)
-
-
 State 378
+
+  270 map_associate: T_STRING ':' @35 primary_expression .
+
+    $default  reduce using rule 270 (map_associate)
+
+
+State 379
 
   155 sub_expression: '(' binary_expression ')' .
 
     $default  reduce using rule 155 (sub_expression)
 
 
-State 379
+State 380
 
   249 ternary_expression: sub_expression $@27 '?' sub_expression $@28 ':' . $@29 sub_expression
 
     $default  reduce using rule 248 ($@29)
 
-    $@29  go to state 401
+    $@29  go to state 402
 
 
-State 380
+State 381
 
   140 range_increment: T_DOTDOT binary_expression .
   157 postfix_expression: binary_expression . '[' expression ']'
@@ -7400,30 +7414,30 @@ State 380
     $default  reduce using rule 140 (range_increment)
 
 
-State 381
+State 382
 
   235 in_clause_begin: T_VARIABLE .
 
     $default  reduce using rule 235 (in_clause_begin)
 
 
-State 382
+State 383
 
   227 for_to_clause: '(' opt_for_initializer . $@19 ';' binary_expression ';' $@20 for_increment $@21 ')'
 
     $default  reduce using rule 224 ($@19)
 
-    $@19  go to state 402
-
-
-State 383
-
-  236 in_clause: '(' in_clause_begin . ':' expression ')'
-
-    ':'  shift, and go to state 403
+    $@19  go to state 403
 
 
 State 384
+
+  236 in_clause: '(' in_clause_begin . ':' expression ')'
+
+    ':'  shift, and go to state 404
+
+
+State 385
 
   230 opt_for_initializer: type_name . variable_identifier $@22 assignment_expression
   234 in_clause_begin: type_name . variable_identifier
@@ -7433,10 +7447,10 @@ State 384
     T_STRING    shift, and go to state 55
     T_VARIABLE  shift, and go to state 56
 
-    variable_identifier  go to state 404
+    variable_identifier  go to state 405
 
 
-State 385
+State 386
 
   221 for_loop_expression: T_FOR for_clause $@18 . local_block
 
@@ -7456,11 +7470,11 @@ State 385
     '*'                shift, and go to state 120
     '['                shift, and go to state 121
     ';'                shift, and go to state 310
-    '{'                shift, and go to state 405
+    '{'                shift, and go to state 406
 
     variable_reference      go to state 312
-    var_decl                go to state 367
-    statement               go to state 406
+    var_decl                go to state 368
+    statement               go to state 407
     assignment              go to state 315
     shorthand_assignment    go to state 316
     assignment_target       go to state 317
@@ -7473,7 +7487,7 @@ State 385
     switch_expression       go to state 324
     for_loop_expression     go to state 325
     while_expression        go to state 326
-    local_block             go to state 407
+    local_block             go to state 408
     block                   go to state 327
     if_expression           go to state 328
     call_expression         go to state 330
@@ -7483,7 +7497,7 @@ State 385
     type_name               go to state 40
 
 
-State 386
+State 387
 
   157 postfix_expression: binary_expression . '[' expression ']'
   158                   | binary_expression . '.' T_IDENT
@@ -7534,14 +7548,14 @@ State 386
     '%'            shift, and go to state 202
     '['            shift, and go to state 203
     '.'            shift, and go to state 204
-    ')'            shift, and go to state 408
+    ')'            shift, and go to state 409
 
     '*'       [reduce using rule 195 (condition)]
     '['       [reduce using rule 195 (condition)]
     $default  reduce using rule 195 (condition)
 
 
-State 387
+State 388
 
   245 if_expression: T_IF condition $@25 . local_block $@26 else_clause
 
@@ -7561,11 +7575,11 @@ State 387
     '*'                shift, and go to state 120
     '['                shift, and go to state 121
     ';'                shift, and go to state 310
-    '{'                shift, and go to state 405
+    '{'                shift, and go to state 406
 
     variable_reference      go to state 312
-    var_decl                go to state 367
-    statement               go to state 406
+    var_decl                go to state 368
+    statement               go to state 407
     assignment              go to state 315
     shorthand_assignment    go to state 316
     assignment_target       go to state 317
@@ -7578,7 +7592,7 @@ State 387
     switch_expression       go to state 324
     for_loop_expression     go to state 325
     while_expression        go to state 326
-    local_block             go to state 409
+    local_block             go to state 410
     block                   go to state 327
     if_expression           go to state 328
     call_expression         go to state 330
@@ -7588,79 +7602,79 @@ State 387
     type_name               go to state 40
 
 
-State 388
+State 389
 
   239 while_expression: T_WHILE $@23 condition . $@24 local_block
 
     $default  reduce using rule 238 ($@24)
 
-    $@24  go to state 410
-
-
-State 389
-
-  219 switch_expression: T_SWITCH '(' expression . ')' $@17 '{' case_clauses '}'
-
-    ')'  shift, and go to state 411
+    $@24  go to state 411
 
 
 State 390
+
+  219 switch_expression: T_SWITCH '(' expression . ')' $@17 '{' case_clauses '}'
+
+    ')'  shift, and go to state 412
+
+
+State 391
 
   202 break: T_BREAK opt_num ';' .
 
     $default  reduce using rule 202 (break)
 
 
-State 391
+State 392
 
   203 continue: T_CONTINUE opt_num ';' .
 
     $default  reduce using rule 203 (continue)
 
 
-State 392
+State 393
 
   205 return_expression: T_RETURN expression ';' .
 
     $default  reduce using rule 205 (return_expression)
 
 
-State 393
+State 394
 
   132 shorthand_assignment_operator: T_SH_ASSIGN_PLUS .
 
     $default  reduce using rule 132 (shorthand_assignment_operator)
 
 
-State 394
+State 395
 
   133 shorthand_assignment_operator: T_SH_ASSIGN_MINUS .
 
     $default  reduce using rule 133 (shorthand_assignment_operator)
 
 
-State 395
+State 396
 
   129 shorthand_assignment_operator: T_SH_ASSIGN_MULT .
 
     $default  reduce using rule 129 (shorthand_assignment_operator)
 
 
-State 396
+State 397
 
   130 shorthand_assignment_operator: T_SH_ASSIGN_DIV .
 
     $default  reduce using rule 130 (shorthand_assignment_operator)
 
 
-State 397
+State 398
 
   131 shorthand_assignment_operator: T_SH_ASSIGN_MOD .
 
     $default  reduce using rule 131 (shorthand_assignment_operator)
 
 
-State 398
+State 399
 
   127 shorthand_assignment: variable_reference @13 shorthand_assignment_operator . expression
 
@@ -7685,7 +7699,7 @@ State 398
     '('                      shift, and go to state 123
 
     variable_reference         go to state 124
-    expression                 go to state 412
+    expression                 go to state 413
     range_expression           go to state 126
     simple_term                go to state 127
     constructor_expression     go to state 128
@@ -7716,7 +7730,7 @@ State 398
     simple_literal             go to state 148
 
 
-State 399
+State 400
 
   124 assignment: assignment_target '[' binary_expression . ']' assignment_expression
   157 postfix_expression: binary_expression . '[' expression ']'
@@ -7766,19 +7780,19 @@ State 399
     '%'            shift, and go to state 202
     '['            shift, and go to state 203
     '.'            shift, and go to state 204
-    ']'            shift, and go to state 413
+    ']'            shift, and go to state 414
 
 
-State 400
+State 401
 
   123 assignment: assignment_target '.' T_IDENT . $@12 assignment_expression
 
     $default  reduce using rule 122 ($@12)
 
-    $@12  go to state 414
+    $@12  go to state 415
 
 
-State 401
+State 402
 
   249 ternary_expression: sub_expression $@27 '?' sub_expression $@28 ':' $@29 . sub_expression
 
@@ -7800,7 +7814,7 @@ State 401
 
     simple_term             go to state 283
     constructor_expression  go to state 128
-    sub_expression          go to state 415
+    sub_expression          go to state 416
     primary_expression      go to state 141
     string                  go to state 142
     call_expression         go to state 144
@@ -7815,14 +7829,14 @@ State 401
     simple_literal          go to state 148
 
 
-State 402
+State 403
 
   227 for_to_clause: '(' opt_for_initializer $@19 . ';' binary_expression ';' $@20 for_increment $@21 ')'
 
-    ';'  shift, and go to state 416
+    ';'  shift, and go to state 417
 
 
-State 403
+State 404
 
   236 in_clause: '(' in_clause_begin ':' . expression ')'
 
@@ -7847,7 +7861,7 @@ State 403
     '('                      shift, and go to state 123
 
     variable_reference         go to state 124
-    expression                 go to state 417
+    expression                 go to state 418
     range_expression           go to state 126
     simple_term                go to state 127
     constructor_expression     go to state 128
@@ -7878,7 +7892,7 @@ State 403
     simple_literal             go to state 148
 
 
-State 404
+State 405
 
   230 opt_for_initializer: type_name variable_identifier . $@22 assignment_expression
   234 in_clause_begin: type_name variable_identifier .
@@ -7886,14 +7900,14 @@ State 404
     ':'       reduce using rule 234 (in_clause_begin)
     $default  reduce using rule 229 ($@22)
 
-    $@22  go to state 418
+    $@22  go to state 419
 
 
-State 405
+State 406
 
   241 local_block: '{' . stmntlist '}'
   242 block: '{' . var_decls stmntlist '}'
-  265 map_constructor: '{' . @34 map_associates '}'
+  266 map_constructor: '{' . @34 map_associates '}'
 
     error              shift, and go to state 300
     T_FOR              shift, and go to state 301
@@ -7917,7 +7931,7 @@ State 405
     T_FOR              [reduce using rule 103 (var_decls)]
     T_TYPE_IDENTIFIER  [reduce using rule 103 (var_decls)]
     T_IDENT            [reduce using rule 103 (var_decls)]
-    T_STRING           reduce using rule 264 (@34)
+    T_STRING           reduce using rule 265 (@34)
     T_FUNC             [reduce using rule 103 (var_decls)]
     T_IF               [reduce using rule 103 (var_decls)]
     T_WHILE            [reduce using rule 103 (var_decls)]
@@ -7935,7 +7949,7 @@ State 405
     '}'                [reduce using rule 253 (stmntlist)]
 
     variable_reference      go to state 312
-    var_decl                go to state 367
+    var_decl                go to state 368
     var_decls               go to state 271
     statement               go to state 314
     assignment              go to state 315
@@ -7952,7 +7966,7 @@ State 405
     while_expression        go to state 326
     block                   go to state 327
     if_expression           go to state 328
-    stmntlist               go to state 419
+    stmntlist               go to state 420
     call_expression         go to state 330
     array_constructor       go to state 145
     map_constructor         go to state 146
@@ -7961,37 +7975,37 @@ State 405
     type_name               go to state 40
 
 
-State 406
+State 407
 
   240 local_block: statement .
 
     $default  reduce using rule 240 (local_block)
 
 
-State 407
+State 408
 
   221 for_loop_expression: T_FOR for_clause $@18 local_block .
 
     $default  reduce using rule 221 (for_loop_expression)
 
 
-State 408
+State 409
 
   194 condition: '(' binary_expression ')' .
 
     $default  reduce using rule 194 (condition)
 
 
-State 409
+State 410
 
   245 if_expression: T_IF condition $@25 local_block . $@26 else_clause
 
     $default  reduce using rule 244 ($@26)
 
-    $@26  go to state 420
+    $@26  go to state 421
 
 
-State 410
+State 411
 
   239 while_expression: T_WHILE $@23 condition $@24 . local_block
 
@@ -8011,11 +8025,11 @@ State 410
     '*'                shift, and go to state 120
     '['                shift, and go to state 121
     ';'                shift, and go to state 310
-    '{'                shift, and go to state 405
+    '{'                shift, and go to state 406
 
     variable_reference      go to state 312
-    var_decl                go to state 367
-    statement               go to state 406
+    var_decl                go to state 368
+    statement               go to state 407
     assignment              go to state 315
     shorthand_assignment    go to state 316
     assignment_target       go to state 317
@@ -8028,7 +8042,7 @@ State 410
     switch_expression       go to state 324
     for_loop_expression     go to state 325
     while_expression        go to state 326
-    local_block             go to state 421
+    local_block             go to state 422
     block                   go to state 327
     if_expression           go to state 328
     call_expression         go to state 330
@@ -8038,34 +8052,25 @@ State 410
     type_name               go to state 40
 
 
-State 411
+State 412
 
   219 switch_expression: T_SWITCH '(' expression ')' . $@17 '{' case_clauses '}'
 
     $default  reduce using rule 218 ($@17)
 
-    $@17  go to state 422
+    $@17  go to state 423
 
 
-State 412
+State 413
 
   127 shorthand_assignment: variable_reference @13 shorthand_assignment_operator expression .
 
     $default  reduce using rule 127 (shorthand_assignment)
 
 
-State 413
-
-  124 assignment: assignment_target '[' binary_expression ']' . assignment_expression
-
-    T_ASSIGN  shift, and go to state 79
-
-    assignment_expression  go to state 423
-
-
 State 414
 
-  123 assignment: assignment_target '.' T_IDENT $@12 . assignment_expression
+  124 assignment: assignment_target '[' binary_expression ']' . assignment_expression
 
     T_ASSIGN  shift, and go to state 79
 
@@ -8074,12 +8079,21 @@ State 414
 
 State 415
 
+  123 assignment: assignment_target '.' T_IDENT $@12 . assignment_expression
+
+    T_ASSIGN  shift, and go to state 79
+
+    assignment_expression  go to state 425
+
+
+State 416
+
   249 ternary_expression: sub_expression $@27 '?' sub_expression $@28 ':' $@29 sub_expression .
 
     $default  reduce using rule 249 (ternary_expression)
 
 
-State 416
+State 417
 
   227 for_to_clause: '(' opt_for_initializer $@19 ';' . binary_expression ';' $@20 for_increment $@21 ')'
 
@@ -8110,7 +8124,7 @@ State 416
     unary_expression           go to state 130
     sub_expression             go to state 131
     postfix_expression         go to state 132
-    binary_expression          go to state 425
+    binary_expression          go to state 426
     logical_expression         go to state 134
     bit_expression             go to state 135
     relational_expression      go to state 136
@@ -8133,70 +8147,70 @@ State 416
     simple_literal             go to state 148
 
 
-State 417
+State 418
 
   236 in_clause: '(' in_clause_begin ':' expression . ')'
 
-    ')'  shift, and go to state 426
+    ')'  shift, and go to state 427
 
 
-State 418
+State 419
 
   230 opt_for_initializer: type_name variable_identifier $@22 . assignment_expression
 
     T_ASSIGN  shift, and go to state 79
 
-    assignment_expression  go to state 427
-
-
-State 419
-
-  241 local_block: '{' stmntlist . '}'
-
-    '}'  shift, and go to state 428
+    assignment_expression  go to state 428
 
 
 State 420
 
+  241 local_block: '{' stmntlist . '}'
+
+    '}'  shift, and go to state 429
+
+
+State 421
+
   245 if_expression: T_IF condition $@25 local_block $@26 . else_clause
 
-    T_ELSE  shift, and go to state 429
+    T_ELSE  shift, and go to state 430
 
     T_ELSE    [reduce using rule 250 (else_clause)]
     $default  reduce using rule 250 (else_clause)
 
-    else_clause  go to state 430
+    else_clause  go to state 431
 
 
-State 421
+State 422
 
   239 while_expression: T_WHILE $@23 condition $@24 local_block .
 
     $default  reduce using rule 239 (while_expression)
 
 
-State 422
+State 423
 
   219 switch_expression: T_SWITCH '(' expression ')' $@17 . '{' case_clauses '}'
 
-    '{'  shift, and go to state 431
+    '{'  shift, and go to state 432
 
 
-State 423
+State 424
 
   124 assignment: assignment_target '[' binary_expression ']' assignment_expression .
 
     $default  reduce using rule 124 (assignment)
 
 
-State 424
+State 425
 
   123 assignment: assignment_target '.' T_IDENT $@12 assignment_expression .
 
     $default  reduce using rule 123 (assignment)
 
 
-State 425
+State 426
 
   157 postfix_expression: binary_expression . '[' expression ']'
   158                   | binary_expression . '.' T_IDENT
@@ -8246,70 +8260,70 @@ State 425
     '%'            shift, and go to state 202
     '['            shift, and go to state 203
     '.'            shift, and go to state 204
-    ';'            shift, and go to state 432
+    ';'            shift, and go to state 433
 
 
-State 426
+State 427
 
   236 in_clause: '(' in_clause_begin ':' expression ')' .
 
     $default  reduce using rule 236 (in_clause)
 
 
-State 427
+State 428
 
   230 opt_for_initializer: type_name variable_identifier $@22 assignment_expression .
 
     $default  reduce using rule 230 (opt_for_initializer)
 
 
-State 428
+State 429
 
   241 local_block: '{' stmntlist '}' .
 
     $default  reduce using rule 241 (local_block)
 
 
-State 429
+State 430
 
   252 else_clause: T_ELSE . $@30 local_block
 
     $default  reduce using rule 251 ($@30)
 
-    $@30  go to state 433
+    $@30  go to state 434
 
 
-State 430
+State 431
 
   245 if_expression: T_IF condition $@25 local_block $@26 else_clause .
 
     $default  reduce using rule 245 (if_expression)
 
 
-State 431
+State 432
 
   219 switch_expression: T_SWITCH '(' expression ')' $@17 '{' . case_clauses '}'
 
-    T_CASE     shift, and go to state 434
-    T_DEFAULT  shift, and go to state 435
+    T_CASE     shift, and go to state 435
+    T_DEFAULT  shift, and go to state 436
 
     $default  reduce using rule 208 (case_clauses)
 
-    case_clauses   go to state 436
-    case_clause    go to state 437
-    case_selector  go to state 438
+    case_clauses   go to state 437
+    case_clause    go to state 438
+    case_selector  go to state 439
 
 
-State 432
+State 433
 
   227 for_to_clause: '(' opt_for_initializer $@19 ';' binary_expression ';' . $@20 for_increment $@21 ')'
 
     $default  reduce using rule 225 ($@20)
 
-    $@20  go to state 439
+    $@20  go to state 440
 
 
-State 433
+State 434
 
   252 else_clause: T_ELSE $@30 . local_block
 
@@ -8329,11 +8343,11 @@ State 433
     '*'                shift, and go to state 120
     '['                shift, and go to state 121
     ';'                shift, and go to state 310
-    '{'                shift, and go to state 405
+    '{'                shift, and go to state 406
 
     variable_reference      go to state 312
-    var_decl                go to state 367
-    statement               go to state 406
+    var_decl                go to state 368
+    statement               go to state 407
     assignment              go to state 315
     shorthand_assignment    go to state 316
     assignment_target       go to state 317
@@ -8346,7 +8360,7 @@ State 433
     switch_expression       go to state 324
     for_loop_expression     go to state 325
     while_expression        go to state 326
-    local_block             go to state 440
+    local_block             go to state 441
     block                   go to state 327
     if_expression           go to state 328
     call_expression         go to state 330
@@ -8356,46 +8370,46 @@ State 433
     type_name               go to state 40
 
 
-State 434
+State 435
 
   211 case_selector: T_CASE . case_condition ':'
 
-    T_NUM     shift, and go to state 441
-    T_STRING  shift, and go to state 442
+    T_NUM     shift, and go to state 442
+    T_STRING  shift, and go to state 443
 
-    case_condition   go to state 443
-    integer_literal  go to state 444
-
-
-State 435
-
-  212 case_selector: T_DEFAULT . ':'
-
-    ':'  shift, and go to state 445
+    case_condition   go to state 444
+    integer_literal  go to state 445
 
 
 State 436
 
-  219 switch_expression: T_SWITCH '(' expression ')' $@17 '{' case_clauses . '}'
+  212 case_selector: T_DEFAULT . ':'
 
-    '}'  shift, and go to state 446
+    ':'  shift, and go to state 446
 
 
 State 437
 
-  209 case_clauses: case_clause . case_clauses
+  219 switch_expression: T_SWITCH '(' expression ')' $@17 '{' case_clauses . '}'
 
-    T_CASE     shift, and go to state 434
-    T_DEFAULT  shift, and go to state 435
-
-    $default  reduce using rule 208 (case_clauses)
-
-    case_clauses   go to state 447
-    case_clause    go to state 437
-    case_selector  go to state 438
+    '}'  shift, and go to state 447
 
 
 State 438
+
+  209 case_clauses: case_clause . case_clauses
+
+    T_CASE     shift, and go to state 435
+    T_DEFAULT  shift, and go to state 436
+
+    $default  reduce using rule 208 (case_clauses)
+
+    case_clauses   go to state 448
+    case_clause    go to state 438
+    case_selector  go to state 439
+
+
+State 439
 
   210 case_clause: case_selector . stmntlist
 
@@ -8422,7 +8436,7 @@ State 438
     '}'        reduce using rule 253 (stmntlist)
 
     variable_reference      go to state 312
-    var_decl                go to state 367
+    var_decl                go to state 368
     statement               go to state 314
     assignment              go to state 315
     shorthand_assignment    go to state 316
@@ -8438,7 +8452,7 @@ State 438
     while_expression        go to state 326
     block                   go to state 327
     if_expression           go to state 328
-    stmntlist               go to state 448
+    stmntlist               go to state 449
     call_expression         go to state 330
     array_constructor       go to state 145
     map_constructor         go to state 146
@@ -8446,151 +8460,151 @@ State 438
     type_name               go to state 40
 
 
-State 439
+State 440
 
   227 for_to_clause: '(' opt_for_initializer $@19 ';' binary_expression ';' $@20 . for_increment $@21 ')'
 
     T_IDENT     shift, and go to state 171
     T_VARIABLE  shift, and go to state 172
 
-    variable_reference    go to state 449
-    shorthand_assignment  go to state 450
-    increment_expression  go to state 451
-    for_increment         go to state 452
+    variable_reference    go to state 450
+    shorthand_assignment  go to state 451
+    increment_expression  go to state 452
+    for_increment         go to state 453
 
 
-State 440
+State 441
 
   252 else_clause: T_ELSE $@30 local_block .
 
     $default  reduce using rule 252 (else_clause)
 
 
-State 441
+State 442
 
   215 case_condition: T_NUM . T_DOTDOT T_NUM
-  282 integer_literal: T_NUM .
+  283 integer_literal: T_NUM .
 
-    T_DOTDOT  shift, and go to state 453
+    T_DOTDOT  shift, and go to state 454
 
-    $default  reduce using rule 282 (integer_literal)
+    $default  reduce using rule 283 (integer_literal)
 
 
-State 442
+State 443
 
   214 case_condition: T_STRING .
 
     $default  reduce using rule 214 (case_condition)
 
 
-State 443
+State 444
 
   211 case_selector: T_CASE case_condition . ':'
 
-    ':'  shift, and go to state 454
+    ':'  shift, and go to state 455
 
 
-State 444
+State 445
 
   213 case_condition: integer_literal .
 
     $default  reduce using rule 213 (case_condition)
 
 
-State 445
+State 446
 
   212 case_selector: T_DEFAULT ':' .
 
     $default  reduce using rule 212 (case_selector)
 
 
-State 446
+State 447
 
   219 switch_expression: T_SWITCH '(' expression ')' $@17 '{' case_clauses '}' .
 
     $default  reduce using rule 219 (switch_expression)
 
 
-State 447
+State 448
 
   209 case_clauses: case_clause case_clauses .
 
     $default  reduce using rule 209 (case_clauses)
 
 
-State 448
+State 449
 
   210 case_clause: case_selector stmntlist .
 
     $default  reduce using rule 210 (case_clause)
 
 
-State 449
+State 450
 
   127 shorthand_assignment: variable_reference . @13 shorthand_assignment_operator expression
   143 increment_expression: variable_reference . minusminus_plusplus
 
-    T_PLUSPLUS    shift, and go to state 361
-    T_MINUSMINUS  shift, and go to state 362
+    T_PLUSPLUS    shift, and go to state 362
+    T_MINUSMINUS  shift, and go to state 363
 
     $default  reduce using rule 126 (@13)
 
-    @13                  go to state 363
-    minusminus_plusplus  go to state 365
+    @13                  go to state 364
+    minusminus_plusplus  go to state 366
 
 
-State 450
+State 451
 
   223 for_increment: shorthand_assignment .
 
     $default  reduce using rule 223 (for_increment)
 
 
-State 451
+State 452
 
   222 for_increment: increment_expression .
 
     $default  reduce using rule 222 (for_increment)
 
 
-State 452
+State 453
 
   227 for_to_clause: '(' opt_for_initializer $@19 ';' binary_expression ';' $@20 for_increment . $@21 ')'
 
     $default  reduce using rule 226 ($@21)
 
-    $@21  go to state 455
-
-
-State 453
-
-  215 case_condition: T_NUM T_DOTDOT . T_NUM
-
-    T_NUM  shift, and go to state 456
+    $@21  go to state 456
 
 
 State 454
+
+  215 case_condition: T_NUM T_DOTDOT . T_NUM
+
+    T_NUM  shift, and go to state 457
+
+
+State 455
 
   211 case_selector: T_CASE case_condition ':' .
 
     $default  reduce using rule 211 (case_selector)
 
 
-State 455
+State 456
 
   227 for_to_clause: '(' opt_for_initializer $@19 ';' binary_expression ';' $@20 for_increment $@21 . ')'
 
-    ')'  shift, and go to state 457
+    ')'  shift, and go to state 458
 
 
-State 456
+State 457
 
   215 case_condition: T_NUM T_DOTDOT T_NUM .
 
     $default  reduce using rule 215 (case_condition)
 
 
-State 457
+State 458
 
   227 for_to_clause: '(' opt_for_initializer $@19 ';' binary_expression ';' $@20 for_increment $@21 ')' .
 

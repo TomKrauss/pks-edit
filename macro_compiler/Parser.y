@@ -1090,6 +1090,7 @@ string:		T_STRING {	$$.ident = $1.ident; }
 					freeident(&$2.ident);
 				} else {
 					yyerror("String too long: buffer overflow");
+					freeident(&$1.ident);
 					$$.ident = $2.ident;
 				}
 			}
@@ -1309,6 +1310,10 @@ stmntlist:
 			| statement stmntlist
 
 closing_paren: ')'
+			| error {
+				yyerror("Missing closing parenthesis )");
+				yyerrok;
+			}
 
 call_expression: T_FUNC '(' {
 				// Native call
@@ -1317,9 +1322,15 @@ call_expression: T_FUNC '(' {
 				*_currentFunctionCallParamIndexP = 0;
 				$$.payload.funcp = $1.payload.funcp;
 			} parameter_list closing_paren {
+			     int nParams = *_currentFunctionCallParamIndexP;
 				_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, C_0FUNC,
 						(GENERIC_DATA){function_getIndexOfFunction($1.payload.funcp)}, 
-						*_currentFunctionCallParamIndexP);
+						nParams);
+                API_SIGNATURE signature = function_getSignature($1.payload.funcp);
+				if (signature.as_maxParameters < nParams || signature.as_minParameters > nParams) {
+					yyerror("Function %s expects between %d and %d parameters, but got %d.", 
+						((NATIVE_FUNCTION*)$1.payload.funcp)->nf_name, signature.as_minParameters, signature.as_maxParameters, nParams);
+				}
 				_currentFunctionCallParamIndexP--;
 				_currentNativeMethodCalled = 0;
 				PARAMETER_TYPE_DESCRIPTOR descriptor = function_getParameterTypeDescriptor($1.payload.funcp, 0);

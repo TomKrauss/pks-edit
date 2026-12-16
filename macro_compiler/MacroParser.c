@@ -179,6 +179,33 @@ notfound:
 }
 
 /*
+ * Returns the signature of a native function.
+ */
+API_SIGNATURE function_getSignature(NATIVE_FUNCTION* ep) {
+	int minParams = 0;
+	int maxParams = 32767;
+	if (ep->nf_parameterDescriptors) {
+		for (int i = 1; i < ep->nf_parameterDescriptorCount; i++) {
+			PARAMETER_TYPE_DESCRIPTOR ptd = ep->nf_parameterDescriptors[i];
+			if (!ptd.pt_isOptional && !ptd.pt_isEllipsis) {
+				minParams++;
+			}
+			if (ptd.pt_isEllipsis) {
+				maxParams = 32767;
+				break;
+			}
+		}
+	}
+	return (API_SIGNATURE) {
+		.as_maxParameters = maxParams,
+		.as_minParameters = minParams,
+		.as_returnType = ep->nf_parameterDescriptors,
+		.as_numberOfArgumentDescriptors = ep->nf_parameterDescriptorCount,
+		.as_argumentDescriptors = ep->nf_parameterDescriptors+1
+	};
+}
+
+/*
  * Can be used to find out, whether a method is more tightly integrated with the macroC VM and works on PKS_VALUES directly.
  * Signature is: PKS_VALUE myMethod(EXECUTION_CONTEXT*pContext, PKS_VALUE* pValues, int nArguments)
  */
