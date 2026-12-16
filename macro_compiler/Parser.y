@@ -817,8 +817,6 @@ macro_definition: { init_macroDefinition(); }
 				parser_finalizeMacroDefinition(&$2);
 			} 
 
-block:		'{' var_decls stmntlist closing_brace
-
 var_decls:
 			| var_decls var_decl ';' 
 
@@ -896,7 +894,7 @@ expression: binary_expression {
 			}
 
 range_expression:
-			| binary_expression T_DOTDOT binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_RANGE}); } range_increment
+			binary_expression T_DOTDOT binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_RANGE}); } range_increment
 
 range_increment:
 			| T_DOTDOT binary_expression { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_RANGE}); }
@@ -983,24 +981,25 @@ binary_expression:
 				$$.ident.type = PKS_VT_BOOLEAN; 
 				YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NMATCH}); 
 			}
-			| binary_expression '&' binary_expression 	{ 
-				$$.ident.type = $1.ident.type;
-				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AND}); 
-			}
-			| binary_expression '|' binary_expression 	{ 
-				$$.ident.type = $1.ident.type; 
-				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_OR}); 
-			}
-			| binary_expression '^' binary_expression 	{ 
-				$$.ident.type = $1.ident.type; 
-				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_XOR}); 
-			}
+			| bit_expression { $$.ident.type = $1.ident.type; }
 			| multiplicative_expression { $$.ident.type = $1.ident.type; }
 			| additive_expression { $$.ident.type = $1.ident.type; }
 			| equality_expression { $$.ident.type = PKS_VT_BOOLEAN; }
 			| relational_expression { $$.ident.type = PKS_VT_BOOLEAN; }
 			| shift_expression { $$.ident.type = $1.ident.type; }
-			| binary_expression T_AND {
+			| logical_expression { $$.ident.type = PKS_VT_BOOLEAN; }
+			| '(' binary_expression ')'	{ $$.payload.v = $2.payload.v; $$.ident.type = $2.ident.type; }
+			| ternary_expression { 
+				$$.payload.v = $1.payload.v; 
+				$$.ident.type = $1.ident.type;
+			}
+			| variable_reference assignment_expression {
+				parser_emitAssignment(&$1.ident, $1.payload.heapIndex);
+				$$.ident.type = $1.ident.type;
+			}
+
+logical_expression:
+			binary_expression T_AND {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, andid, _shortcutJumpLevel,BRA_TOS_IF_FALSE);
 				$$.payload.num = _shortcutJumpLevel++;
 			} binary_expression { 
@@ -1014,14 +1013,19 @@ binary_expression:
 				$$.ident.type = PKS_VT_BOOLEAN; 
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, orid, (int)$3.payload.num);
 			}
-			| '(' binary_expression ')'	{ $$.payload.v = $2.payload.v; $$.ident.type = $2.ident.type; }
-			| ternary_expression { 
-				$$.payload.v = $1.payload.v; 
+
+bit_expression:
+			binary_expression '&' binary_expression 	{ 
 				$$.ident.type = $1.ident.type;
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AND}); 
 			}
-			| variable_reference assignment_expression {
-				parser_emitAssignment(&$1.ident, $1.payload.heapIndex);
-				$$.ident.type = $1.ident.type;
+			| binary_expression '|' binary_expression 	{ 
+				$$.ident.type = $1.ident.type; 
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_OR}); 
+			}
+			| binary_expression '^' binary_expression 	{ 
+				$$.ident.type = $1.ident.type; 
+				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_XOR}); 
 			}
 
 relational_expression:
@@ -1256,9 +1260,9 @@ while_expression:
 local_block: 
 		statement
 		|
-		'{' stmntlist closing_brace
+		'{' stmntlist '}'
 
-closing_brace: '}'
+block:		'{' var_decls stmntlist '}'
 
 if_expression:
 			T_IF condition {
@@ -1359,15 +1363,11 @@ map_constructor: '{' {
 		_currentFunctionCallParamIndexP++;
 		*_currentFunctionCallParamIndexP = 0;
 		$$.payload.funcp = &_functionTable[FUNC_CreateMap];
-	} optional_map_associates '}' {
+	} map_associates '}' {
 		_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
 			C_0FUNC,(GENERIC_DATA){FUNC_CreateMap}, *_currentFunctionCallParamIndexP);
 		_currentFunctionCallParamIndexP--;
 	}
-
-optional_map_associates:
-			|
-			map_associates
 
 map_associates:
 			map_associate
@@ -1442,11 +1442,6 @@ integer_literal: T_NUM {
 			$$.payload.v.type = PKS_VT_NUMBER; 
 			$$.payload.v.data.longValue  = $1.payload.num;
 		} 
-		| '-' T_NUM {
-			$$.payload.v.type = PKS_VT_NUMBER; 
-			$$.payload.v.data.longValue  = -$2.payload.num;
-		}
-
 
 character_literal: T_CHARACTER {
 				$$.ident.type = PKS_VT_CHAR; 
