@@ -542,9 +542,12 @@ int json_parse(const char* pszFilename, BOOL extensionSupported, void* pTargetOb
 
 /*
  * Generate a JSON possibly quoted string from a source string.
+ * @param pTarget the temporary array to quote the string into,
+ * @param pSource the source string to quote.
+ * @param pEnd the end of the target buffer.
  */
-static void json_quote(char* pTarget, const char* pSource) {
-	char* pEnd = pTarget + MAX_TOKEN_SIZE-2;
+void json_printString(char* pTarget, const char* pSource, const char* pEnd) {
+	pEnd -= 2;
 	*pTarget++ = '"';
 	while (pTarget < pEnd) {
 		char c = *pSource++;
@@ -632,7 +635,7 @@ static void json_marshalStringArray(FILE* fp, int indent, ARRAY_LIST* pValues) {
 			fprintf(fp, ",%s", _nl);
 		}
 		char* pszVal = arraylist_get(pValues, i);
-		json_quote(tokenContents, pszVal);
+		json_printString(tokenContents, pszVal, tokenContents + MAX_TOKEN_SIZE);
 		fprintf(fp, "%*c%s", indent, ' ', tokenContents);
 	}
 }
@@ -655,7 +658,7 @@ static int json_marshalNode(FILE* fp, int indent, void* pSourceObject, JSON_MAPP
 		if (!(*(char*)pSourceSlot)) {
 			return 0;
 		}
-		json_quote(tokenContents, pSourceSlot);
+		json_printString(tokenContents, pSourceSlot, tokenContents + MAX_TOKEN_SIZE);
 		break;
 	case RT_SHORT:
 		sprintf(tokenContents, "%d", (int)*((short*)pSourceSlot));
@@ -671,7 +674,7 @@ static int json_marshalNode(FILE* fp, int indent, void* pSourceObject, JSON_MAPP
 	case RT_ENUM: {
 		int nVal = *((int*)pSourceSlot);
 		if (nVal >= 0) {
-			json_quote(tokenContents, pRule->r_descriptor.r_t_enumNames[nVal]);
+			json_printString(tokenContents, pRule->r_descriptor.r_t_enumNames[nVal], tokenContents + MAX_TOKEN_SIZE);
 		}
 	}
 	break;
@@ -734,7 +737,7 @@ static int json_marshalNode(FILE* fp, int indent, void* pSourceObject, JSON_MAPP
 					return 0;
 				}
 			} else {
-				json_quote(tokenContents, b);
+				json_printString(tokenContents, b, tokenContents + MAX_TOKEN_SIZE);
 			}
 		}
 		break;

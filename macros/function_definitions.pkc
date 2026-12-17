@@ -34,6 +34,22 @@ typedef struct {
 
 } CARET;
 
+/*
+ * Represents a caret position in an editor.
+ */
+typedef struct {
+	/*
+	 * Whether the JSON string generated should be "pretty-printed" - should contain newlines and indents.
+	 */
+	boolean prettyPrint;
+	/*
+	 * The number of spaces to print for each indent level
+	 */
+	int indentSize;
+
+} JSON_ENCODING_OPTIONS;
+
+
 
 /*
  * Represents tuples of data contained in a HASHMAP, which can be retrieved
@@ -1816,4 +1832,15 @@ native int GetLastError();
  */
 @Method(name="RegisterType", signature="P")
 native int interpreter_registerType();
+
+/*
+ *  Encode a PKS Map object into a JSON string. One must pass a PKS Map object as the first argument. The second argument is optional and can be used to
+ * specify the indentation size for pretty printing.
+ * @param mapToEncode the map to encode
+ * @param options the optional options for encoding.
+ */
+@Method(name="JsonEncode", signature="P")
+native string macroc_jsonEncode(map mapToEncode, JSON_ENCODING_OPTIONS? options);
+
+
 

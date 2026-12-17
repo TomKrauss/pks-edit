@@ -1,0 +1,49 @@
+/*
+ * test_json.pkc
+ *
+ * Tests JSON encoding and decoding.
+ *
+ * author: Tom
+ * created: 2026
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ */
+
+
+namespace test_json;
+
+require "unittest";
+
+!
+
+/*
+ * Tests the JSON Encoding of Arrays and Maps.
+ */
+static void Test-JsonEncoding() {
+	map testMap = {
+		"hello": true,
+		"hello2": 1,
+		"hello3": 2.4
+	};
+
+	string result;
+	JSON_ENCODING_OPTIONS options;
+
+	options = new JSON_ENCODING_OPTIONS();
+	options.prettyPrint = true;
+	options.indentSize = 5;
+	result = JsonEncode(testMap, options);
+	AssertNotNull(result);
+	AssertTrue(IndexOf(result, "2.400") > 0, true);
+	AssertTrue(IndexOf(result, "\"hello\": true") > 0, true);
+	AssertTrue(IndexOf(result, "\"hello2\": 1") > 0, true);
+	testMap["nested"] = {
+		"x": 12345,
+		"y": true
+	};
+	options.prettyPrint = false;
+	result = JsonEncode(testMap, options);
+	AssertTrue(IndexOf(result, "12345") > 0, true);
+}

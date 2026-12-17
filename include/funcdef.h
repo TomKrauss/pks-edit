@@ -22,6 +22,7 @@ typedef struct tagPARAMETER_ENUM_VALUE {
 	const char* pev_name;
 	char*		pev_documentation;
 	long		pev_val;
+	PKS_VALUE_TYPE pev_elementType;
 } PARAMETER_ENUM_VALUE;
 
 typedef enum {

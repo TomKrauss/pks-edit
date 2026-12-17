@@ -106,7 +106,8 @@ typedef struct tagTYPE_CALLBACKS {
 typedef struct tagTYPE_PROPERTY_DESCRIPTOR {
 	const char*		tpd_name;
 	const char*		tpd_documentation;
-	PKS_VALUE_TYPE	tpd_type;
+	PKS_VALUE_TYPE	tpd_type;						// for historical reasons named tpd_type - is rather the index of the struct into the object memory
+	PKS_VALUE_TYPE	tpd_elementType;				// the real PKS value type of the struct member.
 } TYPE_PROPERTY_DESCRIPTOR;
 
 typedef struct tagPARAMETER_ENUM_VALUE PARAMETER_ENUM_VALUE;
@@ -157,10 +158,12 @@ typedef struct tagEXECUTION_CONTEXT EXECUTION_CONTEXT;
 typedef long long TYPED_OBJECT_POINTER;
 
 #define POINTER_MASK ~(0xFFULL << 56)
+#define TOP_DATA_FLOAT(p)				(float)(p & POINTER_MASK)/10000.0
 #define TOP_DATA_POINTER(p)				(OBJECT_DATA*)((long long)p & POINTER_MASK)
 #define TOP_IS_POINTER(p)				(((long long)p) >> 62)
 #define TOP_TYPE(p)						((((long long)p) >> 56) & 0x3F)
 #define MAKE_TYPED_OBJECT_POINTER(bIsPointer, sType, pPointer)	(((long long)bIsPointer<<62) | ((long long)sType << 56) | (((uintptr_t)pPointer) & POINTER_MASK))
+#define MAKE_TYPED_OBJECT_POINTER_FROM_DOUBLE(bDouble)	MAKE_TYPED_OBJECT_POINTER(0, PKS_VT_FLOAT, (long long)((float) bDouble * 10000.0))
 
 extern void decompile_printValue(char* pszBuf, size_t nMaxChars, PKS_VALUE v);
 
@@ -181,7 +184,12 @@ extern T_FINALIZER types_getFinalizer(PKS_VALUE_TYPE vType);
 /*
  * Returns the "type descriptor" for the named type.
  */
-PKS_TYPE_DESCRIPTOR* types_getTypeDescriptor(const char* pszTypeName);
+extern PKS_TYPE_DESCRIPTOR* types_getTypeDescriptor(const char* pszTypeName);
+
+/*
+ * Returns the "type descriptor" for the PKS value type or null of an unknown value type is passed.
+ */
+extern PKS_TYPE_DESCRIPTOR* types_getTypeDescriptorForType(PKS_VALUE_TYPE type);
 
 /*
  * Answer true, if the passed type exists.
@@ -546,6 +554,10 @@ extern TYPED_OBJECT_POINTER memory_getNestedObjectPointer(PKS_VALUE v, int nInde
  */
 extern int memory_setNestedObject(PKS_VALUE vTarget, int nIndex, PKS_VALUE vElement);
 
+/*
+ * Converts a TOP into a PKS_VALUE object for more simple processing.
+ */
+extern PKS_VALUE memory_asValue(TYPED_OBJECT_POINTER top);
 
 /* * Try to get rid of some allocated memory not referenced by the stack any more.
  * This method must be invoked with care and not in the middle of an operation
@@ -578,6 +590,13 @@ extern int memory_atPutObject(PKS_VALUE vTarget, PKS_VALUE vKey, PKS_VALUE vElem
  * Access an object by string key in a map.
  */
 extern PKS_VALUE memory_atObject(PKS_VALUE vTarget, PKS_VALUE vKey);
+
+/*
+ * Access the map from a map type PKS Value.
+ */
+#ifdef HASHMAP_H
+extern HASHMAP* memory_getMap(PKS_VALUE vTarget);
+#endif
 
 /*
  * Add one object to an array type object.
@@ -630,8 +649,10 @@ extern DEBUG_ACTION debugger_open(EXECUTION_CONTEXT* pContext, char* pszError);
 
 /*
  * Returns the index for a given types property name or -1, if that cannot be determined.
+ * The pProperty parameter receives the internal index of the property for memory-object access.
+ * The pType parameter receives the known element type.
  */
-extern int types_indexForProperty(PKS_VALUE_TYPE t, const char* pszPropertyName, PKS_VALUE_TYPE *tProperty);
+extern int types_indexForProperty(PKS_VALUE_TYPE t, const char* pszPropertyName, int* pProperty, PKS_VALUE_TYPE* pType);
 
 /*
  * Used for structured data types to define the number of instance variables.

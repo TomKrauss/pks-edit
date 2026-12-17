@@ -104,6 +104,14 @@ typedef struct tagJSON_MAPPING_RULE {
 extern int json_parse(const char* pszFilename, BOOL extensionSupported, void* pTargetObject, JSON_MAPPING_RULE* pRules);
 
 /*
+ * Generate a JSON possibly quoted string from a source string including the '"' characters.
+ * @param pTarget the temporary array to quote the string into,
+ * @param pSource the source string to quote.
+ * @param pEnd the end of the target buffer.
+ */
+extern void json_printString(char* pTarget, const char* pSource, const char* pEnd);
+
+/*
  * Convert a (CSS) color specification from the JSON file.
  */
 extern COLORREF json_convertColor(const char* pszString);

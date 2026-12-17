@@ -18,6 +18,7 @@ require "test1";
 require "test_assignment";
 require "test_expressions";
 require "test_ternary";
+require "test_json";
 
 !
 

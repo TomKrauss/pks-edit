@@ -455,8 +455,8 @@ static void Test-Maps() {
 	string s;
 	MAP_ENTRY entry = new MAP_ENTRY();
 
-	entry.key = 4711;
-	AssertEquals(4711, entry.key);
+	entry.key = "4711";
+	AssertEquals("4711", entry.key);
 	AssertEquals("4711: null", (string)entry);
 	AssertNull(entry.value);
 	AssertEquals(2, size(entry));

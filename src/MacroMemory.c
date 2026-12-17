@@ -223,7 +223,11 @@ static int memory_nextFreeSlot(OBJECT_MEMORY* pMemory) {
 		idx++;
 	}
 	int nNewCapacity = pMemory->om_capacity + (INITIAL_OT_SIZE/2);
-	pMemory->om_objects = realloc(pMemory->om_objects, nNewCapacity * sizeof(OBJECT_DATA*));
+	void *pNew = realloc(pMemory->om_objects, nNewCapacity * sizeof(OBJECT_DATA*));
+	if (pNew == NULL) {
+		return 0;
+	}
+	pMemory->om_objects = pNew;
 	for (int i = pMemory->om_capacity; i < nNewCapacity; i++) {
 		memory_assignSlot(pMemory, i, 0);
 	}
@@ -495,18 +499,25 @@ int memory_setNestedPointer(PKS_VALUE vTarget, int nIndex, TYPED_OBJECT_POINTER 
 	return 0;
 }
 
+static TYPED_OBJECT_POINTER memory_makeTop(PKS_VALUE vElement) {
+	if (vElement.pkv_type == PKS_VT_FLOAT) {
+		return MAKE_TYPED_OBJECT_POINTER_FROM_DOUBLE(vElement.pkv_data.doubleValue);
+	}
+	return MAKE_TYPED_OBJECT_POINTER(vElement.pkv_isPointer, vElement.pkv_type, vElement.pkv_data.val);
+}
 
 /*
  * Set a nested object of a value at slot nIndex.
  */
 int memory_setNestedObject(PKS_VALUE vTarget, int nIndex, PKS_VALUE vElement) {
-	long long top = vElement.pkv_type == PKS_VT_FLOAT ? 
-		MAKE_TYPED_OBJECT_POINTER(vElement.pkv_isPointer, vElement.pkv_type, (float)vElement.pkv_data.doubleValue) :
-		MAKE_TYPED_OBJECT_POINTER(vElement.pkv_isPointer, vElement.pkv_type, vElement.pkv_data.val);
+	TYPED_OBJECT_POINTER top = memory_makeTop(vElement);
 	return memory_setNestedPointer(vTarget, nIndex, top);
 }
 
-static PKS_VALUE memory_asValue(TYPED_OBJECT_POINTER top) {
+/*
+ * Converts a TOP into a PKS_VALUE object for more simple processing.
+ */
+PKS_VALUE memory_asValue(TYPED_OBJECT_POINTER top) {
 	PKS_VALUE_TYPE t = TOP_TYPE(top);
 	if (TOP_IS_POINTER(top)) {
 		return (PKS_VALUE) {
@@ -525,7 +536,7 @@ static PKS_VALUE memory_asValue(TYPED_OBJECT_POINTER top) {
 			.pkv_managed = 0 
 	};
 	if (t == PKS_VT_FLOAT) {
-		ret.pkv_data.doubleValue = (float)(intptr_t)TOP_DATA_POINTER(top);
+		ret.pkv_data.doubleValue = TOP_DATA_FLOAT(top);
 	} else {
 		ret.pkv_data.longValue = (long)(intptr_t)TOP_DATA_POINTER(top);
 	};
@@ -603,7 +614,7 @@ int memory_atPutObject(PKS_VALUE vTarget, PKS_VALUE vKey, PKS_VALUE vElement) {
 		HASHMAP* pMap = memory_accessMap(vTarget.pkv_data.objectPointer);
 		hashmap_put(pMap,
 				(void*)MAKE_TYPED_OBJECT_POINTER(1, PKS_VT_STRING, vKey.pkv_data.objectPointer),
-				MAKE_TYPED_OBJECT_POINTER(vElement.pkv_isPointer, vElement.pkv_type, vElement.pkv_data.val));
+				memory_makeTop(vElement));
 		vTarget.pkv_data.objectPointer->od_size = hashmap_size(pMap);
 	}
 	else {
@@ -613,11 +624,18 @@ int memory_atPutObject(PKS_VALUE vTarget, PKS_VALUE vKey, PKS_VALUE vElement) {
 }
 
 /*
+ * Access the map from a map type PKS Value.
+ */
+HASHMAP* memory_getMap(PKS_VALUE vTarget) {
+	return memory_accessMap(vTarget.pkv_data.objectPointer);
+}
+
+/*
  * Access an object by string key in a map.
  */
 PKS_VALUE memory_atObject(PKS_VALUE vTarget, PKS_VALUE vKey) {
 	if (vTarget.pkv_managed && vTarget.pkv_type == PKS_VT_MAP && vKey.pkv_type == PKS_VT_STRING) {
-		HASHMAP* pMap = memory_accessMap(vTarget.pkv_data.objectPointer);
+		HASHMAP* pMap = memory_getMap(vTarget);
 		TYPED_OBJECT_POINTER top= hashmap_get(pMap, (void*)MAKE_TYPED_OBJECT_POINTER(1, PKS_VT_STRING, vKey.pkv_data.objectPointer));
 		return memory_asValue(top);
 	}

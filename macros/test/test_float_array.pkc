@@ -1,14 +1,18 @@
 
 namespace test_float_array;
 
-const PI = 3.14159265359d;
-const BLA = 42;
 
-typedef enum {
-	XX = 1,
-	YY = 2,
-	ZZ = BLA | (1 << 8) - 1
-} T1_E;
+/*
+ * Tests the for(x : y) loop.
+ */
+void Test-ForEach() {
+	string[] coll = ["a", "b"];
+	string res = "";
+	for (string s : coll) {
+		res += s;
+	}
+	AssertEquals(2, size(res));
+}
 
 void testTernary() {
 	boolean test = true;
@@ -39,7 +43,6 @@ range TestFloatArray() {
 	auto[] extracted;
 	range r = 2..-6..-2;
 
-	println("YY is " + YY);
 	ToggleEditorOption(EditorGetCurrent(), OPT_WMODE|WM_AUTOINDENT);
 	println("----->" + sprintf("0x%x", (OPT_WMODE|WM_AUTOINDENT)));
 	println("----->" + sprintf("0x%x", OPT_WMODE));

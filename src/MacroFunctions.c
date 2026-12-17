@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <Shlwapi.h>
 #include <corecrt_io.h>
+#include "hashmap.h"
 #include "arraylist.h"
 #include "documentmodel.h"
 #include "mainframe.h"
@@ -36,14 +37,33 @@
 #include "fileutil.h"
 #include "customcontrols.h"
 
+static int json_encodeEntry(intptr_t k, intptr_t v, void* pParam);
+
 static const char* consoleFileName = "console.log";
 
-static const PKS_VALUE NIL = {.pkv_type = PKS_VT_NIL};
+static const PKS_VALUE PKS_V_NIL = {.pkv_type = PKS_VT_NIL};
+static const PKS_VALUE PKS_V_TRUE = { .pkv_type = PKS_VT_BOOLEAN, .pkv_data.booleanValue = 1 };
+static const PKS_VALUE PKS_V_FALSE = { .pkv_type = PKS_VT_BOOLEAN, .pkv_data.booleanValue = 0 };
 
 static int macroc_expectNumberOfArgs(int nExpected, int nArgs, const char* pszFunction) {
 	if (nArgs < nExpected) {
 		interpreter_raiseError("Invalid number of arguments (%d) for %s. Must pass at least %d arguments.", nArgs, pszFunction, nExpected);
 		return 0;
+	}
+	return 1;
+}
+
+static int macroc_expectArgumentTypes(int nArguments, const PKS_VALUE_TYPE *pTypes, 
+		int nArgsPassed, PKS_VALUE* pValues, const char* pszFunction) {
+	if (!macroc_expectNumberOfArgs(nArguments, nArgsPassed, pszFunction)) {
+		return 0;
+	}
+	for (int i = 0; i < nArguments; i++) {
+		if (pValues[i].pkv_type != pTypes[i]) {
+			interpreter_raiseError("Invalid argument type for argument %d of %s. Expected %s, but got %s.", i+1, pszFunction, 
+				types_nameFor(pTypes[i]), types_nameFor(pValues[i].pkv_type));
+			return 0;
+		}
 	}
 	return 1;
 }
@@ -134,11 +154,9 @@ long long macroc_clearConsole() {
  * Open the PKS-Edit toast window and show a message from MacroC code.
  */
 PKS_VALUE macroc_showInfoMessage(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
-	if (!macroc_expectNumberOfArgs(1, nArgs, "ShowInfoMessage") || pValues[0].pkv_type != PKS_VT_STRING) {
-		return (PKS_VALUE) {
-			.pkv_type = PKS_VT_BOOLEAN,
-			.pkv_data.booleanValue = 0
-		};
+	PKS_VALUE_TYPE expectedTypes[] = { PKS_VT_STRING };
+	if (!macroc_expectArgumentTypes(1, expectedTypes, nArgs, pValues, "ShowInfoMessage")) {
+		return PKS_V_FALSE;
 	}
 	const char* pszMessage = memory_accessString(pValues[0]);
 	COLORREF color = CLR_DEFAULT;
@@ -150,10 +168,7 @@ PKS_VALUE macroc_showInfoMessage(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues
 		}
 	}
 	cust_createToastWindow(pszMessage, color);
-	return (PKS_VALUE) {
-		.pkv_type = PKS_VT_BOOLEAN,
-		.pkv_data.booleanValue = 1
-	};
+	return PKS_V_TRUE;
 }
 
 /*
@@ -161,7 +176,7 @@ PKS_VALUE macroc_showInfoMessage(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues
  */
 PKS_VALUE macroc_fold(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
 	if (!macroc_expectNumberOfArgs(1, nArgs, "fold")) {
-		return NIL;
+		return PKS_V_NIL;
 	}
 	PKS_VALUE arg1 = pValues[0];
 	double value = 0;
@@ -180,7 +195,7 @@ PKS_VALUE macroc_fold(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs
  */
 PKS_VALUE macroc_join(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
 	if (!macroc_expectNumberOfArgs(1, nArgs, "join")) {
-		return NIL;
+		return PKS_V_NIL;
 	}
 	PKS_VALUE arg1 = pValues[0];
 	const char* pszDelim = ", ";
@@ -250,13 +265,13 @@ ARRAY_LIST * macroc_stringTokenize(const char* pszString, const char* pszCharact
  */
 PKS_VALUE macroc_fileOpen(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
 	if (!macroc_expectNumberOfArgs(1, nArgs, "FileOpen")) {
-		return NIL;
+		return PKS_V_NIL;
 	}
 	const char* pszFilename = memory_accessString(pValues[0]);
 	const char* pszAccessMode = nArgs > 1 ? memory_accessString(pValues[1]) : "r";
 	FILE* fp = fopen(pszFilename, pszAccessMode);
 	if (!fp) {
-		return NIL;
+		return PKS_V_NIL;
 	}
 	return memory_createHandleObject(pContext, PKS_VT_FILE, fp);
 }
@@ -275,7 +290,7 @@ const char* macroc_accessString(PKS_VALUE v, int idx) {
  */
 PKS_VALUE macroc_pathCreateFromSegments(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
 	if (!macroc_expectNumberOfArgs(2, nArgs, "PathCreateFromSegments")) {
-		return NIL;
+		return PKS_V_NIL;
 	}
 	int i = 0;
 	const char* pszDir = macroc_accessString(pValues[0], 0);
@@ -302,7 +317,7 @@ PKS_VALUE macroc_fileReadLine(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, i
 	PKS_VALUE_TYPE t = PKS_VT_FILE;
 	if (nArgs < 1 || pValues[0].pkv_type != t) {
 		interpreter_raiseError("No file pointer passed to FileReadLine");
-		return NIL;
+		return PKS_V_NIL;
 	}
 	FILE* fp = memory_handleForValue(pValues[0]);
 	if (fp == 0) {
@@ -313,7 +328,7 @@ PKS_VALUE macroc_fileReadLine(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, i
 			return memory_createObject(pContext, PKS_VT_STRING, 0, _linebuf);
 		}
 	}
-	return NIL;
+	return PKS_V_NIL;
 }
 
 /*
@@ -322,7 +337,7 @@ PKS_VALUE macroc_fileReadLine(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, i
 PKS_VALUE macroc_fileWriteLine(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
 	BOOL bSuccess = 0;
 	if (!macroc_expectNumberOfArgs(2, nArgs, "FileWriteLine")) {
-		return NIL;
+		return PKS_V_NIL;
 	}
 	PKS_VALUE_TYPE t = PKS_VT_FILE;
 	if (pValues[0].pkv_type != t || pValues[1].pkv_type != PKS_VT_STRING) {
@@ -347,21 +362,15 @@ PKS_VALUE macroc_fileWriteLine(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, 
  * Implements the FileOpen() which opens a file for reading or writing.
  */
 PKS_VALUE macroc_fileClose(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
-	macroc_expectNumberOfArgs(1, nArgs, "FileClose");
-	PKS_VALUE_TYPE t = PKS_VT_FILE;
-	if (pValues[0].pkv_type != t) {
-		interpreter_raiseError("No file pointer passed to FileClose");
+	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]){ PKS_VT_FILE }, nArgs, pValues, "FileClose")) {
+		return PKS_V_NIL;
 	}
-	else {
-		FILE* fp = memory_handleForValue(pValues[0]);
-		if (fp) {
-			fclose(fp);
-			memory_setNestedPointer(pValues[0], 0, (MAKE_TYPED_OBJECT_POINTER(0, 0, 0)));
-		}
+	FILE* fp = memory_handleForValue(pValues[0]);
+	if (fp) {
+		fclose(fp);
+		memory_setNestedPointer(pValues[0], 0, (MAKE_TYPED_OBJECT_POINTER(0, 0, 0)));
 	}
-	return (PKS_VALUE) {
-		.pkv_type = PKS_VT_BOOLEAN, .pkv_data.booleanValue = 1
-	};
+	return PKS_V_TRUE;
 }
 
 /*
@@ -527,7 +536,7 @@ PKS_VALUE edit_getSelectedLineRange(EXECUTION_CONTEXT* pContext, PKS_VALUE* pVal
 		wp = memory_handleForValue(*pValues);
 	}
 	if (wp == NULL) {
-		return NIL;
+		return PKS_V_NIL;
 	}
 	long nLow = wp->caret.ln;
 	long nHigh = nLow;
@@ -691,6 +700,124 @@ long long macroc_findPattern(const char* string, char* pattern, int nREFlags) {
 		return -1;
 	}
 	return (long long)(match.loc1 - string);
+}
+
+typedef struct tag_JSON_ENCODE_OPTION {
+	int jeo_prettyPrint;
+	int jeo_indentSize;
+	int jeo_indentLevel;
+	int jeo_elementCount;
+	STRING_BUF* jeo_outputBuffer;
+} JSON_ENCODE_OPTION;
+
+static void json_encodePKSValue(TYPED_OBJECT_POINTER pointer, STRING_BUF* pOutput) {
+	char szTemp[1024];
+	PKS_VALUE v = memory_asValue(pointer);
+	if (v.pkv_type == PKS_VT_STRING) {
+		const char* pszString = memory_accessString(v);
+		json_printString(szTemp, pszString, &szTemp[sizeof szTemp]);
+		stringbuf_appendString(pOutput, szTemp);
+	} else if (v.pkv_type == PKS_VT_NUMBER) {
+		sprintf(szTemp, "%lld", v.pkv_data.longValue);
+		stringbuf_appendString(pOutput, szTemp);
+	} else if (v.pkv_type == PKS_VT_BOOLEAN) {
+		stringbuf_appendString(pOutput, v.pkv_data.booleanValue ? "true" : "false");
+	} else if (v.pkv_type == PKS_VT_FLOAT) {
+		sprintf(szTemp, "%f", v.pkv_data.doubleValue);
+		stringbuf_appendString(pOutput, szTemp);
+	} else if (v.pkv_type == PKS_VT_NIL) {
+		stringbuf_appendString(pOutput, "null");
+	}
+}
+
+
+static void json_printIndent(JSON_ENCODE_OPTION* pOption) {
+	if (!pOption->jeo_prettyPrint) {
+		return;
+	}
+	STRING_BUF* pOutput = pOption->jeo_outputBuffer;
+	int nSpaces = pOption->jeo_indentLevel * pOption->jeo_indentSize;
+	for (int i = 0; i < nSpaces; i++) {
+		stringbuf_appendChar(pOutput, ' ');
+	}
+}
+static void json_encodeMap(HASHMAP* map, JSON_ENCODE_OPTION* pOption) {
+	STRING_BUF* pOutput = pOption->jeo_outputBuffer;
+
+	stringbuf_appendChar(pOutput, '{');
+	if (pOption->jeo_prettyPrint) {
+		stringbuf_appendChar(pOutput, '\n');
+	}
+	pOption->jeo_indentLevel++;
+	int elementCount = pOption->jeo_elementCount;
+	pOption->jeo_elementCount = hashmap_size(map);
+	hashmap_forEachEntry(map, json_encodeEntry, pOption);
+	pOption->jeo_indentLevel--;
+	pOption->jeo_elementCount = elementCount;
+	json_printIndent(pOption);
+	stringbuf_appendChar(pOutput, '}');
+}
+
+static int json_encodeEntry(intptr_t k, intptr_t v, void* pParam) {
+	TYPED_OBJECT_POINTER pKey = (TYPED_OBJECT_POINTER)k;
+	TYPED_OBJECT_POINTER pValue = (TYPED_OBJECT_POINTER)v;
+	JSON_ENCODE_OPTION* pOption = (JSON_ENCODE_OPTION*)pParam;
+	STRING_BUF* pOutput = pOption->jeo_outputBuffer;
+	json_printIndent(pOption);
+	json_encodePKSValue(pKey, pOutput);
+	stringbuf_appendChar(pOutput, ':');
+	stringbuf_appendChar(pOutput, ' ');
+	PKS_VALUE kValue = memory_asValue(pValue);
+	if (kValue.pkv_type == PKS_VT_MAP) {
+		HASHMAP* map = memory_getMap(kValue);
+		json_encodeMap(map, pOption);
+	} else {
+		json_encodePKSValue(pValue, pOutput);
+	}
+	pOption->jeo_elementCount--;
+	if (pOption->jeo_elementCount > 0) {
+		stringbuf_appendChar(pOutput, ',');
+	}
+	if (pOption->jeo_prettyPrint) {
+		stringbuf_appendChar(pOutput, '\n');
+	}
+	return 1;
+}
+
+/*
+ * Encode a PKS Map object into a JSON string. One must pass a PKS Map object as the first argument. The second argument is optional and can be used to
+ * specify the indentation size for pretty printing.
+ */
+PKS_VALUE macroc_jsonEncode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]){ PKS_VT_MAP }, nArgs, pValues, "jsonEncode")) {
+		return PKS_V_NIL;
+	}
+	PKS_VALUE vInput = pValues[0];
+	HASHMAP* map = memory_handleForValue(vInput);
+	JSON_ENCODE_OPTION option = {
+		.jeo_prettyPrint = 1,
+		.jeo_indentSize = 2,
+		.jeo_indentLevel = 0,
+		.jeo_outputBuffer = stringbuf_create(1024)
+	};
+	if (nArgs > 1) {
+		PKS_TYPE_DESCRIPTOR *pd = types_getTypeDescriptorForType(pValues[1].pkv_type);
+		if (pd != 0 && pd->ptd_numberOfProperties >= 2) {
+			PKS_VALUE pPretty = memory_getNestedObject(pValues[1], 0);
+			PKS_VALUE pIndentSize = memory_getNestedObject(pValues[1], 1);
+			if (pPretty.pkv_type == PKS_VT_BOOLEAN) {
+				option.jeo_prettyPrint = pPretty.pkv_data.booleanValue;
+			}
+			if (pIndentSize.pkv_type == PKS_VT_NUMBER) {
+				option.jeo_indentSize = pIndentSize.pkv_data.intValue;
+			}
+		}
+	}
+	json_encodeMap(map, &option);
+	char* pszResult = stringbuf_getString(option.jeo_outputBuffer);
+	PKS_VALUE pResult = memory_createObject(pContext, PKS_VT_STRING, 0, pszResult);
+	stringbuf_destroy(option.jeo_outputBuffer);
+	return pResult;
 }
 
 

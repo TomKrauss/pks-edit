@@ -88,6 +88,7 @@ static		void freeident(YYIDENT *pIdent);
 
 static void 	bytecode_emitPushParameterInstruction(long long lValue);
 static int	_currentNamespaceIndex;
+static PKS_VALUE_TYPE _assignedSlotType;
 
 static 		char *lstartid  = "%ls%",
 			     *lendid    = "%le%",
@@ -262,7 +263,12 @@ static void parser_finalizeTypeDescriptor(char* pszTypename) {
 		YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=(char*)pDescriptor->tpd_name});
 		YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=(char*)pDescriptor->tpd_documentation});
 		YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.longValue=(long)pDescriptor->tpd_type});
-		nParams += 3;
+		if (!_currentTypeDescriptor->ptd_isEnumType) {
+			YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.longValue=(long)pDescriptor->tpd_elementType});
+			nParams += 4;
+		} else {
+			nParams += 3;
+		}
 	}
 	_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
 			C_0FUNC, (GENERIC_DATA){ FUNC_RegisterType}, nParams);
@@ -281,7 +287,7 @@ static int parser_getTypeProperty(char* pszName) {
     return 0;
 }
 
-static void parser_addTypeProperty(char* pszName, long nValue) {
+static void parser_addTypeProperty(char* pszName, long nValue, PKS_VALUE_TYPE type) {
 	if (_currentTypeDescriptor->ptd_numberOfProperties >= MAX_TYPE_PROPERTIES) {
 		yyerror("Type too complex - to many struct elements / enum values.");
 		return;
@@ -289,6 +295,7 @@ static void parser_addTypeProperty(char* pszName, long nValue) {
 	int i = _currentTypeDescriptor->ptd_numberOfProperties++;
 	TYPE_PROPERTY_DESCRIPTOR* pDescriptor = &_currentTypeDescriptor->ptd_elements.ptd_properties[i];
 	pDescriptor->tpd_name = pszName;
+	pDescriptor->tpd_elementType = type;
 	if (_yyCurrentComment) {
 		pDescriptor->tpd_documentation = _strdup(stringbuf_getString(_yyCurrentComment));
 		stringbuf_reset(_yyCurrentComment);
@@ -444,15 +451,15 @@ static void parser_processNativeMethodAnnotations(char** pszLib, char** pszMacro
 }
 
 static PKS_VALUE_TYPE parser_pushFieldIndexWithError(PKS_VALUE_TYPE t, const char* pszFieldName) {
-	PKS_VALUE_TYPE tProp;
-	int nIndex = types_indexForProperty(t, pszFieldName, &tProp);
+	int tProp;
+	PKS_VALUE_TYPE tType;
+	int nIndex = types_indexForProperty(t, pszFieldName, &tProp, &tType);
 	if (nIndex < 0) {
 		yyerror("Unknown field '%s' reference of type %s", pszFieldName, types_nameFor(t));
 	} else {
 		YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue = nIndex});
 	}
-	free((char*)pszFieldName);
-	return tProp;
+	return tType;
 }
 
 static int parser_resetIfDependencies() {
@@ -544,7 +551,7 @@ struct_element_definitions: struct_element
 			| struct_element struct_element_definitions
 
 struct_element: type_name variable_identifier ';' {
-				parser_addTypeProperty($2.ident.s, (long)$1.payload.num);
+				parser_addTypeProperty($2.ident.s, (long)$1.payload.num, $1.ident.type);
 			}
 
 enum_value_definitions: 
@@ -554,7 +561,7 @@ enum_values: enum_value
 			| enum_value ',' enum_values
 
 enum_value:	T_IDENT opt_enum_assignment {
-				parser_addTypeProperty($1.ident.s, (long)$2.payload.num);
+				parser_addTypeProperty($1.ident.s, (long)$2.payload.num, PKS_VT_NUMBER);
 			}
 
 constant_integer_expression: T_NUM {
@@ -850,10 +857,14 @@ assignment: variable_reference assignment_expression {
 			}
 			|
 			assignment_target '.' T_IDENT {
-				parser_pushFieldIndexWithError($1.ident.type, $3.ident.s);
-			} assignment_expression {
+				_assignedSlotType = parser_pushFieldIndexWithError($1.ident.type, $3.ident.s);
+			} assignment_expression[expr] {
 				_currentBytecodeBuffer->bb_current = bytecode_emitInstruction(_currentBytecodeBuffer, C_ASSIGN_SLOT, (GENERIC_DATA) { 0 });
-			} 
+				if (typesAreAssignmentIncompatible(_assignedSlotType, $expr.ident.type)) {
+					yywarning("Assigning expression of type %s to struct member %s of type %s", types_nameFor($expr.ident.type), $3.ident.s, types_nameFor(_assignedSlotType));
+				}
+				freeident(&$3.ident);
+			}
 			|
 			assignment_target '[' binary_expression ']' assignment_expression {
 				_currentBytecodeBuffer->bb_current = bytecode_emitInstruction(_currentBytecodeBuffer, C_ASSIGN_SLOT, (GENERIC_DATA) { 0 });
@@ -965,6 +976,7 @@ postfix_expression:
 			|
 			binary_expression '.' T_IDENT {
 				$$.ident.type = parser_pushFieldIndexWithError($1.ident.type, $3.ident.s);
+				freeident(&$3.ident);
 				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AT}); 
 			}
 

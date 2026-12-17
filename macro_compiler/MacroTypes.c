@@ -159,6 +159,7 @@ int types_register(int nPreferredIndex, PKS_TYPE_DESCRIPTOR *pTemplate) {
 					}, 0);
 				}
 				pTarget->pev_val = pSource->pev_val;
+				pTarget->pev_elementType = pSource->pev_elementType;
 				pSource++;
 				pTarget++;
 			}
@@ -174,6 +175,7 @@ int types_register(int nPreferredIndex, PKS_TYPE_DESCRIPTOR *pTemplate) {
 				TYPE_PROPERTY_DESCRIPTOR* pSource = &pTemplate->ptd_elements.ptd_properties[i];
 				TYPE_PROPERTY_DESCRIPTOR* pTarget = &pDescriptor->ptd_elements.ptd_properties[i];
 				pTarget->tpd_type = pSource->tpd_type;
+				pTarget->tpd_elementType = pSource->tpd_elementType;
 				pTarget->tpd_name = _strdup(pSource->tpd_name);
 				if (pSource->tpd_documentation) {
 					pTarget->tpd_documentation = _strdup(pSource->tpd_documentation);
@@ -342,14 +344,18 @@ inline BOOL types_isStructuredType(PKS_VALUE_TYPE t) {
 
 /*
  * Returns the index for a given types property name or -1, if that cannot be determined.
+ * The pProperty parameter receives the internal index of the property for memory-object access.
+ * The pType parameter receives the known element type.
  */
-int types_indexForProperty(PKS_VALUE_TYPE t, const char* pszPropertyName, PKS_VALUE_TYPE* tProperty) {
+int types_indexForProperty(PKS_VALUE_TYPE t, const char* pszPropertyName, int* pProperty, PKS_VALUE_TYPE *pType) {
+	*pProperty = 0;
 	if (t >= 0 && t < _maxTypeIndex) {
 		PKS_TYPE_DESCRIPTOR* pDescriptor = _typeDescriptors[t];
 		if (pDescriptor != 0 && !pDescriptor->ptd_isEnumType && pDescriptor->ptd_elements.ptd_properties != 0) {
 			for (int i = 0; i < pDescriptor->ptd_numberOfProperties; i++) {
 				if (strcmp(pszPropertyName, pDescriptor->ptd_elements.ptd_properties[i].tpd_name) == 0) {
-					*tProperty = pDescriptor->ptd_elements.ptd_properties[i].tpd_type;
+					*pProperty = pDescriptor->ptd_elements.ptd_properties[i].tpd_type;
+					*pType = pDescriptor->ptd_elements.ptd_properties[i].tpd_elementType;
 					return i;
 				}
 			}
@@ -363,10 +369,20 @@ int types_indexForProperty(PKS_VALUE_TYPE t, const char* pszPropertyName, PKS_VA
  */
 const char* types_getPropertyName(PKS_VALUE_TYPE t, int aPropertyIndex) {
 	if (t >= 0 && t < _maxTypeIndex) {
-		PKS_TYPE_DESCRIPTOR* pDescriptor = _typeDescriptors[t];
+		PKS_TYPE_DESCRIPTOR* pDescriptor = types_getTypeDescriptorForType(t);
 		if (pDescriptor != 0 && !pDescriptor->ptd_isEnumType && pDescriptor->ptd_elements.ptd_properties != 0 && pDescriptor->ptd_numberOfProperties > aPropertyIndex) {
 			return pDescriptor->ptd_elements.ptd_properties[aPropertyIndex].tpd_name;
 		}
+	}
+	return 0;
+}
+
+/*
+ * Returns the "type descriptor" for the PKS value type or null of an unknown value type is passed.
+ */
+PKS_TYPE_DESCRIPTOR* types_getTypeDescriptorForType(PKS_VALUE_TYPE type) {
+	if (type >= 0 && type < _maxTypeIndex) {
+		return _typeDescriptors[type];
 	}
 	return 0;
 }
@@ -381,7 +397,7 @@ PKS_TYPE_DESCRIPTOR* types_getTypeDescriptor(const char* pszTypeName) {
 		return 0;
 	}
 	PKS_VALUE_TYPE t = s.s.symbol.s_valueType;
-	return _typeDescriptors[t];
+	return types_getTypeDescriptorForType(t);
 }
 
 /*

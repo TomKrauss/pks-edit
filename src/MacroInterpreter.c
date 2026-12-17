@@ -255,7 +255,8 @@ PKS_VALUE interpreter_registerType(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValu
 	}
 	int nProps = pValues[3].pkv_data.intValue;
 	int nIdx = 4;
-	if (nProps < 0 ||nIdx + nProps * 3 != nArgs) {
+	BOOL bTypeInfoPresent = nIdx + nProps * 4 == nArgs;
+	if (nProps < 0 || (!bTypeInfoPresent && nIdx + nProps * 3 != nArgs)) {
 		interpreter_raiseError("Illegal type registration - wrong number of params");
 		return NIL;
 	}
@@ -271,8 +272,10 @@ PKS_VALUE interpreter_registerType(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValu
 			PARAMETER_ENUM_VALUE* pDescriptor = &descriptor.ptd_elements.ptd_enumValues[i];
 			pDescriptor->pev_name = (char*)memory_accessString(pValues[nIdx++]);
 			pDescriptor->pev_documentation = (char*)memory_accessString(pValues[nIdx++]);
-			pDescriptor->pev_val = (long)pValues[nIdx].pkv_data.longValue;
-			nIdx++;
+			pDescriptor->pev_val = (long)pValues[nIdx++].pkv_data.longValue;
+			if (bTypeInfoPresent) {
+				pDescriptor->pev_elementType = (PKS_VALUE_TYPE)pValues[nIdx++].pkv_data.longValue;
+			}
 		}
 	}
 	types_register(-1, &descriptor);
