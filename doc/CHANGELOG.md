@@ -34,20 +34,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Limitations regarding the maximum length of a comment or name of a PKS-MacroC method when saving and reading macros
   have been eliminated.
 - Several expression types in PKS-MacroC are allowed now, which were not supported before:
-  -- return range (e.g. return 1..3;)
-  -- switch epxression (e.g. switch(x+1))
-  -- '-' expressions are now supported like -(a+b). Before, unary - expressions could only be used in combination with
--    variables.
+  - return range (e.g. return 1..3;)
+  - switch epxression (e.g. switch(x+1))
+  - `-` expressions are now supported like `-(a+b)`. Before, unary - expressions could only be used in combination with
+    variables.
 - We added some initial type checking in the PKS-MacroC compiler. It will warn for now about
   assignments of values incompatible with the type of the assigned variable (very simplistic).
 - PKS-MacroC supports now the definition of optional function arguments using the `?` modifier (e.g. `void ShowMessage(string message, auto`**?**` color)`).
-- PKS-MacroC supports now simple expressions, when defining enum values.
+- PKS-MacroC supports now constant number expressions, when defining enum values such as `((OTHER_ENUM + 12) << 8)`.
 - PKS-MacroC supports now ternary operators (e.g. `a ? b : c`) in expressions.
-- PKS-MacroC namespaces support a comment now.
+- PKS-MacroC namespaces support the specification of a comment now.
 - PKS-MacroC compiler treats now a wrong number of parameters passed to a function as an error rather than silently ignoring the wrong call.
 - PKS-MacroC does now warn, when assigning an incompatible value to a struct member.
 - PKS-MacroC supports now union types to express alternate type options for a value to be passed to a method etc...
-- The new PKS-MacroC function `JsonEncode` allows to encode a map or / and an array.
+- The new PKS-MacroC function `JsonEncode` allows to encode a map or an array as a S`string` optionally specyfing formatting options.
 
 ### Changed
 - Arrays coerced to strings will now be joined enclosed in '[' and ']' to consistently 
