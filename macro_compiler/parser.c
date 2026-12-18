@@ -204,24 +204,13 @@ char*		bytecode_generateAutoLabelName(char *prefix, int num);
 static void destroy_bytecodeBuffer(int nStart);
 static ANNOTATION*	_currentMethodAnnotations;
 static int			_localVariableIndex;
-static STRING_BUF*  _nativeMethodSignature;
 static STRING_BUF*	_nativeMethodArgs;
 IDENTIFIER_CONTEXT* _currentIdentifierContext;
 
-static char* parser_signatureForType(PKS_VALUE_TYPE type) {
-	char* pSig = "i";
-	if (type == PKS_VT_STRING) {
-		pSig = "s";
-	} else if (type == PKS_VT_EDITOR_HANDLE) {
-		pSig = "W";
-	}
-	return pSig;
-}
-
 static void parser_startNativeMethod(PKS_VALUE_TYPE t) {
-	_nativeMethodSignature = stringbuf_create(128);
 	_nativeMethodArgs = stringbuf_create(128);
-	stringbuf_appendString(_nativeMethodSignature, parser_signatureForType(t));
+	stringbuf_appendChar(_nativeMethodArgs, '#');
+	stringbuf_appendString(_nativeMethodArgs, types_nameFor(t));
 }
 
 static void parser_nativeMethodAddParam(PKS_VALUE_TYPE type, char* pszParamName, int bOptional) {
@@ -231,7 +220,6 @@ static void parser_nativeMethodAddParam(PKS_VALUE_TYPE type, char* pszParamName,
 	if (strcmp("...", pszParamName) == 0) {
 		stringbuf_appendString(_nativeMethodArgs, pszParamName);
 	} else {
-		stringbuf_appendString(_nativeMethodSignature, parser_signatureForType(type));
 		stringbuf_appendString(_nativeMethodArgs, (char*)types_nameFor(type));
 		if (bOptional) {
 			stringbuf_appendString(_nativeMethodArgs, "?");
@@ -532,7 +520,7 @@ static int parser_resetIfDependencies() {
 }
 
 
-#line 536 "parser.c"
+#line 524 "parser.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -1183,36 +1171,36 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   493,   493,   496,   501,   493,   507,   508,   514,   515,
-     518,   521,   529,   530,   532,   540,   541,   542,   543,   544,
-     546,   547,   548,   549,   551,   551,   553,   553,   555,   555,
-     557,   561,   565,   565,   567,   570,   574,   575,   577,   581,
-     582,   584,   585,   587,   591,   594,   598,   601,   604,   607,
-     610,   613,   616,   621,   624,   628,   629,   633,   636,   637,
-     639,   639,   639,   653,   656,   662,   667,   673,   679,   685,
-     688,   697,   700,   706,   715,   724,   731,   733,   739,   745,
-     747,   752,   753,   756,   758,   760,   761,   763,   764,   765,
-     769,   773,   778,   787,   793,   794,   796,   796,   801,   803,
-     805,   809,   810,   811,   814,   814,   843,   848,   848,   853,
-     854,   856,   857,   858,   859,   860,   861,   862,   863,   864,
-     865,   866,   867,   868,   869,   870,   871,   876,   883,   883,
-     893,   896,   899,   899,   907,   913,   914,   915,   916,   917,
-     919,   924,   928,   934,   934,   936,   937,   940,   941,   944,
-     949,   953,   956,   960,   965,   970,   973,   977,   978,   979,
-     984,   988,   994,   995,  1001,  1008,  1011,  1014,  1018,  1022,
-    1023,  1024,  1025,  1026,  1027,  1028,  1029,  1030,  1034,  1040,
-    1040,  1047,  1047,  1056,  1060,  1064,  1070,  1071,  1072,  1073,
-    1076,  1077,  1080,  1081,  1084,  1087,  1090,  1091,  1092,  1093,
-    1100,  1101,  1106,  1110,  1115,  1116,  1123,  1124,  1136,  1139,
-    1146,  1149,  1153,  1154,  1156,  1157,  1159,  1161,  1163,  1168,
-    1171,  1174,  1178,  1184,  1191,  1190,  1207,  1207,  1223,  1224,
-    1226,  1228,  1230,  1226,  1237,  1238,  1238,  1244,  1247,  1250,
-    1257,  1266,  1276,  1286,  1288,  1286,  1300,  1302,  1304,  1307,
-    1310,  1307,  1317,  1324,  1326,  1317,  1336,  1340,  1340,  1347,
-    1348,  1350,  1351,  1356,  1356,  1378,  1378,  1394,  1397,  1401,
-    1401,  1411,  1411,  1422,  1424,  1427,  1427,  1435,  1446,  1452,
-    1453,  1458,  1462,  1467,  1468,  1472,  1475,  1480,  1485,  1490,
-    1495,  1501,  1509,  1517,  1525,  1533
+       0,   481,   481,   484,   489,   481,   495,   496,   502,   503,
+     506,   509,   517,   518,   520,   528,   529,   530,   531,   532,
+     534,   535,   536,   537,   539,   539,   541,   541,   543,   543,
+     545,   549,   553,   553,   555,   558,   562,   563,   565,   569,
+     570,   572,   573,   575,   579,   582,   586,   589,   592,   595,
+     598,   601,   604,   609,   612,   616,   617,   621,   624,   625,
+     627,   627,   627,   641,   644,   650,   655,   661,   667,   673,
+     676,   685,   688,   694,   703,   712,   719,   721,   727,   733,
+     735,   740,   741,   744,   746,   748,   749,   751,   752,   753,
+     757,   761,   766,   775,   781,   782,   784,   784,   789,   791,
+     793,   797,   798,   799,   802,   802,   829,   834,   834,   839,
+     840,   842,   843,   844,   845,   846,   847,   848,   849,   850,
+     851,   852,   853,   854,   855,   856,   857,   862,   869,   869,
+     879,   882,   885,   885,   893,   899,   900,   901,   902,   903,
+     905,   910,   914,   920,   920,   922,   923,   926,   927,   930,
+     935,   939,   942,   946,   951,   956,   959,   963,   964,   965,
+     970,   974,   980,   981,   987,   994,   997,  1000,  1004,  1008,
+    1009,  1010,  1011,  1012,  1013,  1014,  1015,  1016,  1020,  1026,
+    1026,  1033,  1033,  1042,  1046,  1050,  1056,  1057,  1058,  1059,
+    1062,  1063,  1066,  1067,  1070,  1073,  1076,  1077,  1078,  1079,
+    1086,  1087,  1092,  1096,  1101,  1102,  1109,  1110,  1122,  1125,
+    1132,  1135,  1139,  1140,  1142,  1143,  1145,  1147,  1149,  1154,
+    1157,  1160,  1164,  1170,  1177,  1176,  1193,  1193,  1209,  1210,
+    1212,  1214,  1216,  1212,  1223,  1224,  1224,  1230,  1233,  1236,
+    1243,  1252,  1262,  1272,  1274,  1272,  1286,  1288,  1290,  1293,
+    1296,  1293,  1303,  1310,  1312,  1303,  1322,  1326,  1326,  1333,
+    1334,  1336,  1337,  1342,  1342,  1364,  1364,  1380,  1383,  1387,
+    1387,  1397,  1397,  1408,  1410,  1413,  1413,  1421,  1432,  1438,
+    1439,  1444,  1448,  1453,  1454,  1458,  1461,  1466,  1471,  1476,
+    1481,  1487,  1495,  1503,  1511,  1519
 };
 #endif
 
@@ -2448,53 +2436,65 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* $@1: %empty  */
-#line 493 "Parser.y"
+#line 481 "Parser.y"
                 {
 				init_header();
 			}
-#line 2456 "parser.c"
+#line 2444 "parser.c"
     break;
 
   case 3: /* $@2: %empty  */
-#line 496 "Parser.y"
+#line 484 "Parser.y"
                                                 {
 				if (parser_resetIfDependencies()) {
 					YYACCEPT;
 				}
 			}
-#line 2466 "parser.c"
+#line 2454 "parser.c"
     break;
 
   case 4: /* $@3: %empty  */
-#line 501 "Parser.y"
+#line 489 "Parser.y"
                                             {
 				finalize_header();
 			}
-#line 2474 "parser.c"
+#line 2462 "parser.c"
     break;
 
   case 7: /* header_delimiter: '!' header_delimiter  */
-#line 508 "Parser.y"
+#line 496 "Parser.y"
                                                {
 				if (_yyCurrentComment) {
 					stringbuf_reset(_yyCurrentComment);
 				}
 			}
-#line 2484 "parser.c"
+#line 2472 "parser.c"
     break;
 
   case 10: /* namespace: %empty  */
-#line 518 "Parser.y"
+#line 506 "Parser.y"
             {
 				_currentNamespaceIndex = macro_lookupNamespace(MACRO_NAMESPACE_DEFAULT, 0);
+			}
+#line 2480 "parser.c"
+    break;
+
+  case 11: /* namespace: T_NAMESPACE T_IDENT ';'  */
+#line 509 "Parser.y"
+                                                  {
+				_currentNamespaceIndex = macro_lookupNamespace(yyvsp[-1].ident.s, _yyCurrentComment ? stringbuf_getString(_yyCurrentComment) : 0);
+				freeident(&yyvsp[-1].ident);
+				if (_yyCurrentComment) {
+					stringbuf_reset(_yyCurrentComment);
+				}
 			}
 #line 2492 "parser.c"
     break;
 
-  case 11: /* namespace: T_NAMESPACE T_IDENT ';'  */
-#line 521 "Parser.y"
-                                                  {
-				_currentNamespaceIndex = macro_lookupNamespace(yyvsp[-1].ident.s, _yyCurrentComment ? stringbuf_getString(_yyCurrentComment) : 0);
+  case 14: /* require: T_REQUIRE T_STRING ';'  */
+#line 520 "Parser.y"
+                                       {
+				yyrequire(yyvsp[-1].ident.s);
 				freeident(&yyvsp[-1].ident);
 				if (_yyCurrentComment) {
 					stringbuf_reset(_yyCurrentComment);
@@ -2503,205 +2503,193 @@ yyreduce:
 #line 2504 "parser.c"
     break;
 
-  case 14: /* require: T_REQUIRE T_STRING ';'  */
-#line 532 "Parser.y"
-                                       {
-				yyrequire(yyvsp[-1].ident.s);
-				freeident(&yyvsp[-1].ident);
-				if (_yyCurrentComment) {
-					stringbuf_reset(_yyCurrentComment);
-				}
-			}
-#line 2516 "parser.c"
-    break;
-
   case 24: /* $@4: %empty  */
-#line 551 "Parser.y"
+#line 539 "Parser.y"
                             { parser_startTypeDescriptor(tc_struct); }
-#line 2522 "parser.c"
+#line 2510 "parser.c"
     break;
 
   case 26: /* $@5: %empty  */
-#line 553 "Parser.y"
+#line 541 "Parser.y"
                         { parser_startTypeDescriptor(tc_enum); }
-#line 2528 "parser.c"
+#line 2516 "parser.c"
     break;
 
   case 28: /* $@6: %empty  */
-#line 555 "Parser.y"
+#line 543 "Parser.y"
                                  { parser_startTypeDescriptor(tc_struct); }
-#line 2534 "parser.c"
+#line 2522 "parser.c"
     break;
 
   case 30: /* typedef_identifier: T_IDENT  */
-#line 557 "Parser.y"
+#line 545 "Parser.y"
                             {
 				parser_finalizeTypeDescriptor(yyvsp[0].ident.s);
 			}
-#line 2542 "parser.c"
+#line 2530 "parser.c"
     break;
 
   case 31: /* typedef_identifier: T_TYPE_IDENTIFIER  */
-#line 561 "Parser.y"
+#line 549 "Parser.y"
                                           {
 				parser_finalizeTypeDescriptor(_strdup(types_nameFor(yyvsp[0].ident.type)));
 			}
-#line 2550 "parser.c"
+#line 2538 "parser.c"
     break;
 
   case 32: /* $@7: %empty  */
-#line 565 "Parser.y"
+#line 553 "Parser.y"
                        { parser_startTypeDescriptor(tc_union); }
-#line 2556 "parser.c"
+#line 2544 "parser.c"
     break;
 
   case 34: /* union_types: type_name  */
-#line 567 "Parser.y"
+#line 555 "Parser.y"
                        {
 				parser_addUnionType(yyvsp[0].ident.type);
 			}
-#line 2564 "parser.c"
+#line 2552 "parser.c"
     break;
 
   case 35: /* union_types: union_types '|' type_name  */
-#line 570 "Parser.y"
+#line 558 "Parser.y"
                                                     {
 				parser_addUnionType(yyvsp[0].ident.type);
 			}
-#line 2572 "parser.c"
+#line 2560 "parser.c"
     break;
 
   case 38: /* struct_element: type_name variable_identifier ';'  */
-#line 577 "Parser.y"
+#line 565 "Parser.y"
                                                   {
 				parser_addTypeElementSpecification(yyvsp[-1].ident.s, (long)yyvsp[-2].payload.num, yyvsp[-2].ident.type);
 			}
-#line 2580 "parser.c"
+#line 2568 "parser.c"
     break;
 
   case 43: /* enum_value: T_IDENT opt_enum_assignment  */
-#line 587 "Parser.y"
+#line 575 "Parser.y"
                                             {
 				parser_addTypeElementSpecification(yyvsp[-1].ident.s, (long)yyvsp[0].payload.num, PKS_VT_NUMBER);
 			}
-#line 2588 "parser.c"
+#line 2576 "parser.c"
     break;
 
   case 44: /* constant_integer_expression: T_NUM  */
-#line 591 "Parser.y"
+#line 579 "Parser.y"
                                    {
 				yyval.payload.num = yyvsp[0].payload.num;
 			}
-#line 2596 "parser.c"
+#line 2584 "parser.c"
     break;
 
   case 45: /* constant_integer_expression: T_IDENT  */
-#line 594 "Parser.y"
+#line 582 "Parser.y"
                                   {
 				yyval.payload.num = parser_getTypeProperty(yyvsp[0].ident.s);
 				freeident(&yyvsp[0].ident);
 			}
-#line 2605 "parser.c"
+#line 2593 "parser.c"
     break;
 
   case 46: /* constant_integer_expression: '-' constant_integer_expression  */
-#line 598 "Parser.y"
+#line 586 "Parser.y"
                                                           {
 				yyval.payload.num = -yyvsp[0].payload.num;
 			}
-#line 2613 "parser.c"
+#line 2601 "parser.c"
     break;
 
   case 47: /* constant_integer_expression: constant_integer_expression T_SHIFT_LEFT constant_integer_expression  */
-#line 601 "Parser.y"
+#line 589 "Parser.y"
                                                                                                {
 				yyval.payload.num = yyvsp[-2].payload.num << yyvsp[0].payload.num;
 			}
-#line 2621 "parser.c"
+#line 2609 "parser.c"
     break;
 
   case 48: /* constant_integer_expression: constant_integer_expression '+' constant_integer_expression  */
-#line 604 "Parser.y"
+#line 592 "Parser.y"
                                                                                       {
 				yyval.payload.num = yyvsp[-2].payload.num + yyvsp[0].payload.num;
 			}
-#line 2629 "parser.c"
+#line 2617 "parser.c"
     break;
 
   case 49: /* constant_integer_expression: constant_integer_expression '|' constant_integer_expression  */
-#line 607 "Parser.y"
+#line 595 "Parser.y"
                                                                                       {
 				yyval.payload.num = yyvsp[-2].payload.num | yyvsp[0].payload.num;
 			}
-#line 2637 "parser.c"
+#line 2625 "parser.c"
     break;
 
   case 50: /* constant_integer_expression: constant_integer_expression '-' constant_integer_expression  */
-#line 610 "Parser.y"
+#line 598 "Parser.y"
                                                                                       {
 				yyval.payload.num = yyvsp[-2].payload.num - yyvsp[0].payload.num;
 			}
-#line 2645 "parser.c"
+#line 2633 "parser.c"
     break;
 
   case 51: /* constant_integer_expression: constant_integer_expression T_SHIFT_RIGHT constant_integer_expression  */
-#line 613 "Parser.y"
+#line 601 "Parser.y"
                                                                                                 {
 				yyval.payload.num = yyvsp[-2].payload.num >> yyvsp[0].payload.num;
 			}
-#line 2653 "parser.c"
+#line 2641 "parser.c"
     break;
 
   case 52: /* constant_integer_expression: '(' constant_integer_expression ')'  */
-#line 617 "Parser.y"
+#line 605 "Parser.y"
                         { 
 				yyval.payload.num = yyvsp[-1].payload.num; 
 			}
-#line 2661 "parser.c"
+#line 2649 "parser.c"
     break;
 
   case 53: /* opt_enum_assignment: %empty  */
-#line 621 "Parser.y"
+#line 609 "Parser.y"
                      {
 				yyval.payload.num = _currentTypeDescriptor->ptd_numberOfProperties;
 			}
-#line 2669 "parser.c"
+#line 2657 "parser.c"
     break;
 
   case 54: /* opt_enum_assignment: T_ASSIGN constant_integer_expression  */
-#line 624 "Parser.y"
+#line 612 "Parser.y"
                                                                {
 				yyval.payload.num = yyvsp[0].payload.num;
 			}
-#line 2677 "parser.c"
+#line 2665 "parser.c"
     break;
 
   case 55: /* scope: %empty  */
-#line 628 "Parser.y"
+#line 616 "Parser.y"
                 { yyval.ident.scope = MS_GLOBAL; }
-#line 2683 "parser.c"
+#line 2671 "parser.c"
     break;
 
   case 56: /* scope: T_STATIC  */
-#line 629 "Parser.y"
+#line 617 "Parser.y"
                                    { yyval.ident.scope = MS_LOCAL; }
-#line 2689 "parser.c"
+#line 2677 "parser.c"
     break;
 
   case 60: /* $@8: %empty  */
-#line 639 "Parser.y"
+#line 627 "Parser.y"
                 { _bDefiningConst = 1; }
-#line 2695 "parser.c"
+#line 2683 "parser.c"
     break;
 
   case 61: /* $@9: %empty  */
-#line 639 "Parser.y"
+#line 627 "Parser.y"
                                                                                        { _bDefiningConst = 0; }
-#line 2701 "parser.c"
+#line 2689 "parser.c"
     break;
 
   case 62: /* constdef: $@8 variable_identifier T_ASSIGN constant_literal $@9  */
-#line 640 "Parser.y"
+#line 628 "Parser.y"
                         {
 				if (yyvsp[-3].ident.s != 0) {
 					sym_createSymbol(_currentIdentifierContext, yyvsp[-3].ident.s,
@@ -2713,106 +2701,106 @@ yyreduce:
 					freeitem(&yyvsp[-1].payload.v.data.string);
 				}
 			}
-#line 2717 "parser.c"
+#line 2705 "parser.c"
     break;
 
   case 63: /* constant_literal: simple_literal  */
-#line 653 "Parser.y"
+#line 641 "Parser.y"
                                        { 
 				yyval.payload = yyvsp[0].payload; 
 			}
-#line 2725 "parser.c"
+#line 2713 "parser.c"
     break;
 
   case 64: /* constant_literal: T_STRING  */
-#line 656 "Parser.y"
+#line 644 "Parser.y"
                                         {
 				yyval.payload.v.data.string = yyvsp[0].ident.s;
 				yyval.payload.v.type = PKS_VT_STRING;
 			}
-#line 2734 "parser.c"
+#line 2722 "parser.c"
     break;
 
   case 65: /* variable_identifier: T_IDENT  */
-#line 662 "Parser.y"
+#line 650 "Parser.y"
                                 {
 				yyval.ident = yyvsp[0].ident; 
 				yyval.payload.heapIndex = _localVariableIndex;
 				yyval.ident.isLocalVar = !_bInHeader;
 			}
-#line 2744 "parser.c"
+#line 2732 "parser.c"
     break;
 
   case 66: /* variable_identifier: T_VARIABLE  */
-#line 667 "Parser.y"
+#line 655 "Parser.y"
                                      {
 				yyerror("Illegal redefinition of variable %s.", yyvsp[0].ident.s);
 				freeident(&yyvsp[0].ident);
 				yyval.ident.s = NULL;
 				yyval.ident.stringIsAlloced = 0;
 			}
-#line 2755 "parser.c"
+#line 2743 "parser.c"
     break;
 
   case 67: /* variable_identifier: T_NUM  */
-#line 673 "Parser.y"
+#line 661 "Parser.y"
                                 {
 				yyval.ident = yyvsp[0].ident;
 				yyval.ident.s = NULL;
 				yyval.ident.stringIsAlloced = 0;
 				yyerror("Cannot redefine constant / cannot use number as variable identifier.");
 			}
-#line 2766 "parser.c"
+#line 2754 "parser.c"
     break;
 
   case 68: /* variable_identifier: T_STRING  */
-#line 679 "Parser.y"
+#line 667 "Parser.y"
                                    {
 				yyval.ident = yyvsp[0].ident; 
 				yyerror("Identifier cannot be used to define variable (redefinition of constant?).");
 			}
-#line 2775 "parser.c"
+#line 2763 "parser.c"
     break;
 
   case 69: /* variable_reference: T_VARIABLE  */
-#line 685 "Parser.y"
+#line 673 "Parser.y"
                                         {	
 				yyval.ident = yyvsp[0].ident; 
 			}
-#line 2783 "parser.c"
+#line 2771 "parser.c"
     break;
 
   case 70: /* variable_reference: T_IDENT  */
-#line 688 "Parser.y"
+#line 676 "Parser.y"
                                         {   
 				yyerror("Using undeclared variable %s", yyvsp[0].ident.s);
 				// auto-correct by introducing variable
 				sym_createSymbol(_currentIdentifierContext, yyvsp[0].ident.s, _bInHeader ? S_VARIABLE : S_LOCAL_VARIABLE, PKS_VT_NUMBER, (GENERIC_DATA) {0}, 0);
 				freeident(&yyvsp[0].ident);
 			}
-#line 2794 "parser.c"
+#line 2782 "parser.c"
     break;
 
   case 71: /* macro_declaration: T_IDENT  */
-#line 697 "Parser.y"
+#line 685 "Parser.y"
                            {
 				yyval.ident = yyvsp[0].ident;
 			}
-#line 2802 "parser.c"
+#line 2790 "parser.c"
     break;
 
   case 72: /* macro_declaration: T_FUNC  */
-#line 700 "Parser.y"
+#line 688 "Parser.y"
                                  {
 				yyerror("Illegal attempt to redefine native method");
 				yyval.ident.s = 0;
 				yyval.ident.stringIsAlloced = 0;
 			}
-#line 2812 "parser.c"
+#line 2800 "parser.c"
     break;
 
   case 73: /* macro_type: scope T_VOID  */
-#line 706 "Parser.y"
+#line 694 "Parser.y"
                              {
 				yyval.ident.scope = yyvsp[-1].ident.scope;
 				yyval.ident.arraySize = 0;
@@ -2821,11 +2809,11 @@ yyreduce:
 					parser_startNativeMethod(PKS_VT_NIL);
 				}
 			}
-#line 2825 "parser.c"
+#line 2813 "parser.c"
     break;
 
   case 74: /* macro_type: scope type_name  */
-#line 715 "Parser.y"
+#line 703 "Parser.y"
                                         {
 				yyval.ident.type = yyvsp[0].ident.type;
 				yyval.ident.scope = yyvsp[-1].ident.scope;
@@ -2834,21 +2822,21 @@ yyreduce:
 					parser_startNativeMethod(yyvsp[0].ident.type);
 				}
 			}
-#line 2838 "parser.c"
+#line 2826 "parser.c"
     break;
 
   case 75: /* macrostart: macro_type macro_declaration '(' argument_list ')' optional_description  */
-#line 725 "Parser.y"
+#line 713 "Parser.y"
                         {	yyval.ident = yyvsp[-4].ident;
 				yyval.ident.scope = yyvsp[-5].ident.scope;
 				yyval.ident.type = yyvsp[-5].ident.type;
 				YY_EMIT(C_SET_STACKFRAME,(GENERIC_DATA){0});
 			}
-#line 2848 "parser.c"
+#line 2836 "parser.c"
     break;
 
   case 77: /* var_decl: type_name variable_identifier assignment_expression  */
-#line 733 "Parser.y"
+#line 721 "Parser.y"
                                                                     {
 				parser_defineVariable(yyvsp[-1].ident.s, yyvsp[-2].ident.type, 0, yyvsp[-2].ident.arraySize);
 				parser_emitAssignment(&yyvsp[-1].ident, yyvsp[-1].payload.heapIndex);
@@ -2856,56 +2844,56 @@ yyreduce:
 				YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});
 				yyval.ident.type = yyvsp[-2].ident.type;
 			}
-#line 2860 "parser.c"
+#line 2848 "parser.c"
     break;
 
   case 78: /* var_decl: type_name variable_identifier  */
-#line 739 "Parser.y"
+#line 727 "Parser.y"
                                                           {
 				parser_defineVariable(yyvsp[0].ident.s, yyvsp[-1].ident.type, 0, yyvsp[-1].ident.arraySize);
 				freeident(&yyvsp[0].ident);
 				yyval.ident.type = yyvsp[-1].ident.type;
 			}
-#line 2870 "parser.c"
+#line 2858 "parser.c"
     break;
 
   case 80: /* optional_description: T_STRING  */
-#line 747 "Parser.y"
+#line 735 "Parser.y"
                                  {
 				yywarning("Old Style macro descriptions not supported any more. Use C-Syntax style comments to describe macros.");
 				freeident(&yyvsp[0].ident);
 			}
-#line 2879 "parser.c"
+#line 2867 "parser.c"
     break;
 
   case 89: /* non_empty_parameters: error  */
-#line 765 "Parser.y"
+#line 753 "Parser.y"
                                 {
 				yyerror("illegal parameters for method call");
 			}
-#line 2887 "parser.c"
+#line 2875 "parser.c"
     break;
 
   case 90: /* type_name_optional: type_name  */
-#line 769 "Parser.y"
+#line 757 "Parser.y"
                               {
 				yyval.ident.type = yyvsp[0].ident.type;
 				yyval.ident.isOptional = 0;
 			}
-#line 2896 "parser.c"
+#line 2884 "parser.c"
     break;
 
   case 91: /* type_name_optional: type_name '?'  */
-#line 773 "Parser.y"
+#line 761 "Parser.y"
                                         {
 				yyval.ident.type = yyvsp[-1].ident.type;
 				yyval.ident.isOptional = 1;
 			}
-#line 2905 "parser.c"
+#line 2893 "parser.c"
     break;
 
   case 92: /* argument_declaration: type_name_optional variable_identifier  */
-#line 778 "Parser.y"
+#line 766 "Parser.y"
                                                              {
 				if (_bInNativeDefinition) {
 					parser_nativeMethodAddParam(yyvsp[-1].ident.type, yyvsp[0].ident.s, yyvsp[-1].ident.isOptional);
@@ -2916,194 +2904,192 @@ yyreduce:
 				freeident(&yyvsp[0].ident);
 				_nparam++;
 			}
-#line 2920 "parser.c"
+#line 2908 "parser.c"
     break;
 
   case 93: /* argument_declaration: T_ELLIPSIS  */
-#line 787 "Parser.y"
+#line 775 "Parser.y"
                                        { 
 				if (_bInNativeDefinition) {
 					parser_nativeMethodAddParam(yyvsp[0].ident.type, "...",  1);
 				}
 			}
-#line 2930 "parser.c"
+#line 2918 "parser.c"
     break;
 
   case 96: /* $@10: %empty  */
-#line 796 "Parser.y"
+#line 784 "Parser.y"
                          {
 				start_annotation(_strdup(yyvsp[0].ident.s));
 				freeident(&yyvsp[0].ident);
 			}
-#line 2939 "parser.c"
+#line 2927 "parser.c"
     break;
 
   case 98: /* annotation_value: T_IDENT T_ASSIGN T_STRING  */
-#line 801 "Parser.y"
+#line 789 "Parser.y"
                                             {
 				parser_defineAnnotationValue(yyvsp[-2].ident.s, yyvsp[0].ident.s);
 			}
-#line 2947 "parser.c"
+#line 2935 "parser.c"
     break;
 
   case 99: /* annotation_value: T_IDENT  */
-#line 803 "Parser.y"
+#line 791 "Parser.y"
                                     {
 				parser_defineAnnotationValue(yyvsp[0].ident.s, _strdup("true"));
 			}
-#line 2955 "parser.c"
+#line 2943 "parser.c"
     break;
 
   case 100: /* annotation_value: T_STRING  */
-#line 805 "Parser.y"
+#line 793 "Parser.y"
                                      {
 				parser_defineAnnotationValue(_strdup("value"), yyvsp[0].ident.s);
 			}
-#line 2963 "parser.c"
+#line 2951 "parser.c"
     break;
 
   case 104: /* $@11: %empty  */
-#line 814 "Parser.y"
+#line 802 "Parser.y"
                                          {
 					init_native();
 				}
-#line 2971 "parser.c"
+#line 2959 "parser.c"
     break;
 
   case 105: /* native_function_definition: T_NATIVE $@11 macrostart  */
-#line 816 "Parser.y"
+#line 804 "Parser.y"
                                              {
 					char* pszLib;
 					char* pszMacroCName;
 					char* pszSignature;
 					parser_processNativeMethodAnnotations(&pszLib, &pszMacroCName, &pszSignature);
 					char* pszArgs = stringbuf_getString(_nativeMethodArgs);
-					if (!pszSignature) {
-						pszSignature = stringbuf_getString(_nativeMethodSignature);
-					}
 					if (!pszMacroCName) {
 						pszMacroCName = yyvsp[0].ident.s;
 					}
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszMacroCName});
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=yyvsp[0].ident.s});
+					// register right away as well, so we can use it.
 					if (!pszLib) {
 						pszLib = "PKSEDIT";
 					}
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszLib});
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszSignature});
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=stringbuf_getString(_yyCurrentComment)});
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszArgs});
-					_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
-							C_0FUNC, (GENERIC_DATA){ FUNC_RegisterNative}, 6);
-					// register right away as well, so we can use it.
-					function_registerNativeFunction(pszMacroCName, yyvsp[0].ident.s, pszLib, pszSignature, stringbuf_getString(_yyCurrentComment), pszArgs);
+					if (function_registerNativeFunctionWithHandler(pszMacroCName, yyvsp[0].ident.s, pszLib, pszSignature, stringbuf_getString(_yyCurrentComment), pszArgs, yyerror)) {
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszMacroCName});
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=yyvsp[0].ident.s});
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszLib});
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszSignature});
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=stringbuf_getString(_yyCurrentComment)});
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszArgs});
+						_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
+								C_0FUNC, (GENERIC_DATA){ FUNC_RegisterNative}, 6);
+					}
 					freeident(&yyvsp[0].ident);
 					finalize_native();
 				}
-#line 3004 "parser.c"
+#line 2990 "parser.c"
     break;
 
   case 106: /* native_function_definition: error  */
-#line 843 "Parser.y"
+#line 829 "Parser.y"
                                           {
 					finalize_native();
 					destroy_bytecodeBuffer(0);
 				}
-#line 3013 "parser.c"
+#line 2999 "parser.c"
     break;
 
   case 107: /* $@12: %empty  */
-#line 848 "Parser.y"
+#line 834 "Parser.y"
                   { init_macroDefinition(); }
-#line 3019 "parser.c"
+#line 3005 "parser.c"
     break;
 
   case 108: /* macro_definition: $@12 macrostart block  */
-#line 849 "Parser.y"
+#line 835 "Parser.y"
                                                  {
 				parser_finalizeMacroDefinition(&yyvsp[-1]);
 			}
-#line 3027 "parser.c"
+#line 3013 "parser.c"
     break;
 
   case 112: /* statement: call_expression ';'  */
-#line 857 "Parser.y"
+#line 843 "Parser.y"
                                               { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
-#line 3033 "parser.c"
+#line 3019 "parser.c"
     break;
 
   case 113: /* statement: assignment ';'  */
-#line 858 "Parser.y"
+#line 844 "Parser.y"
                                          { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
-#line 3039 "parser.c"
+#line 3025 "parser.c"
     break;
 
   case 114: /* statement: if_expression  */
-#line 859 "Parser.y"
+#line 845 "Parser.y"
                                         { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
-#line 3045 "parser.c"
+#line 3031 "parser.c"
     break;
 
   case 115: /* statement: while_expression  */
-#line 860 "Parser.y"
+#line 846 "Parser.y"
                                            { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
-#line 3051 "parser.c"
+#line 3037 "parser.c"
     break;
 
   case 116: /* statement: for_loop_expression  */
-#line 861 "Parser.y"
+#line 847 "Parser.y"
                                               { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); }
-#line 3057 "parser.c"
+#line 3043 "parser.c"
     break;
 
   case 117: /* statement: switch_expression  */
-#line 862 "Parser.y"
+#line 848 "Parser.y"
                                             { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});  }
-#line 3063 "parser.c"
+#line 3049 "parser.c"
     break;
 
   case 122: /* statement: block  */
-#line 867 "Parser.y"
+#line 853 "Parser.y"
                                 { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});  }
-#line 3069 "parser.c"
+#line 3055 "parser.c"
     break;
 
   case 123: /* statement: increment_expression ';'  */
-#line 868 "Parser.y"
+#line 854 "Parser.y"
                                                    { YY_EMIT(C_POP_STACK,(GENERIC_DATA){0});  }
-#line 3075 "parser.c"
+#line 3061 "parser.c"
     break;
 
   case 126: /* statement: error ';'  */
-#line 871 "Parser.y"
+#line 857 "Parser.y"
                                     {
 				yyerror("Invalid statement. Expecting one of function call, assignment, if, while, case, break, continue, return, goto, increment_expression, block or label.");
 				yyerrok;
 			}
-#line 3084 "parser.c"
+#line 3070 "parser.c"
     break;
 
   case 127: /* assignment: variable_reference assignment_expression  */
-#line 876 "Parser.y"
+#line 862 "Parser.y"
                                                      {
 				if (typesAreAssignmentIncompatible(yyvsp[-1].ident.type, yyvsp[0].ident.type)) {
 					yywarning("Assigning expression of type %s to variable of type %s", types_nameFor(yyvsp[0].ident.type), types_nameFor(yyvsp[-1].ident.type));
 				}
 				parser_emitAssignment(&yyvsp[-1].ident, yyvsp[-1].payload.heapIndex);
 			}
-#line 3095 "parser.c"
+#line 3081 "parser.c"
     break;
 
   case 128: /* $@13: %empty  */
-#line 883 "Parser.y"
+#line 869 "Parser.y"
                                                       {
 				_assignedSlotType = parser_pushFieldIndexWithError(yyvsp[-2].ident.type, yyvsp[0].ident.s);
 			}
-#line 3103 "parser.c"
+#line 3089 "parser.c"
     break;
 
   case 129: /* assignment: assignment_target '.' T_IDENT $@13 assignment_expression  */
-#line 885 "Parser.y"
+#line 871 "Parser.y"
                                                       {
 				_currentBytecodeBuffer->bb_current = bytecode_emitInstruction(_currentBytecodeBuffer, C_ASSIGN_SLOT, (GENERIC_DATA) { 0 });
 				if (typesAreAssignmentIncompatible(_assignedSlotType, yyvsp[0].ident.type)) {
@@ -3111,563 +3097,563 @@ yyreduce:
 				}
 				freeident(&yyvsp[-2].ident);
 			}
-#line 3115 "parser.c"
+#line 3101 "parser.c"
     break;
 
   case 130: /* assignment: assignment_target '[' binary_expression ']' assignment_expression  */
-#line 893 "Parser.y"
+#line 879 "Parser.y"
                                                                                           {
 				_currentBytecodeBuffer->bb_current = bytecode_emitInstruction(_currentBytecodeBuffer, C_ASSIGN_SLOT, (GENERIC_DATA) { 0 });
 			}
-#line 3123 "parser.c"
+#line 3109 "parser.c"
     break;
 
   case 132: /* @14: %empty  */
-#line 899 "Parser.y"
+#line 885 "Parser.y"
                                            {
 				parser_emitPushVariable(&yyvsp[0].ident, yyvsp[0].payload.heapIndex);
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3132 "parser.c"
+#line 3118 "parser.c"
     break;
 
   case 133: /* shorthand_assignment: variable_reference @14 shorthand_assignment_operator expression  */
-#line 902 "Parser.y"
+#line 888 "Parser.y"
                                                                    {
 				YY_EMIT(C_BINOP, (GENERIC_DATA){yyvsp[-1].payload.binop});
 				parser_emitAssignment(&yyvsp[-3].ident, yyvsp[-3].payload.heapIndex);
 			}
-#line 3141 "parser.c"
+#line 3127 "parser.c"
     break;
 
   case 134: /* assignment_target: variable_reference  */
-#line 907 "Parser.y"
+#line 893 "Parser.y"
                                       {
 				parser_emitPushVariable(&yyvsp[0].ident, yyvsp[0].payload.heapIndex);
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3150 "parser.c"
+#line 3136 "parser.c"
     break;
 
   case 135: /* shorthand_assignment_operator: T_SH_ASSIGN_MULT  */
-#line 913 "Parser.y"
+#line 899 "Parser.y"
                                          { yyval.payload.binop = BIN_MUL; }
-#line 3156 "parser.c"
+#line 3142 "parser.c"
     break;
 
   case 136: /* shorthand_assignment_operator: T_SH_ASSIGN_DIV  */
-#line 914 "Parser.y"
+#line 900 "Parser.y"
                                           { yyval.payload.binop = BIN_DIV; }
-#line 3162 "parser.c"
+#line 3148 "parser.c"
     break;
 
   case 137: /* shorthand_assignment_operator: T_SH_ASSIGN_MOD  */
-#line 915 "Parser.y"
+#line 901 "Parser.y"
                                           { yyval.payload.binop = BIN_MOD; }
-#line 3168 "parser.c"
+#line 3154 "parser.c"
     break;
 
   case 138: /* shorthand_assignment_operator: T_SH_ASSIGN_PLUS  */
-#line 916 "Parser.y"
+#line 902 "Parser.y"
                                            { yyval.payload.binop = BIN_ADD; }
-#line 3174 "parser.c"
+#line 3160 "parser.c"
     break;
 
   case 139: /* shorthand_assignment_operator: T_SH_ASSIGN_MINUS  */
-#line 917 "Parser.y"
+#line 903 "Parser.y"
                                             { yyval.payload.binop = BIN_SUB; }
-#line 3180 "parser.c"
+#line 3166 "parser.c"
     break;
 
   case 140: /* assignment_expression: T_ASSIGN expression  */
-#line 919 "Parser.y"
+#line 905 "Parser.y"
                                                 { 
 				yyval.payload.v = yyvsp[0].payload.v;
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3189 "parser.c"
+#line 3175 "parser.c"
     break;
 
   case 141: /* expression: binary_expression  */
-#line 924 "Parser.y"
+#line 910 "Parser.y"
                               { 
 				yyval.payload.v = yyvsp[0].payload.v;
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3198 "parser.c"
+#line 3184 "parser.c"
     break;
 
   case 142: /* expression: range_expression  */
-#line 928 "Parser.y"
+#line 914 "Parser.y"
                                            { 
 				yyval.payload.v = yyvsp[0].payload.v; 
 				yyval.ident.type = PKS_VT_RANGE;
 			}
-#line 3207 "parser.c"
+#line 3193 "parser.c"
     break;
 
   case 143: /* $@15: %empty  */
-#line 934 "Parser.y"
+#line 920 "Parser.y"
                                                                      { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_RANGE}); }
-#line 3213 "parser.c"
+#line 3199 "parser.c"
     break;
 
   case 146: /* range_increment: T_DOTDOT binary_expression  */
-#line 937 "Parser.y"
+#line 923 "Parser.y"
                                                      { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_RANGE}); }
-#line 3219 "parser.c"
+#line 3205 "parser.c"
     break;
 
   case 147: /* minusminus_plusplus: T_MINUSMINUS  */
-#line 940 "Parser.y"
+#line 926 "Parser.y"
                                      { yyval.payload.num = -1; }
-#line 3225 "parser.c"
+#line 3211 "parser.c"
     break;
 
   case 148: /* minusminus_plusplus: T_PLUSPLUS  */
-#line 941 "Parser.y"
+#line 927 "Parser.y"
                                      { yyval.payload.num = 1; }
-#line 3231 "parser.c"
+#line 3217 "parser.c"
     break;
 
   case 149: /* increment_expression: variable_reference minusminus_plusplus  */
-#line 944 "Parser.y"
+#line 930 "Parser.y"
                                                                { 
 				_currentBytecodeBuffer->bb_current = bytecode_emitIncrementExpression(_currentBytecodeBuffer, yyvsp[-1].ident.s, yyvsp[-1].payload.heapIndex, yyvsp[-1].ident.isLocalVar, (int)yyvsp[0].payload.num);
 				yyval.ident.type = yyvsp[-1].ident.type;
 			}
-#line 3240 "parser.c"
+#line 3226 "parser.c"
     break;
 
   case 150: /* simple_term: primary_expression  */
-#line 949 "Parser.y"
+#line 935 "Parser.y"
                                 { 
 				yyval.payload.v = yyvsp[0].payload.v;
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3249 "parser.c"
+#line 3235 "parser.c"
     break;
 
   case 151: /* simple_term: call_expression  */
-#line 953 "Parser.y"
+#line 939 "Parser.y"
                                           {
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3257 "parser.c"
+#line 3243 "parser.c"
     break;
 
   case 152: /* simple_term: constructor_expression  */
-#line 956 "Parser.y"
+#line 942 "Parser.y"
                                                  {
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3265 "parser.c"
+#line 3251 "parser.c"
     break;
 
   case 153: /* constructor_expression: T_NEW T_TYPE_IDENTIFIER '(' ')'  */
-#line 960 "Parser.y"
+#line 946 "Parser.y"
                                                         {
 				YY_EMIT(C_PUSH_NEW_INSTANCE, (GENERIC_DATA){yyvsp[-2].ident.type});
 				yyval.ident.type = yyvsp[-2].ident.type;
 			}
-#line 3274 "parser.c"
+#line 3260 "parser.c"
     break;
 
   case 154: /* type_cast: '(' type_name ')'  */
-#line 965 "Parser.y"
+#line 951 "Parser.y"
                                         {	
 				yyval.ident.type = yyvsp[-1].ident.type;
 				yyval.ident.arraySize = yyvsp[-1].ident.arraySize;
 			}
-#line 3283 "parser.c"
+#line 3269 "parser.c"
     break;
 
   case 155: /* unary_expression: '!' binary_expression  */
-#line 970 "Parser.y"
+#line 956 "Parser.y"
                                          { yyval.ident.type = PKS_VT_BOOLEAN; YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NOT});
 				yyval.ident.type = yyvsp[-1].ident.type;
 			}
-#line 3291 "parser.c"
+#line 3277 "parser.c"
     break;
 
   case 156: /* unary_expression: type_cast expression  */
-#line 973 "Parser.y"
+#line 959 "Parser.y"
                                                {
 				yyval.ident.type = yyvsp[-1].ident.type;
 				_currentBytecodeBuffer->bb_current = bytecode_emitBinaryOperation(_currentBytecodeBuffer, BIN_CAST, yyvsp[-1].ident.type);
 			}
-#line 3300 "parser.c"
+#line 3286 "parser.c"
     break;
 
   case 157: /* unary_expression: '~' binary_expression  */
-#line 977 "Parser.y"
+#line 963 "Parser.y"
                                                 { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_NOT}); yyval.ident.type = yyvsp[0].ident.type; }
-#line 3306 "parser.c"
+#line 3292 "parser.c"
     break;
 
   case 158: /* unary_expression: '+' binary_expression  */
-#line 978 "Parser.y"
+#line 964 "Parser.y"
                                                 { yyval.payload.v = yyvsp[0].payload.v; yyval.ident.type = yyvsp[0].ident.type; }
-#line 3312 "parser.c"
+#line 3298 "parser.c"
     break;
 
   case 159: /* unary_expression: '-' binary_expression  */
-#line 979 "Parser.y"
+#line 965 "Parser.y"
                                                 { 
 				_currentBytecodeBuffer->bb_current = bytecode_emitMultiplyWithLiteralExpression(_currentBytecodeBuffer, &yyvsp[0].payload.v, -1);
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3321 "parser.c"
+#line 3307 "parser.c"
     break;
 
   case 160: /* sub_expression: simple_term  */
-#line 984 "Parser.y"
+#line 970 "Parser.y"
                             {
 				yyval.payload.v = yyvsp[0].payload.v;
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3330 "parser.c"
+#line 3316 "parser.c"
     break;
 
   case 161: /* sub_expression: '(' binary_expression ')'  */
-#line 988 "Parser.y"
+#line 974 "Parser.y"
                                                     {
 				yyval.payload.v = yyvsp[-1].payload.v;
 				yyval.ident.type = yyvsp[-1].ident.type;
 			}
-#line 3339 "parser.c"
+#line 3325 "parser.c"
     break;
 
   case 162: /* postfix_expression: simple_term  */
-#line 994 "Parser.y"
+#line 980 "Parser.y"
                                     { yyval.ident.type = yyvsp[0].ident.type;}
-#line 3345 "parser.c"
+#line 3331 "parser.c"
     break;
 
   case 163: /* postfix_expression: binary_expression '[' expression ']'  */
-#line 995 "Parser.y"
+#line 981 "Parser.y"
                                                                { 
 				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AT}); 
 				// cannot tell for now.
 				yyval.ident.type = PKS_VT_AUTO;
 			}
-#line 3355 "parser.c"
+#line 3341 "parser.c"
     break;
 
   case 164: /* postfix_expression: binary_expression '.' T_IDENT  */
-#line 1001 "Parser.y"
+#line 987 "Parser.y"
                                                       {
 				yyval.ident.type = parser_pushFieldIndexWithError(yyvsp[-2].ident.type, yyvsp[0].ident.s);
 				freeident(&yyvsp[0].ident);
 				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AT}); 
 			}
-#line 3365 "parser.c"
+#line 3351 "parser.c"
     break;
 
   case 165: /* binary_expression: postfix_expression  */
-#line 1008 "Parser.y"
+#line 994 "Parser.y"
                                            {
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3373 "parser.c"
+#line 3359 "parser.c"
     break;
 
   case 166: /* binary_expression: unary_expression  */
-#line 1011 "Parser.y"
+#line 997 "Parser.y"
                                            {
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3381 "parser.c"
+#line 3367 "parser.c"
     break;
 
   case 167: /* binary_expression: binary_expression '~' binary_expression  */
-#line 1014 "Parser.y"
+#line 1000 "Parser.y"
                                                                     { 
 				yyval.ident.type = PKS_VT_BOOLEAN; 
 				YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_MATCH}); 
 			}
-#line 3390 "parser.c"
+#line 3376 "parser.c"
     break;
 
   case 168: /* binary_expression: binary_expression T_NMATCH binary_expression  */
-#line 1018 "Parser.y"
+#line 1004 "Parser.y"
                                                                          { 
 				yyval.ident.type = PKS_VT_BOOLEAN; 
 				YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NMATCH}); 
 			}
-#line 3399 "parser.c"
+#line 3385 "parser.c"
     break;
 
   case 169: /* binary_expression: bit_expression  */
-#line 1022 "Parser.y"
+#line 1008 "Parser.y"
                                          { yyval.ident.type = yyvsp[0].ident.type; }
-#line 3405 "parser.c"
+#line 3391 "parser.c"
     break;
 
   case 170: /* binary_expression: multiplicative_expression  */
-#line 1023 "Parser.y"
+#line 1009 "Parser.y"
                                                     { yyval.ident.type = yyvsp[0].ident.type; }
-#line 3411 "parser.c"
+#line 3397 "parser.c"
     break;
 
   case 171: /* binary_expression: additive_expression  */
-#line 1024 "Parser.y"
+#line 1010 "Parser.y"
                                               { yyval.ident.type = yyvsp[0].ident.type; }
-#line 3417 "parser.c"
+#line 3403 "parser.c"
     break;
 
   case 172: /* binary_expression: equality_expression  */
-#line 1025 "Parser.y"
+#line 1011 "Parser.y"
                                               { yyval.ident.type = PKS_VT_BOOLEAN; }
-#line 3423 "parser.c"
+#line 3409 "parser.c"
     break;
 
   case 173: /* binary_expression: relational_expression  */
-#line 1026 "Parser.y"
+#line 1012 "Parser.y"
                                                 { yyval.ident.type = PKS_VT_BOOLEAN; }
-#line 3429 "parser.c"
+#line 3415 "parser.c"
     break;
 
   case 174: /* binary_expression: shift_expression  */
-#line 1027 "Parser.y"
+#line 1013 "Parser.y"
                                            { yyval.ident.type = yyvsp[0].ident.type; }
-#line 3435 "parser.c"
+#line 3421 "parser.c"
     break;
 
   case 175: /* binary_expression: logical_expression  */
-#line 1028 "Parser.y"
+#line 1014 "Parser.y"
                                              { yyval.ident.type = PKS_VT_BOOLEAN; }
-#line 3441 "parser.c"
+#line 3427 "parser.c"
     break;
 
   case 176: /* binary_expression: '(' binary_expression ')'  */
-#line 1029 "Parser.y"
+#line 1015 "Parser.y"
                                                         { yyval.payload.v = yyvsp[-1].payload.v; yyval.ident.type = yyvsp[-1].ident.type; }
-#line 3447 "parser.c"
+#line 3433 "parser.c"
     break;
 
   case 177: /* binary_expression: ternary_expression  */
-#line 1030 "Parser.y"
+#line 1016 "Parser.y"
                                              { 
 				yyval.payload.v = yyvsp[0].payload.v; 
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3456 "parser.c"
+#line 3442 "parser.c"
     break;
 
   case 178: /* binary_expression: variable_reference assignment_expression  */
-#line 1034 "Parser.y"
+#line 1020 "Parser.y"
                                                                    {
 				parser_emitAssignment(&yyvsp[-1].ident, yyvsp[-1].payload.heapIndex);
 				yyval.ident.type = yyvsp[-1].ident.type;
 			}
-#line 3465 "parser.c"
+#line 3451 "parser.c"
     break;
 
   case 179: /* @16: %empty  */
-#line 1040 "Parser.y"
+#line 1026 "Parser.y"
                                                 {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, andid, _shortcutJumpLevel,BRA_TOS_IF_FALSE);
 				yyval.payload.num = _shortcutJumpLevel++;
 			}
-#line 3474 "parser.c"
+#line 3460 "parser.c"
     break;
 
   case 180: /* logical_expression: binary_expression T_AND @16 binary_expression  */
-#line 1043 "Parser.y"
+#line 1029 "Parser.y"
                                             { 
 				yyval.ident.type = PKS_VT_BOOLEAN;
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, andid, (int)yyvsp[-1].payload.num);
 			}
-#line 3483 "parser.c"
+#line 3469 "parser.c"
     break;
 
   case 181: /* @17: %empty  */
-#line 1047 "Parser.y"
+#line 1033 "Parser.y"
                                                  {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, orid, _shortcutJumpLevel,BRA_TOS_IF_TRUE);
 				yyval.payload.num = _shortcutJumpLevel++;
 			}
-#line 3492 "parser.c"
+#line 3478 "parser.c"
     break;
 
   case 182: /* logical_expression: binary_expression T_OR @17 binary_expression  */
-#line 1050 "Parser.y"
+#line 1036 "Parser.y"
                                             { 
 				yyval.ident.type = PKS_VT_BOOLEAN; 
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, orid, (int)yyvsp[-1].payload.num);
 			}
-#line 3501 "parser.c"
+#line 3487 "parser.c"
     break;
 
   case 183: /* bit_expression: binary_expression '&' binary_expression  */
-#line 1056 "Parser.y"
+#line 1042 "Parser.y"
                                                                         { 
 				yyval.ident.type = yyvsp[-2].ident.type;
 				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_AND}); 
 			}
-#line 3510 "parser.c"
+#line 3496 "parser.c"
     break;
 
   case 184: /* bit_expression: binary_expression '|' binary_expression  */
-#line 1060 "Parser.y"
+#line 1046 "Parser.y"
                                                                         { 
 				yyval.ident.type = yyvsp[-2].ident.type; 
 				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_OR}); 
 			}
-#line 3519 "parser.c"
+#line 3505 "parser.c"
     break;
 
   case 185: /* bit_expression: binary_expression '^' binary_expression  */
-#line 1064 "Parser.y"
+#line 1050 "Parser.y"
                                                                         { 
 				yyval.ident.type = yyvsp[-2].ident.type; 
 				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_XOR}); 
 			}
-#line 3528 "parser.c"
+#line 3514 "parser.c"
     break;
 
   case 186: /* relational_expression: binary_expression '<' binary_expression  */
-#line 1070 "Parser.y"
+#line 1056 "Parser.y"
                                                                 { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_LT}); }
-#line 3534 "parser.c"
+#line 3520 "parser.c"
     break;
 
   case 187: /* relational_expression: binary_expression '>' binary_expression  */
-#line 1071 "Parser.y"
+#line 1057 "Parser.y"
                                                                   { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_GT}); }
-#line 3540 "parser.c"
+#line 3526 "parser.c"
     break;
 
   case 188: /* relational_expression: binary_expression T_LE binary_expression  */
-#line 1072 "Parser.y"
+#line 1058 "Parser.y"
                                                                    { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_LE}); }
-#line 3546 "parser.c"
+#line 3532 "parser.c"
     break;
 
   case 189: /* relational_expression: binary_expression T_GE binary_expression  */
-#line 1073 "Parser.y"
+#line 1059 "Parser.y"
                                                                    { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_GE}); }
-#line 3552 "parser.c"
+#line 3538 "parser.c"
     break;
 
   case 190: /* equality_expression: binary_expression T_EQ binary_expression  */
-#line 1076 "Parser.y"
+#line 1062 "Parser.y"
                                                                  { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_EQ}); }
-#line 3558 "parser.c"
+#line 3544 "parser.c"
     break;
 
   case 191: /* equality_expression: binary_expression T_NE binary_expression  */
-#line 1077 "Parser.y"
+#line 1063 "Parser.y"
                                                                    { YY_EMIT(C_LOGICAL_OPERATION, (GENERIC_DATA){CT_NE}); }
-#line 3564 "parser.c"
+#line 3550 "parser.c"
     break;
 
   case 192: /* shift_expression: binary_expression T_SHIFT_LEFT binary_expression  */
-#line 1080 "Parser.y"
+#line 1066 "Parser.y"
                                                                                 { yyval.ident.type = yyvsp[-2].ident.type; YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SHIFT_LEFT}); }
-#line 3570 "parser.c"
+#line 3556 "parser.c"
     break;
 
   case 193: /* shift_expression: binary_expression T_SHIFT_RIGHT binary_expression  */
-#line 1081 "Parser.y"
+#line 1067 "Parser.y"
                                                                             { yyval.ident.type = yyvsp[-2].ident.type; YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SHIFT_RIGHT}); }
-#line 3576 "parser.c"
+#line 3562 "parser.c"
     break;
 
   case 194: /* additive_expression: binary_expression '-' binary_expression  */
-#line 1084 "Parser.y"
+#line 1070 "Parser.y"
                                                                         { 
 				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_SUB}); 
 			}
-#line 3584 "parser.c"
+#line 3570 "parser.c"
     break;
 
   case 195: /* additive_expression: binary_expression '+' binary_expression  */
-#line 1087 "Parser.y"
+#line 1073 "Parser.y"
                                                                         { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_ADD}); }
-#line 3590 "parser.c"
+#line 3576 "parser.c"
     break;
 
   case 196: /* multiplicative_expression: binary_expression '/' binary_expression  */
-#line 1090 "Parser.y"
+#line 1076 "Parser.y"
                                                                         { yyval.ident.type = yyvsp[-2].ident.type; YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_DIV}); }
-#line 3596 "parser.c"
+#line 3582 "parser.c"
     break;
 
   case 197: /* multiplicative_expression: binary_expression T_POWER_TO binary_expression  */
-#line 1091 "Parser.y"
+#line 1077 "Parser.y"
                                                                          { yyval.ident.type = yyvsp[-2].ident.type; YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_POWER}); }
-#line 3602 "parser.c"
+#line 3588 "parser.c"
     break;
 
   case 198: /* multiplicative_expression: binary_expression '%' binary_expression  */
-#line 1092 "Parser.y"
+#line 1078 "Parser.y"
                                                                         { YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MOD}); }
-#line 3608 "parser.c"
+#line 3594 "parser.c"
     break;
 
   case 199: /* multiplicative_expression: binary_expression '*' binary_expression  */
-#line 1093 "Parser.y"
+#line 1079 "Parser.y"
                                                                         { 
 				YY_EMIT(C_BINOP, (GENERIC_DATA){BIN_MUL}); 
 				yyval.ident.type = PKS_VT_AUTO;
 			}
-#line 3617 "parser.c"
+#line 3603 "parser.c"
     break;
 
   case 201: /* condition: '(' binary_expression  */
-#line 1101 "Parser.y"
+#line 1087 "Parser.y"
                                                 {
 				yyerror("Missing closing parenthesis )");
 			}
-#line 3625 "parser.c"
+#line 3611 "parser.c"
     break;
 
   case 202: /* primary_expression: T_VARIABLE  */
-#line 1106 "Parser.y"
+#line 1092 "Parser.y"
                                    {
 				parser_emitPushVariable(&yyvsp[0].ident, yyvsp[0].payload.heapIndex);
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 3634 "parser.c"
+#line 3620 "parser.c"
     break;
 
   case 203: /* primary_expression: string  */
-#line 1110 "Parser.y"
+#line 1096 "Parser.y"
                                  {
 				YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=yyvsp[0].ident.s});
 				yyval.ident.type = PKS_VT_STRING;
 				freeident(&yyvsp[0].ident);
 			}
-#line 3644 "parser.c"
+#line 3630 "parser.c"
     break;
 
   case 204: /* primary_expression: simple_literal  */
-#line 1115 "Parser.y"
+#line 1101 "Parser.y"
                                          {	yyval.ident.type = yyvsp[0].ident.type;	}
-#line 3650 "parser.c"
+#line 3636 "parser.c"
     break;
 
   case 205: /* primary_expression: T_IDENT  */
-#line 1116 "Parser.y"
+#line 1102 "Parser.y"
                                   {
 				yyerror("Undefined identifier %s", yyvsp[0].ident.s);
 				parser_emitPushVariable(&yyvsp[0].ident, yyvsp[0].payload.heapIndex);
 				freeident(&yyvsp[0].ident);
 				yyval.ident.type = PKS_VT_STRING;  
 			}
-#line 3661 "parser.c"
+#line 3647 "parser.c"
     break;
 
   case 206: /* string: T_STRING  */
-#line 1123 "Parser.y"
+#line 1109 "Parser.y"
                          {	yyval.ident = yyvsp[0].ident; }
-#line 3667 "parser.c"
+#line 3653 "parser.c"
     break;
 
   case 207: /* string: string T_STRING  */
-#line 1124 "Parser.y"
+#line 1110 "Parser.y"
                                           { 
 				if ((yyval.ident.s = malloc(strlen(yyvsp[-1].ident.s)+strlen(yyvsp[0].ident.s)+1)) != 0) {
 					strcat(strcpy(yyval.ident.s,yyvsp[-1].ident.s),yyvsp[0].ident.s);
@@ -3679,115 +3665,115 @@ yyreduce:
 					yyval.ident = yyvsp[0].ident;
 				}
 			}
-#line 3683 "parser.c"
+#line 3669 "parser.c"
     break;
 
   case 208: /* break: T_BREAK opt_num ';'  */
-#line 1137 "Parser.y"
+#line 1123 "Parser.y"
                         {	bytecode_emitGotoInstruction(_currentBytecodeBuffer, lendid,_breaklevel-(int)yyvsp[-1].payload.num,BRA_ALWAYS); }
-#line 3689 "parser.c"
+#line 3675 "parser.c"
     break;
 
   case 209: /* continue: T_CONTINUE opt_num ';'  */
-#line 1139 "Parser.y"
+#line 1125 "Parser.y"
                                        {
 				// in the case this is a continue in a for(int i;b;i++) loop, generate the i++ code before continuing.
 				parser_flushBuffer(_breaklevel-(int)yyvsp[-1].payload.num+1);
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, lstartid,_breaklevel-(int)yyvsp[-1].payload.num,BRA_ALWAYS); 
 			}
-#line 3699 "parser.c"
+#line 3685 "parser.c"
     break;
 
   case 210: /* return_expression: T_RETURN ';'  */
-#line 1146 "Parser.y"
+#line 1132 "Parser.y"
                                      {
 				YY_EMIT(C_STOP,(GENERIC_DATA){0});
 			}
-#line 3707 "parser.c"
+#line 3693 "parser.c"
     break;
 
   case 211: /* return_expression: T_RETURN expression ';'  */
-#line 1149 "Parser.y"
+#line 1135 "Parser.y"
                                                 {
 				YY_EMIT(C_STOP,(GENERIC_DATA){0});
 			}
-#line 3715 "parser.c"
+#line 3701 "parser.c"
     break;
 
   case 212: /* opt_num: %empty  */
-#line 1153 "Parser.y"
+#line 1139 "Parser.y"
                 {	yyval.payload.num = 1;	}
-#line 3721 "parser.c"
+#line 3707 "parser.c"
     break;
 
   case 213: /* opt_num: T_NUM  */
-#line 1154 "Parser.y"
+#line 1140 "Parser.y"
                                 {	yyval.payload.num = yyvsp[0].payload.num; }
-#line 3727 "parser.c"
+#line 3713 "parser.c"
     break;
 
   case 218: /* case_selector: T_DEFAULT ':'  */
-#line 1163 "Parser.y"
+#line 1149 "Parser.y"
                                       {
 				bytecode_addSwitchCondition(_currentBytecodeBuffer, _breaklevel, PKS_VT_NIL, (GENERIC_DATA){.longValue=0});
 			}
-#line 3735 "parser.c"
+#line 3721 "parser.c"
     break;
 
   case 219: /* case_condition: integer_literal  */
-#line 1168 "Parser.y"
+#line 1154 "Parser.y"
                                         {
 				bytecode_addSwitchCondition(_currentBytecodeBuffer, _breaklevel, PKS_VT_NUMBER, (GENERIC_DATA){.longValue=yyvsp[0].payload.v.data.longValue});
 			}
-#line 3743 "parser.c"
+#line 3729 "parser.c"
     break;
 
   case 220: /* case_condition: T_STRING  */
-#line 1171 "Parser.y"
+#line 1157 "Parser.y"
                                    {
 				bytecode_addSwitchCondition(_currentBytecodeBuffer, _breaklevel, PKS_VT_STRING, (GENERIC_DATA){.string=yyvsp[0].ident.s});
 			}
-#line 3751 "parser.c"
+#line 3737 "parser.c"
     break;
 
   case 221: /* case_condition: T_NUM T_DOTDOT T_NUM  */
-#line 1174 "Parser.y"
+#line 1160 "Parser.y"
                                                {
 				bytecode_addSwitchCondition(_currentBytecodeBuffer, _breaklevel, PKS_VT_RANGE, (GENERIC_DATA){.range.r_start=yyvsp[-2].payload.num, .range.r_end=yyvsp[0].payload.num});
 			}
-#line 3759 "parser.c"
+#line 3745 "parser.c"
     break;
 
   case 222: /* label: T_IDENT ':'  */
-#line 1178 "Parser.y"
+#line 1164 "Parser.y"
                             {
 				bytecode_createBranchLabel(_currentBytecodeBuffer, yyvsp[-1].ident.s);
 				freeident(&yyvsp[-1].ident);
 			}
-#line 3768 "parser.c"
+#line 3754 "parser.c"
     break;
 
   case 223: /* goto_expression: T_GOTO T_IDENT  */
-#line 1184 "Parser.y"
+#line 1170 "Parser.y"
                                        {
 				_currentBytecodeBuffer->bb_current = bytecode_emitGotoLabelInstruction(yyvsp[0].ident.s,_currentBytecodeBuffer,BRA_ALWAYS);
 				freeident(&yyvsp[0].ident);
 			}
-#line 3777 "parser.c"
+#line 3763 "parser.c"
     break;
 
   case 224: /* $@18: %empty  */
-#line 1191 "Parser.y"
+#line 1177 "Parser.y"
                         {
 				_breaklevel++;
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, switchTableId,_breaklevel,BRA_ALWAYS);
 				bytecode_startSwitchTable(_breaklevel);
 			}
-#line 3787 "parser.c"
+#line 3773 "parser.c"
     break;
 
   case 225: /* switch_expression: T_SWITCH '(' expression ')' $@18 '{' case_clauses '}'  */
-#line 1197 "Parser.y"
+#line 1183 "Parser.y"
                         {
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, switchTableId,_breaklevel);
 				bytecode_destroyAutoLabelNamePrefix(switchTableId,_breaklevel);
@@ -3796,20 +3782,20 @@ yyreduce:
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lendid,_breaklevel);
 				bytecode_destroyAutoLabelNamePrefix(lendid,_breaklevel);
 			}
-#line 3800 "parser.c"
+#line 3786 "parser.c"
     break;
 
   case 226: /* $@19: %empty  */
-#line 1207 "Parser.y"
+#line 1193 "Parser.y"
                                          {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, lendid,_breaklevel,BRA_IF_FALSE);
 				_breaklevel++;
 			}
-#line 3809 "parser.c"
+#line 3795 "parser.c"
     break;
 
   case 227: /* for_loop_expression: T_FOR for_clause $@19 local_block  */
-#line 1210 "Parser.y"
+#line 1196 "Parser.y"
                                       {
 				if (yyvsp[-2].ident.s && yyvsp[-2].ident.stringIsAlloced) {
 					sym_remove(_currentIdentifierContext, yyvsp[-2].ident.s);
@@ -3822,87 +3808,87 @@ yyreduce:
 				bytecode_destroyAutoLabelNamePrefix(lstartid,_breaklevel);
 				bytecode_destroyAutoLabelNamePrefix(lendid,_breaklevel);
 			}
-#line 3826 "parser.c"
+#line 3812 "parser.c"
     break;
 
   case 230: /* $@20: %empty  */
-#line 1226 "Parser.y"
+#line 1212 "Parser.y"
                                        {
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lstartid,_breaklevel);
 			}
-#line 3834 "parser.c"
+#line 3820 "parser.c"
     break;
 
   case 231: /* $@21: %empty  */
-#line 1228 "Parser.y"
+#line 1214 "Parser.y"
                                                     {
 				parser_switchToBuffer(_breaklevel+1);
 			}
-#line 3842 "parser.c"
+#line 3828 "parser.c"
     break;
 
   case 232: /* $@22: %empty  */
-#line 1230 "Parser.y"
+#line 1216 "Parser.y"
                                         {
 				YY_EMIT(C_POP_STACK,(GENERIC_DATA){0}); 
 				parser_switchToBuffer(0);
 			}
-#line 3851 "parser.c"
+#line 3837 "parser.c"
     break;
 
   case 233: /* for_to_clause: '(' opt_for_initializer $@20 ';' binary_expression ';' $@21 for_increment $@22 ')'  */
-#line 1233 "Parser.y"
+#line 1219 "Parser.y"
                               {
 				yyval.ident = yyvsp[-8].ident;
 			}
-#line 3859 "parser.c"
+#line 3845 "parser.c"
     break;
 
   case 235: /* $@23: %empty  */
-#line 1238 "Parser.y"
+#line 1224 "Parser.y"
                                                         {
 				parser_defineVariable(yyvsp[0].ident.s, yyvsp[-1].ident.type, (intptr_t)0, yyvsp[-1].ident.arraySize);
 			}
-#line 3867 "parser.c"
+#line 3853 "parser.c"
     break;
 
   case 236: /* opt_for_initializer: type_name variable_identifier $@23 assignment_expression  */
-#line 1240 "Parser.y"
+#line 1226 "Parser.y"
                                                 {
 				yyval.ident = yyvsp[-2].ident;
 			}
-#line 3875 "parser.c"
+#line 3861 "parser.c"
     break;
 
   case 237: /* for_clause: for_to_clause  */
-#line 1244 "Parser.y"
+#line 1230 "Parser.y"
                               {
 				yyval.ident = yyvsp[0].ident;
 			}
-#line 3883 "parser.c"
+#line 3869 "parser.c"
     break;
 
   case 238: /* for_clause: in_clause  */
-#line 1247 "Parser.y"
+#line 1233 "Parser.y"
                                     {
 				yyval.ident = yyvsp[0].ident;
 			}
-#line 3891 "parser.c"
+#line 3877 "parser.c"
     break;
 
   case 239: /* for_clause: error  */
-#line 1250 "Parser.y"
+#line 1236 "Parser.y"
                                 {
 				yyval.ident.s = 0;
 				yyval.ident.stringIsAlloced = FALSE;
 				yyerror("Illegal for-loop expression.");
 				yyerrok;
 			}
-#line 3902 "parser.c"
+#line 3888 "parser.c"
     break;
 
   case 240: /* in_clause_begin: type_name variable_identifier  */
-#line 1257 "Parser.y"
+#line 1243 "Parser.y"
                                                {
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lstartid,_breaklevel);
 				parser_newForeachCursor();
@@ -3911,11 +3897,11 @@ yyreduce:
 				yyval.ident = yyvsp[0].ident;
 				yyval.ident.type = yyvsp[-1].ident.type;
 			}
-#line 3915 "parser.c"
+#line 3901 "parser.c"
     break;
 
   case 241: /* in_clause_begin: T_VARIABLE  */
-#line 1266 "Parser.y"
+#line 1252 "Parser.y"
                                    {
 				SYMBOL 	sym;
 				char *	key;
@@ -3925,11 +3911,11 @@ yyreduce:
 				YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=sym.s_index});
 				yyval.ident = yyvsp[0].ident;
 			}
-#line 3929 "parser.c"
+#line 3915 "parser.c"
     break;
 
   case 242: /* in_clause: '(' in_clause_begin ':' expression ')'  */
-#line 1276 "Parser.y"
+#line 1262 "Parser.y"
                                                        {
 				SYMBOL 	sym;
 				char *	key;
@@ -3938,28 +3924,28 @@ yyreduce:
 						(GENERIC_DATA){function_getIndexOfFunction((void*)VALUE(sym))}, 3);
 				yyval.ident = yyvsp[-3].ident;
 			}
-#line 3942 "parser.c"
+#line 3928 "parser.c"
     break;
 
   case 243: /* $@24: %empty  */
-#line 1286 "Parser.y"
+#line 1272 "Parser.y"
                                 {
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lstartid,_breaklevel);
 			}
-#line 3950 "parser.c"
+#line 3936 "parser.c"
     break;
 
   case 244: /* $@25: %empty  */
-#line 1288 "Parser.y"
+#line 1274 "Parser.y"
                                     {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, lendid,_breaklevel,BRA_IF_FALSE);
 				_breaklevel++;
 			}
-#line 3959 "parser.c"
+#line 3945 "parser.c"
     break;
 
   case 245: /* while_expression: T_WHILE $@24 condition $@25 local_block  */
-#line 1291 "Parser.y"
+#line 1277 "Parser.y"
                                       {
 				_breaklevel--;
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, lstartid,_breaklevel,BRA_ALWAYS);
@@ -3967,37 +3953,37 @@ yyreduce:
 				bytecode_destroyAutoLabelNamePrefix(lstartid,_breaklevel);
 				bytecode_destroyAutoLabelNamePrefix(lendid,_breaklevel);
 			}
-#line 3971 "parser.c"
+#line 3957 "parser.c"
     break;
 
   case 249: /* $@26: %empty  */
-#line 1307 "Parser.y"
+#line 1293 "Parser.y"
                                        {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, iffailid,_iflevel,BRA_IF_FALSE);
 				_iflevel++;
 			}
-#line 3980 "parser.c"
+#line 3966 "parser.c"
     break;
 
   case 250: /* $@27: %empty  */
-#line 1310 "Parser.y"
+#line 1296 "Parser.y"
                                       {
 				_iflevel--;
 			}
-#line 3988 "parser.c"
+#line 3974 "parser.c"
     break;
 
   case 251: /* if_expression: T_IF condition $@26 local_block $@27 else_clause  */
-#line 1312 "Parser.y"
+#line 1298 "Parser.y"
                                       {
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, ifdoneid,_iflevel);
 				bytecode_destroyAutoLabelNamePrefix(ifdoneid,_iflevel);
 			}
-#line 3997 "parser.c"
+#line 3983 "parser.c"
     break;
 
   case 252: /* $@28: %empty  */
-#line 1317 "Parser.y"
+#line 1303 "Parser.y"
                                    {
 				if (yyvsp[0].ident.type != PKS_VT_BOOLEAN && yyvsp[0].ident.type != PKS_VT_AUTO) {
 					yyerror("Illegal condition of type %s. Ternary expression requires a boolean expression as condition.", 
@@ -4006,67 +3992,67 @@ yyreduce:
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, iffailid,_iflevel,BRA_TERNARY_IF_FALSE);
 				_iflevel++;
 			}
-#line 4010 "parser.c"
+#line 3996 "parser.c"
     break;
 
   case 253: /* $@29: %empty  */
-#line 1324 "Parser.y"
+#line 1310 "Parser.y"
                                              {
 				_iflevel--;
 			}
-#line 4018 "parser.c"
+#line 4004 "parser.c"
     break;
 
   case 254: /* $@30: %empty  */
-#line 1326 "Parser.y"
+#line 1312 "Parser.y"
                               {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, ifdoneid,_iflevel,BRA_ALWAYS);
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, iffailid,_iflevel);
 			}
-#line 4027 "parser.c"
+#line 4013 "parser.c"
     break;
 
   case 255: /* ternary_expression: sub_expression $@28 '?' sub_expression $@29 ':' $@30 sub_expression  */
-#line 1329 "Parser.y"
+#line 1315 "Parser.y"
                                                  {
 				yyval.ident.type = yyvsp[0].ident.type;
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, ifdoneid,_iflevel);
 				bytecode_destroyAutoLabelNamePrefix(iffailid,_iflevel);
 				bytecode_destroyAutoLabelNamePrefix(ifdoneid,_iflevel);
 			}
-#line 4038 "parser.c"
+#line 4024 "parser.c"
     break;
 
   case 256: /* else_clause: %empty  */
-#line 1336 "Parser.y"
+#line 1322 "Parser.y"
              {
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, iffailid,_iflevel);
 				bytecode_destroyAutoLabelNamePrefix(iffailid,_iflevel);
 			}
-#line 4047 "parser.c"
+#line 4033 "parser.c"
     break;
 
   case 257: /* $@31: %empty  */
-#line 1340 "Parser.y"
+#line 1326 "Parser.y"
                                  {
 				bytecode_emitGotoInstruction(_currentBytecodeBuffer, ifdoneid,_iflevel,BRA_ALWAYS);
 				bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, iffailid,_iflevel);
 				bytecode_destroyAutoLabelNamePrefix(iffailid,_iflevel);
 			}
-#line 4057 "parser.c"
+#line 4043 "parser.c"
     break;
 
   case 262: /* closing_paren: error  */
-#line 1351 "Parser.y"
+#line 1337 "Parser.y"
                                 {
 				yyerror("Missing closing parenthesis )");
 				yyerrok;
 			}
-#line 4066 "parser.c"
+#line 4052 "parser.c"
     break;
 
   case 263: /* @32: %empty  */
-#line 1356 "Parser.y"
+#line 1342 "Parser.y"
                             {
 				// Native call
 				_currentNativeMethodCalled = yyvsp[-1].payload.funcp;
@@ -4074,11 +4060,11 @@ yyreduce:
 				*_currentFunctionCallParamIndexP = 0;
 				yyval.payload.funcp = yyvsp[-1].payload.funcp;
 			}
-#line 4078 "parser.c"
+#line 4064 "parser.c"
     break;
 
   case 264: /* call_expression: T_FUNC '(' @32 parameter_list closing_paren  */
-#line 1362 "Parser.y"
+#line 1348 "Parser.y"
                                                        {
 			     int nParams = *_currentFunctionCallParamIndexP;
 				_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, C_0FUNC,
@@ -4091,26 +4077,26 @@ yyreduce:
 				}
 				_currentFunctionCallParamIndexP--;
 				_currentNativeMethodCalled = 0;
-				PARAMETER_TYPE_DESCRIPTOR descriptor = function_getParameterTypeDescriptor(yyvsp[-4].payload.funcp, 0);
-				yyval.ident.type = descriptor.pt_valueType;
-				yyval.ident.isOptional = descriptor.pt_isOptional;
+				PARAMETER_TYPE_DESCRIPTOR* descriptor = signature.as_returnType;
+				yyval.ident.type = descriptor ? descriptor->pt_valueType : PKS_VT_AUTO;
+				yyval.ident.isOptional = descriptor ? descriptor->pt_isOptional : 0;
 			}
-#line 4099 "parser.c"
+#line 4085 "parser.c"
     break;
 
   case 265: /* @33: %empty  */
-#line 1378 "Parser.y"
+#line 1364 "Parser.y"
                                                      {
 				_currentNativeMethodCalled = 0;
 				_currentFunctionCallParamIndexP++;
 				*_currentFunctionCallParamIndexP = 0;
 				yyval.payload.funcp = 0;
 			}
-#line 4110 "parser.c"
+#line 4096 "parser.c"
     break;
 
   case 266: /* call_expression: function_id_or_pointer '(' @33 parameter_list closing_paren  */
-#line 1383 "Parser.y"
+#line 1369 "Parser.y"
                                                        {
 				if (yyvsp[-4].ident.operation == C_MACRO_REF_LOCAL) {
 					_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, yyvsp[-4].ident.operation,
@@ -4122,78 +4108,78 @@ yyreduce:
 				_currentFunctionCallParamIndexP--;
 				yyval.ident.type = yyvsp[-4].ident.type;
 			}
-#line 4126 "parser.c"
+#line 4112 "parser.c"
     break;
 
   case 267: /* call_expression: array_constructor  */
-#line 1394 "Parser.y"
+#line 1380 "Parser.y"
                                             {
 				yyval.ident.type = yyvsp[0].ident.type;
 			}
-#line 4134 "parser.c"
+#line 4120 "parser.c"
     break;
 
   case 268: /* call_expression: map_constructor  */
-#line 1397 "Parser.y"
+#line 1383 "Parser.y"
                                           {
 				yyval.ident.type = PKS_VT_MAP;
 			}
-#line 4142 "parser.c"
+#line 4128 "parser.c"
     break;
 
   case 269: /* @34: %empty  */
-#line 1401 "Parser.y"
+#line 1387 "Parser.y"
                        {
 				_currentFunctionCallParamIndexP++;
 				*_currentFunctionCallParamIndexP = 0;
 				yyval.payload.funcp = &_functionTable[FUNC_CreateArray];
 			}
-#line 4152 "parser.c"
+#line 4138 "parser.c"
     break;
 
   case 270: /* array_constructor: '[' @34 parameter_list ']'  */
-#line 1405 "Parser.y"
+#line 1391 "Parser.y"
                                              {
 				_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
 					C_0FUNC,(GENERIC_DATA){FUNC_CreateArray}, *_currentFunctionCallParamIndexP);
 				_currentFunctionCallParamIndexP--;
 			}
-#line 4162 "parser.c"
+#line 4148 "parser.c"
     break;
 
   case 271: /* @35: %empty  */
-#line 1411 "Parser.y"
+#line 1397 "Parser.y"
                      {
 		_currentFunctionCallParamIndexP++;
 		*_currentFunctionCallParamIndexP = 0;
 		yyval.payload.funcp = &_functionTable[FUNC_CreateMap];
 	}
-#line 4172 "parser.c"
+#line 4158 "parser.c"
     break;
 
   case 272: /* map_constructor: '{' @35 map_associates '}'  */
-#line 1415 "Parser.y"
+#line 1401 "Parser.y"
                              {
 		_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
 			C_0FUNC,(GENERIC_DATA){FUNC_CreateMap}, *_currentFunctionCallParamIndexP);
 		_currentFunctionCallParamIndexP--;
 	}
-#line 4182 "parser.c"
+#line 4168 "parser.c"
     break;
 
   case 275: /* @36: %empty  */
-#line 1427 "Parser.y"
+#line 1413 "Parser.y"
                                      { 
 				YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=yyvsp[-1].ident.s});
 				yyval.payload.v.type = C_PUSH_STRING_LITERAL;
 				freeident(&yyvsp[-1].ident);
 				(*_currentFunctionCallParamIndexP) += 2;
 			}
-#line 4193 "parser.c"
+#line 4179 "parser.c"
     break;
 
   case 277: /* function_id_or_pointer: '*' variable_reference  */
-#line 1435 "Parser.y"
+#line 1421 "Parser.y"
                                                {
 				yyval.ident.operation =  yyvsp[0].ident.isLocalVar ? C_MACRO_REF_LOCAL : C_MACRO_REF;
 				if (yyvsp[0].ident.isLocalVar) {
@@ -4204,117 +4190,117 @@ yyreduce:
 				// cannot tell yet.
 				yyval.ident.type = PKS_VT_AUTO;
 			}
-#line 4208 "parser.c"
+#line 4194 "parser.c"
     break;
 
   case 278: /* function_id_or_pointer: T_IDENT  */
-#line 1446 "Parser.y"
+#line 1432 "Parser.y"
                                 {
 				yyval.ident = yyvsp[0].ident;
 				yyval.ident.operation = C_MACRO;
 				yyval.ident.type = macro_getReturnTypeOf(yyvsp[0].ident.s);
 			}
-#line 4218 "parser.c"
+#line 4204 "parser.c"
     break;
 
   case 279: /* parameter: expression  */
-#line 1452 "Parser.y"
+#line 1438 "Parser.y"
                            { yyval.ident.type = yyvsp[0].ident.type; (*_currentFunctionCallParamIndexP)++; }
-#line 4224 "parser.c"
+#line 4210 "parser.c"
     break;
 
   case 280: /* parameter: T_ELLIPSIS expression  */
-#line 1453 "Parser.y"
+#line 1439 "Parser.y"
                                                 { 
 				yyval.ident.type = yyvsp[0].ident.type; (*_currentFunctionCallParamIndexP)++; 
 				YY_EMIT(C_SPREAD, (GENERIC_DATA){1});
 			}
-#line 4233 "parser.c"
+#line 4219 "parser.c"
     break;
 
   case 281: /* type_name: T_TYPE_IDENTIFIER  */
-#line 1458 "Parser.y"
+#line 1444 "Parser.y"
                                {
 				yyval.ident.type = yyvsp[0].ident.type;
 				yyval.ident.arraySize = 0;
 			}
-#line 4242 "parser.c"
+#line 4228 "parser.c"
     break;
 
   case 282: /* type_name: T_TYPE_IDENTIFIER array_size  */
-#line 1462 "Parser.y"
+#line 1448 "Parser.y"
                                                         {	
 				yyval.ident.type = PKS_VT_OBJECT_ARRAY;
 				yyval.ident.arraySize = yyvsp[0].ident.arraySize;
 			}
-#line 4251 "parser.c"
+#line 4237 "parser.c"
     break;
 
   case 284: /* array_size: '[' T_NUM ']'  */
-#line 1468 "Parser.y"
+#line 1454 "Parser.y"
                                         {
 				yyval.ident.arraySize = (int)yyvsp[-1].payload.num;
 			}
-#line 4259 "parser.c"
+#line 4245 "parser.c"
     break;
 
   case 285: /* boolean_literal: T_TRUE  */
-#line 1472 "Parser.y"
+#line 1458 "Parser.y"
                         {
 			yyval.payload.v.type = PKS_VT_BOOLEAN; 
 			yyval.payload.v.data.booleanValue = 1;
 		}
-#line 4268 "parser.c"
+#line 4254 "parser.c"
     break;
 
   case 286: /* boolean_literal: T_FALSE  */
-#line 1475 "Parser.y"
+#line 1461 "Parser.y"
                             {
 			yyval.payload.v.type = PKS_VT_BOOLEAN; 
 			yyval.payload.v.data.booleanValue = 0;
 		}
-#line 4277 "parser.c"
+#line 4263 "parser.c"
     break;
 
   case 287: /* null_literal: T_NULL  */
-#line 1480 "Parser.y"
+#line 1466 "Parser.y"
                      {
 			yyval.payload.v.type = PKS_VT_NIL; 
 			yyval.payload.v.data.booleanValue = 0;
 		}
-#line 4286 "parser.c"
+#line 4272 "parser.c"
     break;
 
   case 288: /* float_literal: T_FLOATING_POINT_NUMBER  */
-#line 1485 "Parser.y"
+#line 1471 "Parser.y"
                                        {
 			yyval.payload.v.type = PKS_VT_FLOAT; 
 			yyval.payload.v.data.doubleValue = yyvsp[0].payload.v.data.doubleValue;
 		}
-#line 4295 "parser.c"
+#line 4281 "parser.c"
     break;
 
   case 289: /* integer_literal: T_NUM  */
-#line 1490 "Parser.y"
+#line 1476 "Parser.y"
                        {
 			yyval.payload.v.type = PKS_VT_NUMBER; 
 			yyval.payload.v.data.longValue  = yyvsp[0].payload.num;
 		}
-#line 4304 "parser.c"
+#line 4290 "parser.c"
     break;
 
   case 290: /* character_literal: T_CHARACTER  */
-#line 1495 "Parser.y"
+#line 1481 "Parser.y"
                                {
 				yyval.ident.type = PKS_VT_CHAR; 
 				yyval.payload.v.type = PKS_VT_CHAR;
 				yyval.payload.v.data.uchar = (char)yyvsp[0].payload.num;
 			}
-#line 4314 "parser.c"
+#line 4300 "parser.c"
     break;
 
   case 291: /* simple_literal: integer_literal  */
-#line 1501 "Parser.y"
+#line 1487 "Parser.y"
                                 { 
 				if (!_bDefiningConst) {
 					bytecode_emitPushParameterInstruction(yyvsp[0].payload.v.data.longValue);
@@ -4323,11 +4309,11 @@ yyreduce:
 				}
 				yyval.ident.type = PKS_VT_NUMBER;
 			}
-#line 4327 "parser.c"
+#line 4313 "parser.c"
     break;
 
   case 292: /* simple_literal: float_literal  */
-#line 1509 "Parser.y"
+#line 1495 "Parser.y"
                                         { 
 				if (!_bDefiningConst) {
 					YY_EMIT(C_PUSH_FLOAT_LITERAL, yyvsp[0].payload.v.data);
@@ -4336,11 +4322,11 @@ yyreduce:
 				}
 				yyval.ident.type = PKS_VT_FLOAT;
 			}
-#line 4340 "parser.c"
+#line 4326 "parser.c"
     break;
 
   case 293: /* simple_literal: character_literal  */
-#line 1517 "Parser.y"
+#line 1503 "Parser.y"
                                             { 
 				if (!_bDefiningConst) {
 					YY_EMIT(C_PUSH_CHARACTER_LITERAL, yyvsp[0].payload.v.data);
@@ -4349,11 +4335,11 @@ yyreduce:
 				}
 				yyval.ident.type = PKS_VT_CHAR;
 			}
-#line 4353 "parser.c"
+#line 4339 "parser.c"
     break;
 
   case 294: /* simple_literal: null_literal  */
-#line 1525 "Parser.y"
+#line 1511 "Parser.y"
                                        { 
 				if (!_bDefiningConst) {
 					YY_EMIT(C_PUSH_NULL_LITERAL, yyvsp[0].payload.v.data);
@@ -4362,11 +4348,11 @@ yyreduce:
 				}
 				yyval.ident.type = PKS_VT_NIL;
 			}
-#line 4366 "parser.c"
+#line 4352 "parser.c"
     break;
 
   case 295: /* simple_literal: boolean_literal  */
-#line 1533 "Parser.y"
+#line 1519 "Parser.y"
                                           { 
 				if (!_bDefiningConst) {
 					YY_EMIT(C_PUSH_BOOLEAN_LITERAL, yyvsp[0].payload.v.data);
@@ -4375,11 +4361,11 @@ yyreduce:
 				}
 				yyval.ident.type = PKS_VT_BOOLEAN;
 			}
-#line 4379 "parser.c"
+#line 4365 "parser.c"
     break;
 
 
-#line 4383 "parser.c"
+#line 4369 "parser.c"
 
       default: break;
     }
@@ -4603,7 +4589,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 1541 "Parser.y"
+#line 1527 "Parser.y"
 
 
 /**
@@ -4693,10 +4679,6 @@ static void finalize_native() {
 	if (_nativeMethodArgs) {
 		stringbuf_destroy(_nativeMethodArgs);
 		_nativeMethodArgs = 0;
-	}
-	if (_nativeMethodSignature) {
-		stringbuf_destroy(_nativeMethodSignature);
-		_nativeMethodSignature = 0;
 	}
 }
 

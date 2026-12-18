@@ -163,6 +163,9 @@ PARAMETER_TYPE_DESCRIPTOR function_getParameterTypeDescriptor(NATIVE_FUNCTION* e
 
 	function_initializeFunctionsAndTypes();
 
+	if (!pT) {
+		pT = "P";
+	}
 	while (*pT && --nParamIdx >= 0) {
 		if (*pT == PARAM_TYPE_ENUM || *pT == PARAM_TYPE_BITSET) {
 			while (*pT != '_') {
@@ -223,6 +226,39 @@ int function_parameterIsFormStart(NATIVE_FUNCTION *ep, int parno) {
 	return ptd.pt_enumVal && (string_startsWith(ptd.pt_enumVal->pev_name, "FORM_"));
 }
 
+static int function_parseArgumentDeclaration(PARAMETER_TYPE_DESCRIPTOR* pdt, char* pszStart) {
+	char* pszIdent = 0;
+	char* pszRun = pszStart;
+	char c = 0;
+	while (1) {
+		c = *pszRun++;
+		if (c == ' ' || c == 0) {
+			pszRun[-1] = 0;
+			if (strcmp(pszStart, "...") == 0) {
+				pdt->pt_isEllipsis = 1;
+				pdt->pt_valueType = PKS_VT_AUTO;
+				return 1;
+			}
+			else {
+				pdt->pt_valueType = pdt->pt_arrayDimension > 0 ? PKS_VT_OBJECT_ARRAY : types_forName(pszStart);
+			}
+			break;
+		}
+		if (c == '?') {
+			pszRun[-1] = 0;
+			pdt->pt_isOptional = 1;
+		}
+		else if (c == '[') {
+			pszRun[-1] = 0;
+			pdt->pt_arrayDimension++;
+		}
+	}
+	if (c != 0 && strlen(pszRun) <= MAX_PARAM_IDENTIFIER_SIZE) {
+		strcpy(pdt->pt_identifier, pszRun);
+	}
+	return 0;
+}
+
 /*
  * Parse the parameter descriptor given a signature (e.g.: void, int p1, auto? anotherParam, char[] result).
  */
@@ -241,40 +277,19 @@ static PARAMETER_TYPE_DESCRIPTOR* function_parseParameterDescriptors(const char*
 		return 0;
 	}
 	pdtArray[0] = function_getPTDescriptor(pszParamSignature);
+	if (pszStart[0] == '#') {
+		function_parseArgumentDeclaration(pdtArray, pszStart + 1);
+		pszStart = strtok(NULL, ",");
+	}
 	*pNParameters = 1;
 	while (pszStart && *pNParameters < 16) {
 		PARAMETER_TYPE_DESCRIPTOR* pdt = &pdtArray[*pNParameters];
 		(*pNParameters)++;
-		char* pszIdent = 0;
-		char* pszRun = pszStart;
-		char c = 0;
-		while (1) {
-			c = *pszRun++;
-			if (c == ' ' || c == 0) {
-				pszRun[-1] = 0;
-				if (strcmp(pszStart, "...") == 0) {
-					pdt->pt_isEllipsis = 1;
-					pdt->pt_valueType = PKS_VT_AUTO;
-					goto done;
-				} else {
-					pdt->pt_valueType = pdt->pt_arrayDimension > 0 ? PKS_VT_OBJECT_ARRAY : types_forName(pszStart);
-				}
-				break;
-			}
-			if (c == '?') {
-				pszRun[-1] = 0;
-				pdt->pt_isOptional = 1;
-			} else if (c == '[') {
-				pszRun[-1] = 0;
-				pdt->pt_arrayDimension++;
-			}
-		}
-		if (c != 0 && strlen(pszRun) <= MAX_PARAM_IDENTIFIER_SIZE) {
-			strcpy(pdt->pt_identifier, pszRun);
+		if (function_parseArgumentDeclaration(pdt, pszStart)) {
+			break;
 		}
 		pszStart = strtok(NULL, ",");
 	}
-done:
 	if (*pNParameters == 0) {
 		return 0;
 	}
@@ -292,9 +307,9 @@ done:
  * Register a macro C function given the name with which it should be visible in PKSMacroC, the windows proc name, the optional
  * module (if null it is loaded from PKS Edit), the signature description and an optional help text.
  */
-int function_registerNativeFunction(const char* pszMacroCName, const char* pszFunctionName, const char* pszModule, 
-		const char* pszSignature, const char* pszDescription, const char* pszParameters) {
-	int ret = 1;
+int function_registerNativeFunctionWithHandler(const char* pszMacroCName, const char* pszFunctionName, const char* pszModule,
+		const char* pszParamTypes, const char* pszDescription, const char* pszParameters, void (*reportError)(const char* s, ...)) {
+		int ret = 1;
 	HINSTANCE hInstance = hInst;
 	int newTableSize;
 	int nStatic = function_getNumberOfStaticallyDefinedFunctions();
@@ -314,37 +329,41 @@ int function_registerNativeFunction(const char* pszMacroCName, const char* pszFu
 	else {
 		nIndex = newTableSize++;
 	}
-	long long (*p)() = nIndex <= nStatic ? 0 : GetProcAddress(hInstance, pszFunctionName);
-	if (!p && nIndex > nStatic) {
+	long long (*p)() = nIndex < nStatic ? 0 : GetProcAddress(hInstance, pszFunctionName);
+	if (!p && nIndex >= nStatic) {
 		ret = 0;
-		interpreter_raiseError("Cannot find proc address for %s (lib=%s)", pszFunctionName, pszModule ? pszModule : "PKSEDIT");
-	}
-	else {
+		reportError("Cannot find proc address for %s (lib=%s)", pszFunctionName, pszModule ? pszModule : "PKSEDIT");
+		return 0;
+	} else {
 		int nMax = MAX_NATIVE_FUNCTIONS;
 		if (nIndex >= nMax) {
-			interpreter_raiseError("Too many native functions.");
-			// not reached
-			ret = 0;
-		}
-		else {
+			reportError("Too many native functions.");
+			return 0;
+		} else {
 			NATIVE_FUNCTION* pFunc = &_functionTable[nIndex];
 			if (nIndex < nStatic) {
 				free((char*)pFunc->nf_description);
 				free(pFunc->nf_parameterDescriptors);
 				pFunc->nf_parameterDescriptors = 0;
 				pFunc->nf_description = 0;
+				if (!pszParamTypes) {
+					pszParamTypes = pFunc->nf_paramTypes;
+				}
 			} else {
+				if (!pszParamTypes) {
+					pszParamTypes = "";
+				}
 				function_destroyRegisteredNative(pFunc);
 				sym_createSymbol(sym_getKeywordContext(), (char*)pszMacroCName, S_EDFUNC, 0, (GENERIC_DATA) {
 					.val = (intptr_t)pFunc
 				}, 0);
 				pFunc->nf_name = _strdup(pszMacroCName);
-				pFunc->nf_paramTypes = _strdup(pszSignature);
+				pFunc->nf_paramTypes = _strdup(pszParamTypes);
 				pFunc->nf_execute = p;
 			}
 			pFunc->nf_description = pszDescription ? _strdup(pszDescription) : 0;
 			if (pszParameters && pszParameters[0]) {
-				pFunc->nf_parameterDescriptors = function_parseParameterDescriptors(pszSignature, pszParameters, &pFunc->nf_parameterDescriptorCount);
+				pFunc->nf_parameterDescriptors = function_parseParameterDescriptors(pszParamTypes, pszParameters, &pFunc->nf_parameterDescriptorCount);
 			}
 			_functionTableSize = newTableSize;
 		}
@@ -355,5 +374,14 @@ int function_registerNativeFunction(const char* pszMacroCName, const char* pszFu
 	return ret;
 }
 
+
+/*
+ * Register a macro C function given the name with which it should be visible in PKSMacroC, the windows proc name, the optional
+ * module (if null it is loaded from PKS Edit), the signature description and an optional help text.
+ */
+int function_registerNativeFunction(const char* pszMacroCName, const char* pszFunctionName, const char* pszModule,
+	const char* pszParamTypes, const char* pszDescription, const char* pszParameters) {
+	return function_registerNativeFunctionWithHandler(pszMacroCName, pszFunctionName, pszModule, pszParamTypes, pszDescription, pszParameters, interpreter_raiseError);
+}
 
 

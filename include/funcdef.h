@@ -107,6 +107,13 @@ extern int function_registerNativeFunction(const char* pszMacroCName, const char
 		const char* pszModule, const char* pszSignature, const char* pszDescription, const char* pszParameters);
 
 /*
+ * Register a macro C function given the name with which it should be visible in PKSMacroC, the windows proc name, the optional
+ * module (if null it is loaded from PKS Edit), the signature description and an optional help text.
+ */
+int function_registerNativeFunctionWithHandler(const char* pszMacroCName, const char* pszFunctionName, const char* pszModule,
+	const char* pszParamTypes, const char* pszDescription, const char* pszParameters, void (*reportError)(const char* s, ...));
+
+/*
  * Returns the parameter descriptor for a function for the n-th parameter. Parameter count
  * starts with 1, parameter type 0 is the return type of the function.
  */

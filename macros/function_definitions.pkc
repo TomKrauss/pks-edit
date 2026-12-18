@@ -682,20 +682,23 @@ typedef enum {
 } OP_FLAGTYPE;
 
 /*
- * Abondon all changes in the given editor.
+ * Reload the contents of the file abandoning all changes in the given optional or in the current editor.
  */
-@Method(name="AbandonFile")
-native int EdFileAbandon();
+@Method(name="RereadFile")
+native int EdRereadFileFromDisk(EDITOR? editor);
+
 /*
  * Displays the PKS-Edit About dialog.
  */
 @Method(name="About")
 native int EdAbout();
+
 /*
  * Copy the selected block of text to the caret position in the specified editor.
  */
 @Method(name="CopyBlock")
 native int EdBlockCopy(EDITOR? editor);
+
 /*
  * Delete the current selection and save the contents optionally on the clipboard.
  */

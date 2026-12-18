@@ -159,24 +159,13 @@ char*		bytecode_generateAutoLabelName(char *prefix, int num);
 static void destroy_bytecodeBuffer(int nStart);
 static ANNOTATION*	_currentMethodAnnotations;
 static int			_localVariableIndex;
-static STRING_BUF*  _nativeMethodSignature;
 static STRING_BUF*	_nativeMethodArgs;
 IDENTIFIER_CONTEXT* _currentIdentifierContext;
 
-static char* parser_signatureForType(PKS_VALUE_TYPE type) {
-	char* pSig = "i";
-	if (type == PKS_VT_STRING) {
-		pSig = "s";
-	} else if (type == PKS_VT_EDITOR_HANDLE) {
-		pSig = "W";
-	}
-	return pSig;
-}
-
 static void parser_startNativeMethod(PKS_VALUE_TYPE t) {
-	_nativeMethodSignature = stringbuf_create(128);
 	_nativeMethodArgs = stringbuf_create(128);
-	stringbuf_appendString(_nativeMethodSignature, parser_signatureForType(t));
+	stringbuf_appendChar(_nativeMethodArgs, '#');
+	stringbuf_appendString(_nativeMethodArgs, types_nameFor(t));
 }
 
 static void parser_nativeMethodAddParam(PKS_VALUE_TYPE type, char* pszParamName, int bOptional) {
@@ -186,7 +175,6 @@ static void parser_nativeMethodAddParam(PKS_VALUE_TYPE type, char* pszParamName,
 	if (strcmp("...", pszParamName) == 0) {
 		stringbuf_appendString(_nativeMethodArgs, pszParamName);
 	} else {
-		stringbuf_appendString(_nativeMethodSignature, parser_signatureForType(type));
 		stringbuf_appendString(_nativeMethodArgs, (char*)types_nameFor(type));
 		if (bOptional) {
 			stringbuf_appendString(_nativeMethodArgs, "?");
@@ -819,25 +807,23 @@ native_function_definition:
 					char* pszSignature;
 					parser_processNativeMethodAnnotations(&pszLib, &pszMacroCName, &pszSignature);
 					char* pszArgs = stringbuf_getString(_nativeMethodArgs);
-					if (!pszSignature) {
-						pszSignature = stringbuf_getString(_nativeMethodSignature);
-					}
 					if (!pszMacroCName) {
 						pszMacroCName = $3.ident.s;
 					}
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszMacroCName});
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=$3.ident.s});
+					// register right away as well, so we can use it.
 					if (!pszLib) {
 						pszLib = "PKSEDIT";
 					}
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszLib});
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszSignature});
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=stringbuf_getString(_yyCurrentComment)});
-					YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszArgs});
-					_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
-							C_0FUNC, (GENERIC_DATA){ FUNC_RegisterNative}, 6);
-					// register right away as well, so we can use it.
-					function_registerNativeFunction(pszMacroCName, $3.ident.s, pszLib, pszSignature, stringbuf_getString(_yyCurrentComment), pszArgs);
+					if (function_registerNativeFunctionWithHandler(pszMacroCName, $3.ident.s, pszLib, pszSignature, stringbuf_getString(_yyCurrentComment), pszArgs, yyerror)) {
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszMacroCName});
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=$3.ident.s});
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszLib});
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszSignature});
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=stringbuf_getString(_yyCurrentComment)});
+						YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszArgs});
+						_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
+								C_0FUNC, (GENERIC_DATA){ FUNC_RegisterNative}, 6);
+					}
 					freeident(&$3.ident);
 					finalize_native();
 				} | error {
@@ -1371,9 +1357,9 @@ call_expression: T_FUNC '(' {
 				}
 				_currentFunctionCallParamIndexP--;
 				_currentNativeMethodCalled = 0;
-				PARAMETER_TYPE_DESCRIPTOR descriptor = function_getParameterTypeDescriptor($1.payload.funcp, 0);
-				$$.ident.type = descriptor.pt_valueType;
-				$$.ident.isOptional = descriptor.pt_isOptional;
+				PARAMETER_TYPE_DESCRIPTOR* descriptor = signature.as_returnType;
+				$$.ident.type = descriptor ? descriptor->pt_valueType : PKS_VT_AUTO;
+				$$.ident.isOptional = descriptor ? descriptor->pt_isOptional : 0;
 			}
 			| function_id_or_pointer '(' {
 				_currentNativeMethodCalled = 0;
@@ -1627,10 +1613,6 @@ static void finalize_native() {
 	if (_nativeMethodArgs) {
 		stringbuf_destroy(_nativeMethodArgs);
 		_nativeMethodArgs = 0;
-	}
-	if (_nativeMethodSignature) {
-		stringbuf_destroy(_nativeMethodSignature);
-		_nativeMethodSignature = 0;
 	}
 }
 

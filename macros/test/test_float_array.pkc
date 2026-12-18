@@ -2,35 +2,8 @@
 namespace test_float_array;
 
 
-/*
- * Tests the for(x : y) loop.
- */
-void Test-ForEach() {
-	string[] coll = ["a", "b"];
-	string res = "";
-	for (string s : coll) {
-		res += s;
-	}
-	AssertEquals(2, size(res));
-}
-
-void testTernary() {
-	boolean test = true;
-	int num;
-
-	num = test ? 2 : 9;
-	println(num);
-
-}
-
-boolean testMethod(string x) {
-	int y = OPT_WMODE|WM_AUTOINDENT;
-	println("Parameter is " + y);
-	println(typeof(x));
-	if (x == null) {
-		println("Yes - parameter is null");
-	}
-	return true;
+void testNatives() {
+	AbandonFile();
 }
 
 range TestFloatArray() {
