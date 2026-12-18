@@ -27,7 +27,11 @@ static void Test-JsonEncoding() {
 		"hello2": 1,
 		"hello3": 2.4
 	};
-
+	auto[] array = [
+		"hello",
+		"world",
+		true
+	];
 	string result;
 	JSON_ENCODING_OPTIONS options;
 
@@ -46,4 +50,13 @@ static void Test-JsonEncoding() {
 	options.prettyPrint = false;
 	result = JsonEncode(testMap, options);
 	AssertTrue(IndexOf(result, "12345") > 0, true);
+	testMap["nestedArray"] = array;
+	options.prettyPrint = true;
+	result = JsonEncode(testMap, options);
+	AssertTrue(IndexOf(result, "hello") > 0, true);
+	AssertTrue(IndexOf(result, "nestedArray") > 0, true);
+
+	options.prettyPrint = true;
+	result = JsonEncode(array, options);
+	AssertTrue(IndexOf(result, "hello") > 0, true);
 }

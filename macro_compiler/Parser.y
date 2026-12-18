@@ -228,9 +228,12 @@ static void parser_flushBuffer(int aLevel) {
 	}
 }
 
-static void parser_startTypeDescriptor(int bEnum) {
+typedef enum TYPE_CATEGORY { tc_enum, tc_struct, tc_union } TYPE_CATEGORY;
+
+static void parser_startTypeDescriptor(TYPE_CATEGORY nType) {
 	_currentTypeDescriptor = calloc(1, sizeof *_currentTypeDescriptor);
-	_currentTypeDescriptor->ptd_isEnumType = bEnum;
+	_currentTypeDescriptor->ptd_isEnumType = nType == tc_enum;
+	_currentTypeDescriptor->ptd_isUnionType = nType == tc_union;
 	_currentTypeDescriptor->ptd_elements.ptd_properties = calloc(MAX_TYPE_PROPERTIES, sizeof (PARAMETER_ENUM_VALUE));
 	if (_yyCurrentComment) {
 		_currentTypeDescriptor->ptd_documentation = _strdup(stringbuf_getString(_yyCurrentComment));
@@ -251,7 +254,11 @@ static void parser_finalizeTypeDescriptor(char* pszTypename) {
 		return;
 	}
 	hashmap_put(_typeNames, _strdup(pszTypename), (intptr_t)1);
+	if (_currentTypeDescriptor == 0) {
+		return;
+	}
 	_currentTypeDescriptor->ptd_name = pszTypename;
+	BOOL bUnionType = _currentTypeDescriptor->ptd_isUnionType;
 	types_register(-1, _currentTypeDescriptor);
 	int nParams = 4;
 	YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszTypename});
@@ -259,6 +266,11 @@ static void parser_finalizeTypeDescriptor(char* pszTypename) {
 	YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=_currentTypeDescriptor->ptd_isEnumType});
 	YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=_currentTypeDescriptor->ptd_numberOfProperties});
 	for (int i = 0; i < _currentTypeDescriptor->ptd_numberOfProperties; i++) {
+		if (bUnionType) {
+			YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.longValue=(long)_currentTypeDescriptor->ptd_elements.ptd_subTypes[i]});
+			nParams++;
+			continue;
+		}
 		TYPE_PROPERTY_DESCRIPTOR* pDescriptor = &_currentTypeDescriptor->ptd_elements.ptd_properties[i];
 		YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=(char*)pDescriptor->tpd_name});
 		YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=(char*)pDescriptor->tpd_documentation});
@@ -287,7 +299,7 @@ static int parser_getTypeProperty(char* pszName) {
     return 0;
 }
 
-static void parser_addTypeProperty(char* pszName, long nValue, PKS_VALUE_TYPE type) {
+static void parser_addTypeElementSpecification(char* pszName, long nValue, PKS_VALUE_TYPE type) {
 	if (_currentTypeDescriptor->ptd_numberOfProperties >= MAX_TYPE_PROPERTIES) {
 		yyerror("Type too complex - to many struct elements / enum values.");
 		return;
@@ -301,6 +313,15 @@ static void parser_addTypeProperty(char* pszName, long nValue, PKS_VALUE_TYPE ty
 		stringbuf_reset(_yyCurrentComment);
 	}
 	pDescriptor->tpd_type = nValue;
+}
+
+static void parser_addUnionType(PKS_VALUE_TYPE type) {
+	if (_currentTypeDescriptor->ptd_numberOfProperties >= MAX_TYPE_PROPERTIES) {
+		yyerror("Type too complex - to many struct elements / enum values.");
+		return;
+	}
+	int i = _currentTypeDescriptor->ptd_numberOfProperties++;
+	_currentTypeDescriptor->ptd_elements.ptd_subTypes[i] = type;
 }
 
 static void parser_emitAssignment(struct tagPARSE_IDENTIFIER* pIdent, int heapIndex) {
@@ -364,14 +385,7 @@ static void start_annotation(const char* pszName) {
 }
 
 static int typesAreAssignmentIncompatible(PKS_VALUE_TYPE variableType, PKS_VALUE_TYPE expressionType) {
-	if (variableType == PKS_VT_AUTO || expressionType == PKS_VT_AUTO) {
-	// cannot tell
-		return 0;
-	}
-	if (variableType == PKS_VT_FLOAT || variableType == PKS_VT_NUMBER) {
-		return expressionType != PKS_VT_FLOAT && expressionType != PKS_VT_NUMBER;
-	}
-	return expressionType != variableType;
+	return !types_isAssignable(variableType, expressionType);
 }
 
 static void parser_defineAnnotationValue(char* pszKey, char* pszValue) {
@@ -532,12 +546,13 @@ global_declarations:
 typedef:	enum_definition
 			| struct_definition
 			| native_type_definition
+			| union_type_definition
 
-struct_definition: T_STRUCT { parser_startTypeDescriptor(0); } '{' struct_element_definitions '}' typedef_identifier
+struct_definition: T_STRUCT { parser_startTypeDescriptor(tc_struct); } '{' struct_element_definitions '}' typedef_identifier
 
-enum_definition: T_ENUM { parser_startTypeDescriptor(1); } '{' enum_value_definitions '}' typedef_identifier
+enum_definition: T_ENUM { parser_startTypeDescriptor(tc_enum); } '{' enum_value_definitions '}' typedef_identifier
 
-native_type_definition: T_NATIVE { parser_startTypeDescriptor(0); } typedef_identifier
+native_type_definition: T_NATIVE { parser_startTypeDescriptor(tc_struct); } typedef_identifier
 
 typedef_identifier: T_IDENT {
 				parser_finalizeTypeDescriptor($1.ident.s);
@@ -547,11 +562,20 @@ typedef_identifier: T_IDENT {
 				parser_finalizeTypeDescriptor(_strdup(types_nameFor($1.ident.type)));
 			}
 
+union_type_definition: { parser_startTypeDescriptor(tc_union); } union_types T_ASSIGN typedef_identifier 
+
+union_types: type_name {
+				parser_addUnionType($1.ident.type);
+			}
+			| union_types '|' type_name {
+				parser_addUnionType($3.ident.type);
+			}
+
 struct_element_definitions: struct_element
 			| struct_element struct_element_definitions
 
 struct_element: type_name variable_identifier ';' {
-				parser_addTypeProperty($2.ident.s, (long)$1.payload.num, $1.ident.type);
+				parser_addTypeElementSpecification($2.ident.s, (long)$1.payload.num, $1.ident.type);
 			}
 
 enum_value_definitions: 
@@ -561,7 +585,7 @@ enum_values: enum_value
 			| enum_value ',' enum_values
 
 enum_value:	T_IDENT opt_enum_assignment {
-				parser_addTypeProperty($1.ident.s, (long)$2.payload.num, PKS_VT_NUMBER);
+				parser_addTypeElementSpecification($1.ident.s, (long)$2.payload.num, PKS_VT_NUMBER);
 			}
 
 constant_integer_expression: T_NUM {

@@ -255,8 +255,9 @@ PKS_VALUE interpreter_registerType(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValu
 	}
 	int nProps = pValues[3].pkv_data.intValue;
 	int nIdx = 4;
+	BOOL bUnionType = nIdx + nProps == nArgs;
 	BOOL bTypeInfoPresent = nIdx + nProps * 4 == nArgs;
-	if (nProps < 0 || (!bTypeInfoPresent && nIdx + nProps * 3 != nArgs)) {
+	if (nProps < 0 || (!bTypeInfoPresent && !bUnionType && nIdx + nProps * 3 != nArgs)) {
 		interpreter_raiseError("Illegal type registration - wrong number of params");
 		return NIL;
 	}
@@ -264,17 +265,25 @@ PKS_VALUE interpreter_registerType(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValu
 		.ptd_name = memory_accessString(pValues[0]),
 		.ptd_documentation = memory_accessString(pValues[1]),
 		.ptd_isEnumType = pValues[2].pkv_data.booleanValue,
+		.ptd_isUnionType = bUnionType,
 		.ptd_numberOfProperties = nProps
 	};
 	if (nProps) {
-		descriptor.ptd_elements.ptd_enumValues = calloc(nProps, sizeof(*descriptor.ptd_elements.ptd_enumValues));
-		for (int i = 0; i < nProps; i++) {
-			PARAMETER_ENUM_VALUE* pDescriptor = &descriptor.ptd_elements.ptd_enumValues[i];
-			pDescriptor->pev_name = (char*)memory_accessString(pValues[nIdx++]);
-			pDescriptor->pev_documentation = (char*)memory_accessString(pValues[nIdx++]);
-			pDescriptor->pev_val = (long)pValues[nIdx++].pkv_data.longValue;
-			if (bTypeInfoPresent) {
-				pDescriptor->pev_elementType = (PKS_VALUE_TYPE)pValues[nIdx++].pkv_data.longValue;
+		if (bUnionType) {
+			descriptor.ptd_elements.ptd_subTypes = calloc(nProps, sizeof(*descriptor.ptd_elements.ptd_subTypes));
+			for (int i = 0; i < nProps; i++) {
+				descriptor.ptd_elements.ptd_subTypes[i] = (PKS_VALUE_TYPE)pValues[nIdx++].pkv_data.longValue;
+			}
+		} else {
+			descriptor.ptd_elements.ptd_enumValues = calloc(nProps, sizeof(*descriptor.ptd_elements.ptd_enumValues));
+			for (int i = 0; i < nProps; i++) {
+				PARAMETER_ENUM_VALUE* pDescriptor = &descriptor.ptd_elements.ptd_enumValues[i];
+				pDescriptor->pev_name = (char*)memory_accessString(pValues[nIdx++]);
+				pDescriptor->pev_documentation = (char*)memory_accessString(pValues[nIdx++]);
+				pDescriptor->pev_val = (long)pValues[nIdx++].pkv_data.longValue;
+				if (bTypeInfoPresent) {
+					pDescriptor->pev_elementType = (PKS_VALUE_TYPE)pValues[nIdx++].pkv_data.longValue;
+				}
 			}
 		}
 	}

@@ -37,7 +37,18 @@
 #include "fileutil.h"
 #include "customcontrols.h"
 
+typedef struct tag_JSON_ENCODE_OPTION {
+	int jeo_prettyPrint;
+	int jeo_indentSize;
+	int jeo_indentLevel;
+	int jeo_elementCount;
+	STRING_BUF* jeo_outputBuffer;
+} JSON_ENCODE_OPTION;
+
+
 static int json_encodeEntry(intptr_t k, intptr_t v, void* pParam);
+static void json_encodeArrayList(ARRAY_LIST* list, JSON_ENCODE_OPTION* pOption);
+static void json_encodeMap(HASHMAP* map, JSON_ENCODE_OPTION* pOption);
 
 static const char* consoleFileName = "console.log";
 
@@ -59,7 +70,7 @@ static int macroc_expectArgumentTypes(int nArguments, const PKS_VALUE_TYPE *pTyp
 		return 0;
 	}
 	for (int i = 0; i < nArguments; i++) {
-		if (pValues[i].pkv_type != pTypes[i]) {
+		if (!types_isAssignable(pTypes[i], pValues[i].pkv_type)) {
 			interpreter_raiseError("Invalid argument type for argument %d of %s. Expected %s, but got %s.", i+1, pszFunction, 
 				types_nameFor(pTypes[i]), types_nameFor(pValues[i].pkv_type));
 			return 0;
@@ -702,15 +713,8 @@ long long macroc_findPattern(const char* string, char* pattern, int nREFlags) {
 	return (long long)(match.loc1 - string);
 }
 
-typedef struct tag_JSON_ENCODE_OPTION {
-	int jeo_prettyPrint;
-	int jeo_indentSize;
-	int jeo_indentLevel;
-	int jeo_elementCount;
-	STRING_BUF* jeo_outputBuffer;
-} JSON_ENCODE_OPTION;
-
-static void json_encodePKSValue(TYPED_OBJECT_POINTER pointer, STRING_BUF* pOutput) {
+static void json_encodePKSValue(TYPED_OBJECT_POINTER pointer, JSON_ENCODE_OPTION* pOption) {
+	STRING_BUF* pOutput = pOption->jeo_outputBuffer;
 	char szTemp[1024];
 	PKS_VALUE v = memory_asValue(pointer);
 	if (v.pkv_type == PKS_VT_STRING) {
@@ -727,6 +731,12 @@ static void json_encodePKSValue(TYPED_OBJECT_POINTER pointer, STRING_BUF* pOutpu
 		stringbuf_appendString(pOutput, szTemp);
 	} else if (v.pkv_type == PKS_VT_NIL) {
 		stringbuf_appendString(pOutput, "null");
+	} else if (v.pkv_type == PKS_VT_MAP) {
+		HASHMAP* map = memory_getMap(v);
+		json_encodeMap(map, pOption);
+	} else if (v.pkv_type == PKS_VT_OBJECT_ARRAY) {
+		ARRAY_LIST* list = memory_getArrayList(v);
+		json_encodeArrayList(list, pOption);
 	}
 }
 
@@ -741,6 +751,7 @@ static void json_printIndent(JSON_ENCODE_OPTION* pOption) {
 		stringbuf_appendChar(pOutput, ' ');
 	}
 }
+
 static void json_encodeMap(HASHMAP* map, JSON_ENCODE_OPTION* pOption) {
 	STRING_BUF* pOutput = pOption->jeo_outputBuffer;
 
@@ -758,22 +769,42 @@ static void json_encodeMap(HASHMAP* map, JSON_ENCODE_OPTION* pOption) {
 	stringbuf_appendChar(pOutput, '}');
 }
 
+static void json_encodeArrayList(ARRAY_LIST* list, JSON_ENCODE_OPTION* pOption) {
+	STRING_BUF* pOutput = pOption->jeo_outputBuffer;
+
+	stringbuf_appendChar(pOutput, '[');
+	if (pOption->jeo_prettyPrint) {
+		stringbuf_appendChar(pOutput, '\n');
+	}
+	pOption->jeo_indentLevel++;
+	size_t size = arraylist_size(list);
+	ARRAY_ITERATOR iterator = arraylist_iterator(list);
+	while (iterator.i_buffer < iterator.i_bufferEnd) {
+		json_printIndent(pOption);
+		TYPED_OBJECT_POINTER top = (TYPED_OBJECT_POINTER)*iterator.i_buffer++;
+		json_encodePKSValue(top, pOption);
+		if (--size > 0) {
+			stringbuf_appendChar(pOutput, ',');
+		}
+		if (pOption->jeo_prettyPrint) {
+			stringbuf_appendChar(pOutput, '\n');
+		}
+	}
+	pOption->jeo_indentLevel--;
+	json_printIndent(pOption);
+	stringbuf_appendChar(pOutput, ']');
+}
+
 static int json_encodeEntry(intptr_t k, intptr_t v, void* pParam) {
 	TYPED_OBJECT_POINTER pKey = (TYPED_OBJECT_POINTER)k;
 	TYPED_OBJECT_POINTER pValue = (TYPED_OBJECT_POINTER)v;
 	JSON_ENCODE_OPTION* pOption = (JSON_ENCODE_OPTION*)pParam;
 	STRING_BUF* pOutput = pOption->jeo_outputBuffer;
 	json_printIndent(pOption);
-	json_encodePKSValue(pKey, pOutput);
+	json_encodePKSValue(pKey, pOption);
 	stringbuf_appendChar(pOutput, ':');
 	stringbuf_appendChar(pOutput, ' ');
-	PKS_VALUE kValue = memory_asValue(pValue);
-	if (kValue.pkv_type == PKS_VT_MAP) {
-		HASHMAP* map = memory_getMap(kValue);
-		json_encodeMap(map, pOption);
-	} else {
-		json_encodePKSValue(pValue, pOutput);
-	}
+	json_encodePKSValue(pValue, pOption);
 	pOption->jeo_elementCount--;
 	if (pOption->jeo_elementCount > 0) {
 		stringbuf_appendChar(pOutput, ',');
@@ -789,11 +820,10 @@ static int json_encodeEntry(intptr_t k, intptr_t v, void* pParam) {
  * specify the indentation size for pretty printing.
  */
 PKS_VALUE macroc_jsonEncode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
-	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]){ PKS_VT_MAP }, nArgs, pValues, "jsonEncode")) {
+	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]){ types_forName("MAP_OR_ARRAY") }, nArgs, pValues, "jsonEncode")) {
 		return PKS_V_NIL;
 	}
 	PKS_VALUE vInput = pValues[0];
-	HASHMAP* map = memory_handleForValue(vInput);
 	JSON_ENCODE_OPTION option = {
 		.jeo_prettyPrint = 1,
 		.jeo_indentSize = 2,
@@ -813,7 +843,11 @@ PKS_VALUE macroc_jsonEncode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int
 			}
 		}
 	}
-	json_encodeMap(map, &option);
+	if (vInput.pkv_type == PKS_VT_MAP) {
+		json_encodeMap(memory_getMap(vInput), &option);
+	} else if (vInput.pkv_type == PKS_VT_OBJECT_ARRAY) {
+		json_encodeArrayList(memory_getArrayList(vInput), &option);
+	}
 	char* pszResult = stringbuf_getString(option.jeo_outputBuffer);
 	PKS_VALUE pResult = memory_createObject(pContext, PKS_VT_STRING, 0, pszResult);
 	stringbuf_destroy(option.jeo_outputBuffer);

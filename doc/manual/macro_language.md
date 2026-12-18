@@ -179,7 +179,8 @@ shows implicit and explicit coercions.
 ## typedef
 
 One can use the `typedef` to define custom types or to document existing types. One may define _structured types_ using a C-like `struct` 
-syntax, _enum types_ using a C-like enum syntax and document an builtin type using the keyword `native`.
+syntax, _enum types_ using a C-like enum syntax and document an builtin type using the keyword `native`. One can also define a `union` type
+to express alternate type options.
 
 Here are examples for the three different type definitions available:
 
@@ -199,6 +200,12 @@ typedef struct {
  * Represents a signed integer value in PKSMacroC
  */
 typedef native int;
+
+/*
+ * MY_UNION_TYPE can be used in function declarations etc... to express, one can pass either a string or a number to 
+ * the corresponding function.
+ */
+typedef string|number = MY_UNION_TYPE;
 ```
 
 ## Literals

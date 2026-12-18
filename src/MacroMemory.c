@@ -631,6 +631,13 @@ HASHMAP* memory_getMap(PKS_VALUE vTarget) {
 }
 
 /*
+ * Access the arraylist from a map type PKS Value.
+ */
+ARRAY_LIST* memory_getArrayList(PKS_VALUE vTarget) {
+	return memory_accessArray(vTarget.pkv_data.objectPointer);
+}
+
+/*
  * Access an object by string key in a map.
  */
 PKS_VALUE memory_atObject(PKS_VALUE vTarget, PKS_VALUE vKey) {

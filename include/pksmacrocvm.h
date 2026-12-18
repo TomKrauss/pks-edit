@@ -117,6 +117,7 @@ typedef struct tagPKS_TYPE_DESCRIPTOR {
 	const char*		ptd_name;						// the printed named of this type
 	const char*		ptd_documentation;				// The optional documentation for a type. Is always allocated.
 	int				ptd_isEnumType : 1;				// whether this is an enum type.
+	int				ptd_isUnionType : 1;			// whether this is a union type.
 	int				ptd_isHandleType : 1;			// whether this is a "handle" type wrapping a native C pointer (FILE*, WINFO*, ...)
 	int				ptd_isValueType : 1;			// whether this is an immutable value type (number, float boolean etc...)
 	int				ptd_hasDefaultValue : 1;		// Whether defining a variable of the described type will automatically create an "empty" instance of the type.
@@ -125,8 +126,9 @@ typedef struct tagPKS_TYPE_DESCRIPTOR {
 													// native types additional "internal pointers" are maintained not accessible as properties.
 	int				ptd_numberOfProperties;			// the number of properties described by a property descriptor
 	union {
-		TYPE_PROPERTY_DESCRIPTOR* ptd_properties;
-		PARAMETER_ENUM_VALUE* ptd_enumValues;
+		PKS_VALUE_TYPE* ptd_subTypes;				// the sub types in case of a union type
+		TYPE_PROPERTY_DESCRIPTOR* ptd_properties;	// the properties in case of a struct type
+		PARAMETER_ENUM_VALUE* ptd_enumValues;		// the enum values in case o an enum type.
 	} ptd_elements;
 	TYPE_CALLBACKS	ptd_callbacks;
 } PKS_TYPE_DESCRIPTOR;
@@ -227,6 +229,12 @@ extern BOOL types_hasDefaultValue(PKS_VALUE_TYPE vType);
  * Returns the name of a given PKSMacroC value type.
  */
 extern const char* types_nameFor(PKS_VALUE_TYPE t);
+
+/*
+ * Check, whether a value with type `assignedType` can be assigned to a variable with type `targetType`.
+ * This will consider union types and auto types etc when doing the calculation.
+ */
+extern int types_isAssignable(PKS_VALUE_TYPE targetType, PKS_VALUE_TYPE assignedType);
 
 /*
  * Destroy a type descriptor with all allocated dependent objects.
@@ -596,6 +604,13 @@ extern PKS_VALUE memory_atObject(PKS_VALUE vTarget, PKS_VALUE vKey);
  */
 #ifdef HASHMAP_H
 extern HASHMAP* memory_getMap(PKS_VALUE vTarget);
+#endif
+
+/*
+ * Access the arraylist from a map type PKS Value.
+ */
+#ifdef ARRAYLIST_H
+extern ARRAY_LIST* memory_getArrayList(PKS_VALUE vTarget);
 #endif
 
 /*

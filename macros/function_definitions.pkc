@@ -13,6 +13,16 @@
 
 
 /*
+ * Represents a type which allows to have object being either a map or an array list.
+ */
+typedef map | string[] = MAP_OR_ARRAY;
+
+/*
+ * Iterables are the target of a class of operations supporting to iterate over their elements.
+ */
+typedef string[] | string | range = ITERABLE;
+
+/*
  * Represents a caret position in an editor.
  */
 typedef struct {
@@ -1834,13 +1844,13 @@ native int GetLastError();
 native int interpreter_registerType();
 
 /*
- *  Encode a PKS Map object into a JSON string. One must pass a PKS Map object as the first argument. The second argument is optional and can be used to
+ * Encode a PKS Map object into a JSON string. One must pass a PKS Map object as the first argument. The second argument is optional and can be used to
  * specify the indentation size for pretty printing.
- * @param mapToEncode the map to encode
+ * @param objectToEncode the map or list to encode
  * @param options the optional options for encoding.
  */
 @Method(name="JsonEncode", signature="P")
-native string macroc_jsonEncode(map mapToEncode, JSON_ENCODING_OPTIONS? options);
+native string macroc_jsonEncode(MAP_OR_ARRAY objectToEncode, JSON_ENCODING_OPTIONS? options);
 
 
 

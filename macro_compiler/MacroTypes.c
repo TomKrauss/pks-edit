@@ -32,14 +32,16 @@ static int _maxTypeIndex;
 
 static void types_destroyDescriptorProperties(PKS_TYPE_DESCRIPTOR* pType) {
 	TYPE_PROPERTY_DESCRIPTOR* pDescriptors = pType->ptd_elements.ptd_properties;
-	// This hack assumes, that PARAMETER_ENUM_VALUEs have almost the same structure
-	// as TYPE_PROPERTY_DESCRIPTORs - a documentation and a name field - both allocated
-	// and both at the same structure offset.
-	PARAMETER_ENUM_VALUE* pTd = pType->ptd_elements.ptd_enumValues;
-	if (pTd) {
-		for (int nProp = 0; nProp < pType->ptd_numberOfProperties; nProp++) {
-			free((char*)pTd[nProp].pev_documentation);
-			free((char*)pTd[nProp].pev_name);
+	if (!pType->ptd_isUnionType) {
+		// This hack assumes, that PARAMETER_ENUM_VALUEs have almost the same structure
+		// as TYPE_PROPERTY_DESCRIPTORs - a documentation and a name field - both allocated
+		// and both at the same structure offset.
+		PARAMETER_ENUM_VALUE* pTd = pType->ptd_elements.ptd_enumValues;
+		if (pTd) {
+			for (int nProp = 0; nProp < pType->ptd_numberOfProperties; nProp++) {
+				free((char*)pTd[nProp].pev_documentation);
+				free((char*)pTd[nProp].pev_name);
+			}
 		}
 	}
 
@@ -105,6 +107,7 @@ int types_register(int nPreferredIndex, PKS_TYPE_DESCRIPTOR *pTemplate) {
 			sym_createSymbol(sym_getKeywordContext(), (char*)pDescriptor->ptd_name, S_TYPE_IDENTIFIER, t, (GENERIC_DATA) { 0 }, 0);
 		}
 		pDescriptor->ptd_isEnumType = pTemplate->ptd_isEnumType;
+		pDescriptor->ptd_isUnionType= pTemplate->ptd_isUnionType;
 	} else {
 		if (pDescriptor->ptd_isEnumType != pTemplate->ptd_isEnumType) {
 			return 0;
@@ -127,11 +130,13 @@ int types_register(int nPreferredIndex, PKS_TYPE_DESCRIPTOR *pTemplate) {
 	pDescriptor->ptd_hasDynamicSize = pTemplate->ptd_hasDynamicSize;
 	pDescriptor->ptd_isValueType = pTemplate->ptd_isValueType;
 	pDescriptor->ptd_isHandleType = pTemplate->ptd_isHandleType;
-	if (pDescriptor->ptd_elements.ptd_enumValues) {
-		for (int i = 0; i < pDescriptor->ptd_numberOfProperties; i++) {
-			PARAMETER_ENUM_VALUE* pSource = &pDescriptor->ptd_elements.ptd_enumValues[i];
-			if (pSource->pev_name) {
-				sym_remove(sym_getKeywordContext(), (char*)pSource->pev_name);
+	if (!pDescriptor->ptd_isUnionType) {
+		if (pDescriptor->ptd_elements.ptd_enumValues) {
+			for (int i = 0; i < pDescriptor->ptd_numberOfProperties; i++) {
+				PARAMETER_ENUM_VALUE* pSource = &pDescriptor->ptd_elements.ptd_enumValues[i];
+				if (pSource->pev_name) {
+					sym_remove(sym_getKeywordContext(), (char*)pSource->pev_name);
+				}
 			}
 		}
 	}
@@ -164,8 +169,18 @@ int types_register(int nPreferredIndex, PKS_TYPE_DESCRIPTOR *pTemplate) {
 				pTarget++;
 			}
 		}
-	}
-	else {
+	} else if (pTemplate->ptd_isUnionType) {
+		if (pTemplate->ptd_elements.ptd_properties && pTemplate->ptd_numberOfProperties) {
+			pDescriptor->ptd_elements.ptd_subTypes = calloc(pTemplate->ptd_numberOfProperties, sizeof * pTemplate->ptd_elements.ptd_subTypes);
+			if (!pDescriptor->ptd_elements.ptd_subTypes) {
+				return 0;
+			}
+			for (int i = 0; i < pDescriptor->ptd_numberOfProperties; i++) {
+				pDescriptor->ptd_elements.ptd_subTypes[i] = pTemplate->ptd_elements.ptd_subTypes[i];
+			}
+		}
+	} else {
+		// struct type.
 		if (pTemplate->ptd_elements.ptd_properties && pTemplate->ptd_numberOfProperties) {
 			pDescriptor->ptd_elements.ptd_properties = calloc(pTemplate->ptd_numberOfProperties, sizeof * pTemplate->ptd_elements.ptd_properties);
 			if (!pDescriptor->ptd_elements.ptd_properties) {
@@ -279,6 +294,28 @@ const char* types_nameFor(PKS_VALUE_TYPE t) {
 	}
 	PKS_TYPE_DESCRIPTOR* pDescriptor = t>=0 && t < MAX_TYPES ? _typeDescriptors[t] : 0;
 	return pDescriptor ? pDescriptor->ptd_name : "?";
+}
+
+/*
+ * Check, whether a value with type `assignedType` can be assigned to a variable with type `targetType`.
+ * This will consider union types and auto types etc when doing the calculation.
+ */
+int types_isAssignable(PKS_VALUE_TYPE targetType, PKS_VALUE_TYPE assignedType) {
+	if (targetType == PKS_VT_AUTO || assignedType == PKS_VT_AUTO || assignedType == targetType) {
+		return 1;
+	}
+	if (targetType == PKS_VT_FLOAT || targetType == PKS_VT_NUMBER) {
+		return assignedType == PKS_VT_FLOAT || assignedType == PKS_VT_NUMBER;
+	}
+	PKS_TYPE_DESCRIPTOR* pDT = types_getTypeDescriptorForType(targetType);
+	if (pDT && pDT->ptd_isUnionType) {
+		for (int i = 0; i < pDT->ptd_numberOfProperties; i++) {
+			if (types_isAssignable(pDT->ptd_elements.ptd_subTypes[i], assignedType)) {
+				return 1;
+			}
+		}
+	}
+	return 0;
 }
 
 /*
