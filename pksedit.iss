@@ -93,6 +93,7 @@ Source: "rc\pks.ico"; DestDir: "{app}\pks_sys"; Flags: ignoreversion
 Source: "readme.md"; DestDir: "{app}"; Flags: ignoreversion 
 Source: "doc\*"; DestDir: "{app}\doc"; Flags: ignoreversion recursesubdirs
 Source: "examples\*"; DestDir: "{app}\examples"; Flags: ignoreversion recursesubdirs
+Source: "macros\*"; DestDir: "{app}\macros"; Flags: ignoreversion recursesubdirs
 
 [INI]
 Filename: "{code:GetIniFileName}"; Section: "PksEdit"; Key: "PKS_SYS"; String: "{app}\PKS_SYS"
