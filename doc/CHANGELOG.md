@@ -82,7 +82,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A 1st enum or struct definition without a comment in a PKS-MacroC file caused the compiler to produce a crash.
 - Redefining enum types in PKS-MacroC did not properly invalidate the previous enum constant, but left them in
   a bad state.
-
+- Adding a *very long wrong* JSON key to a PKS-Edit JSON configuration file made PKS-Edit crash on startup. This is fixed.
 
 ## [2.10.1] - 2025-03-30
 

@@ -43,12 +43,12 @@ static int json_marshalNode(FILE* fp, int indent, void* pSourceObject, JSON_MAPP
 
 /*
  * Get the actual contents of a JSON token as a zero terminated String. The string
- * must not exceed MAX_TOKEN_SIZE in size.
+ * must not exceed maxSize in size.
  */
-void json_tokenContents(const char* json, jsmntok_t* tok, char* pDest) {
+void json_tokenContents(const char* json, jsmntok_t* tok, char* pDest, size_t maxSize) {
 	size_t nSize = (size_t) tok->end - tok->start;
-	if (nSize > MAX_TOKEN_SIZE) {
-		nSize = MAX_TOKEN_SIZE;
+	if (nSize >= maxSize-1) {
+		nSize = maxSize-2;
 	}
 	for (int i = 0; i < nSize; i++) {
 		char c = json[tok->start+i];
@@ -92,18 +92,19 @@ static int json_matches(const char* json, jsmntok_t* tok, JSON_MAPPING_RULE* pRu
 /*
  * Find a mapping rule for a JSON token input. 
  */
-static JSON_MAPPING_RULE* json_findRule(char* pJsonInput, jsmntok_t* pToken, JSON_MAPPING_RULE* pRule) {
+static JSON_MAPPING_RULE* json_findRule(const char* pJsonInput, jsmntok_t* pToken, JSON_MAPPING_RULE* pRule) {
+	if (pToken->type != JSMN_STRING) {
+		return 0;
+	}
 	while (pRule->r_type != RT_END) {
 		if (json_matches(pJsonInput, pToken, pRule)) {
 			return pRule;
 		}
 		pRule++;
 	}
-	char szBuf[256];
-	size_t nLen = (size_t) pToken->end - pToken->start;
-	memcpy(szBuf, pJsonInput + pToken->start, nLen);
-	szBuf[nLen] = 0;
-
+	char szToken[256];
+	json_tokenContents(pJsonInput, pToken, szToken, sizeof szToken);
+	EdTRACE(log_message(DEBUG_WARN, "Unknown JSON property file key %s", szToken));
 	return NULL;
 }
 
@@ -266,7 +267,7 @@ static int json_getIntArray(char* pszBuf, jsmntok_t* tokens, int firstToken, int
 			break;
 		}
 		if (tokens[i].type == JSMN_PRIMITIVE) {
-			json_tokenContents(pszBuf, &tokens[i], tokenContents);
+			json_tokenContents(pszBuf, &tokens[i], tokenContents, sizeof tokenContents);
 			if (isdigit(tokenContents[0])) {
 				if (--maxElements == 0) {
 					break;
@@ -285,7 +286,7 @@ static int json_getIntArray(char* pszBuf, jsmntok_t* tokens, int firstToken, int
  * Returns a String array_list. Returns the index to the token array containing all tokens "after the array definition".
  */
 static int json_getStringArray(char* pszBuf, jsmntok_t* tokens, int firstToken, int numberOfTokens, int bEnd, ARRAY_LIST** pTargetSlot) {
-	char tokenContents[MAX_TOKEN_SIZE + 1];
+	char tokenContents[MAX_TOKEN_SIZE];
 	int i = firstToken;
 	ARRAY_LIST* pResult = arraylist_create(13);
 
@@ -294,7 +295,7 @@ static int json_getStringArray(char* pszBuf, jsmntok_t* tokens, int firstToken, 
 			break;
 		}
 		if (tokens[i].type == JSMN_STRING) {
-			json_tokenContents(pszBuf, &tokens[i], tokenContents);
+			json_tokenContents(pszBuf, &tokens[i], tokenContents, sizeof tokenContents);
 			arraylist_add(pResult, _strdup(tokenContents));
 		}
 	}
@@ -306,7 +307,7 @@ static int json_getStringArray(char* pszBuf, jsmntok_t* tokens, int firstToken, 
  * Returns a String array_list. Returns the index to the token array containing all tokens "after the array definition".
  */
 static int json_getSet(char* pszBuf, jsmntok_t* tokens, int firstToken, int numberOfTokens, int bEnd, void** pTargetSlot, size_t maxElements) {
-	char tokenContents[MAX_TOKEN_SIZE + 1];
+	char tokenContents[MAX_TOKEN_SIZE];
 	int i = firstToken;
 
 	for (; i < numberOfTokens; i++) {
@@ -314,7 +315,7 @@ static int json_getSet(char* pszBuf, jsmntok_t* tokens, int firstToken, int numb
 			break;
 		}
 		if (tokens[i].type == JSMN_STRING) {
-			json_tokenContents(pszBuf, &tokens[i], tokenContents);
+			json_tokenContents(pszBuf, &tokens[i], tokenContents, sizeof tokenContents);
 			if (*pTargetSlot == 0) {
 				*pTargetSlot = hashmap_create(19, NULL, NULL);
 			}
@@ -332,7 +333,7 @@ static int json_getSet(char* pszBuf, jsmntok_t* tokens, int firstToken, int numb
  */
 static int json_processTokens(JSON_MAPPING_RULE* pRules, void* pTargetObject, char* pszBuf, int bStart, size_t bEnd, jsmntok_t* tokens, 
 		int firstToken, int numberOfTokens) {
-	char	tokenContents[MAX_TOKEN_SIZE + 1];
+	char	tokenContents[MAX_TOKEN_SIZE];
 	int i = firstToken;
 	for (; i < numberOfTokens; i++) {
 		if (tokens[i].start > bEnd) {
@@ -346,7 +347,9 @@ static int json_processTokens(JSON_MAPPING_RULE* pRules, void* pTargetObject, ch
 		if (pRule != NULL) {
 			void* pTargetSlot;
 			pTargetSlot = ((char*)pTargetObject + pRule->r_targetOffset);
-			json_tokenContents(pszBuf, &tokens[i], tokenContents);
+			if (pRule->r_type != RT_OBJECT_LIST && pRule->r_type != RT_NESTED_OBJECT && pRule->r_type != RT_STRING_ARRAY) {
+				json_tokenContents(pszBuf, &tokens[i], tokenContents, sizeof tokenContents);
+			}
 			switch (pRule->r_type) {
 			case RT_STRING_CALLBACK: {
 					if (tokens[i].type == JSMN_STRING) {
@@ -361,7 +364,7 @@ static int json_processTokens(JSON_MAPPING_RULE* pRules, void* pTargetObject, ch
 								break;
 							}
 							if (tokens[i].type == JSMN_STRING && bCall) {
-								json_tokenContents(pszBuf, &tokens[i], tokenContents);
+								json_tokenContents(pszBuf, &tokens[i], tokenContents, sizeof tokenContents);
 								bCall = pRule->r_descriptor.r_t_callback(pTargetObject, tokenContents);
 							}
 							i++;
@@ -473,7 +476,7 @@ static int json_processTokens(JSON_MAPPING_RULE* pRules, void* pTargetObject, ch
  * Parse a memory space or characters with a given maxInputSize and return the JSON tokens 
  * and the number of tokens in pNTokens.
  */
-jsmntok_t* json_parseMemory(char* pszBuf, size_t maxInputSize, int* pNTokens) {
+jsmntok_t* json_parseMemory(const char* pszBuf, size_t maxInputSize, int* pNTokens) {
 	int	tokcount = 2048;
 	jsmn_parser parser;
 	jsmn_init(&parser);
@@ -484,7 +487,6 @@ jsmntok_t* json_parseMemory(char* pszBuf, size_t maxInputSize, int* pNTokens) {
 		jsmntok_t* pszTempTokens = realloc(tokens, sizeof(*tokens) * tokcount);
 		if (pszTempTokens == NULL) {
 			free(tokens);
-			free(pszBuf);
 			return 0;
 		}
 		tokens = pszTempTokens;
@@ -510,6 +512,37 @@ static int json_parseFile(HFILE fd, void* pTargetObject, JSON_MAPPING_RULE* pRul
 		return 1;
 	}
 	return 0;
+}
+
+int json_processTokensCallback(const char* pszBuf, size_t bEnd, jsmntok_t* tokens, int firstToken, int numberOfTokens, void (*cbStartElement)(void* pArgument), void (*cbEndElement)(char* pszKey, void* pValue), void* pArgument) {
+	char	tokenContents[MAX_TOKEN_SIZE];
+	int i = firstToken;
+	for (; i < numberOfTokens; i++) {
+		if (tokens[i].start > bEnd) {
+			break;
+		}
+		if (tokens[i].type != JSMN_STRING) {
+			continue;
+		}
+		i++;
+		json_tokenContents(pszBuf, &tokens[i], tokenContents, sizeof tokenContents);
+	}
+	return 1;
+}
+
+/*
+ * Parse a JSON input string and execute the callback  for very JSON element found.
+ */
+int json_parseStringWithCallback(const char* pszString, void (*cbStartElement)(void *pArgument), void (*cbEndElement)(char* pszKey, void* pValue), void* pArgument) {
+	size_t maxInputSize = strlen(pszString);
+	int numberOfTokens = 0;
+	jsmntok_t* tokens = json_parseMemory(pszString, maxInputSize, &numberOfTokens);
+	if (tokens == 0) {
+		return 0;
+	}
+	json_processTokensCallback(pszString,maxInputSize, tokens, 0, numberOfTokens, cbStartElement, cbEndElement, pArgument);
+	free(tokens);
+	return 1;
 }
 
 /*

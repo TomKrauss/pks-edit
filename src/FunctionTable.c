@@ -73,6 +73,7 @@ EdCompileMacros(long ), EdDocTypes(long ), EdIsDefined(long ), ft_cloneWindow(BO
 bl_moveSelectionUpDown(long),
 EdShowClipboard(long ), EdSaveAllFiles(), EdSetExtendSelectionMode(long ), EdFindOnInternet(), macroc_print(const char*), macroc_println(const char*), macroc_clearConsole(),
 interpreter_typeOf(), interpreter_foreach(), interpreter_size(), interpreter_createArray(), interpreter_createMap(), interpreter_registerType(), macroc_toupper(), macroc_fileOpen(), macroc_fileClose(), macroc_fileReadLine(), macroc_fileWriteLine(), macroc_indexOf(), macroc_stringTokenize(), macroc_tolower(), macro_getFunctionNamesMatching(), macroc_fileTest(), macroc_jsonEncode(),
+macroc_jsonDecode(),
 macroc_fileListFiles(), edit_replaceText(), edit_getAllEditors(), edit_getCaretPosition(), macroc_pathCreateFromSegments(), macroc_join(),
 macroc_fold(), macroc_showInfoMessage(),
 edit_getSelectedLineRange(), edit_getLineLen(), edit_setCaret(), edit_getLineText(),macroc_findPattern(), edit_replaceLines(), edit_replaceSpacesWithTabs(), edit_replaceTabsWithSpaces(), op_changeEditorOption();
@@ -325,6 +326,7 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*176*/macroc_fold, -1, 0, "fold", NULL, "P" },
 {/*177*/macroc_showInfoMessage, -1, 0, "ShowInfoMessage", NULL, "P" },
 {/*178*/macroc_jsonEncode, -1, 0, "JsonEncode", NULL, "P" },
+{/*178*/macroc_jsonDecode, -1, 0, "JsonDecode", NULL, "P" },
 0
 };
 

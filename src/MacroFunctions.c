@@ -855,3 +855,20 @@ PKS_VALUE macroc_jsonEncode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int
 }
 
 
+/*
+ * Decode a PKS String object and return either an ArrayList or a Map with PKS MacroC values.
+ */
+PKS_VALUE macroc_jsonDecode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]) { PKS_VT_STRING }, nArgs, pValues, "jsonDecode")) {
+		return PKS_V_NIL;
+	}
+	PKS_VALUE vInput = pValues[0];
+	const char* pszString = memory_accessString(vInput);
+	if (pszString == 0) {
+		return PKS_V_NIL;
+	}
+	size_t maxInputSize = strlen(pszString);
+	int numberOfTokens = 0;
+	return PKS_V_NIL;
+
+}

@@ -132,9 +132,9 @@ void json_destroy(void* pMemory, JSON_MAPPING_RULE* pRules);
 #ifdef JSMN_H
 /*
  * Get the actual contents of a JSON token as a zero terminated String. The string
- * must not exceed MAX_TOKEN_SIZE in size.
+ * must not exceed nMaxBytes in size.
  */
-extern void json_tokenContents(const char* json, jsmntok_t* tok, char* pDest);
+extern void json_tokenContents(const char* json, jsmntok_t* tok, char* pDest, size_t nMaxBytes);
 
 /*
  * Parse a memory space or characters with a given maxInputSize and return the JSON tokens

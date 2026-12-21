@@ -1855,5 +1855,12 @@ native int interpreter_registerType();
 @Method(name="JsonEncode", signature="P")
 native string macroc_jsonEncode(MAP_OR_ARRAY objectToEncode, JSON_ENCODING_OPTIONS? options);
 
+/*
+ * Decodes a a string into a map or an array.
+ * @param stringToDecode the JSON String to decode
+ * @return a map or an array with the values represented by the string.
+ */
+@Method(name="JsonDecode", signature="P")
+native MAP_OR_ARRAY macroc_jsonDecode(string stringToDecode);
 
 

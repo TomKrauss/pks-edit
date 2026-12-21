@@ -699,7 +699,7 @@ int analyzer_performAnalysis(const char* pszAnalyzerName, WINFO* wp, ANALYZER_CA
 
 static void analyzer_getTokenContents(char* pszDestination, const char* pMem, jsmntok_t* pToken, size_t nMaxLen) {
 	char szToken[MAX_TOKEN_SIZE];
-	json_tokenContents(pMem, pToken, szToken);
+	json_tokenContents(pMem, pToken, szToken, sizeof szToken);
 	strncpy(pszDestination, szToken, nMaxLen);
 	pszDestination[nMaxLen] = 0;
 }
