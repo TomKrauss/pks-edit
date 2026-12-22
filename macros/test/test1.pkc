@@ -527,7 +527,7 @@ static void Test-Ranges() {
 
 /*
  * This method tests regular expression matching in
- * PKS-MacroC code.
+ * PKSMacroC code.
  */
 static void Test-Expression() {
 	string s1;
@@ -698,7 +698,7 @@ static void Test-Sprintf() {
 
 /*
  * This method allocates one million objects in a loop and can be used to
- * debug the simple mark and sweep GC of PKS-Edit.
+ * debug the simple mark and sweep GC of PKS Edit.
  */
 static void Test-GC() {
 	string x;

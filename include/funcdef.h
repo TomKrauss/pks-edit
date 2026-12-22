@@ -53,7 +53,7 @@ typedef struct tagPARAMETER_TYPE_DESCRIPTOR {
 } PARAMETER_TYPE_DESCRIPTOR;
 
 /*
- * Describes the signature of a method / macro in PKS-MacroC. 
+ * Describes the signature of a method / macro in PKSMacroC. 
  */
 typedef struct tag_API_SIGNATURE {
 	int		as_minParameters;					// the minimum number of arguments one must pass into this method.

@@ -1,7 +1,7 @@
 /*
  * test_all.pkc
  *
- * Contains the hook to load and run all unit tests defined for PKS-MacroC. Simply compile
+ * Contains the hook to load and run all unit tests defined for PKSMacroC. Simply compile
  * this file to start the test cases.
  *
  * author: Tom
@@ -23,14 +23,14 @@ require "test_json";
 !
 
 /*
- * Aggregates all our PKS-Edit MacroC test files and runs them, when being compiled.
+ * Aggregates all our PKS Edit MacroC test files and runs them, when being compiled.
  */
 @RunOnCompile()
 void main() {
 	if (Suite()) {
-		ShowInfoMessage("PKS-Edit MacroC Test Suite ran successfully.", 0x00FF00);
+		ShowInfoMessage("PKS Edit MacroC Test Suite ran successfully.", 0x00FF00);
 	} else {
-		ShowInfoMessage("PKS-Edit MacroC Test Suite ran with errors.");
+		ShowInfoMessage("PKS Edit MacroC Test Suite ran with errors.");
 	}
 }
 

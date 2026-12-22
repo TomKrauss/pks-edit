@@ -65,7 +65,7 @@ static void log_levelMessageArgs(LOG_LEVEL logLevel, LPSTR fmt, va_list ap) {
 }
 
 /*
- * Can be used to put PKS-Edit in verbose mode, having it printing all debug messages to stderr.
+ * Can be used to put PKS Edit in verbose mode, having it printing all debug messages to stderr.
  */
 EXPORT void log_setLogLevel(LOG_LEVEL logLevel) {
 	_logLevel = logLevel;

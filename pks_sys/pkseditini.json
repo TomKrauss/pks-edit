@@ -77,7 +77,7 @@
   },
     "print-configuration": {
         "header": {
-            "template": "Printed by PKS-Edit",
+            "template": "Printed by PKS Edit",
             "decoration": 1,
             "font": {
                 "face": "Consolas",

@@ -2,7 +2,7 @@
   "grammars": [
     {
       "scopeName": "pksedit",
-      "description": "Grammar for the PKS-Edit macro language PKSMacroC",
+      "description": "Grammar for the PKS Edit macro language PKSMacroC",
       "import": [ "commonc" ],
       "increaseIndentPatterns": [
         { "pattern": "{" },

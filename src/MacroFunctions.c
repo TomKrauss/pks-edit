@@ -162,7 +162,7 @@ long long macroc_clearConsole() {
 }
 
 /*
- * Open the PKS-Edit toast window and show a message from MacroC code.
+ * Open the PKS Edit toast window and show a message from MacroC code.
  */
 PKS_VALUE macroc_showInfoMessage(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
 	PKS_VALUE_TYPE expectedTypes[] = { PKS_VT_STRING };

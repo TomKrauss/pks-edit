@@ -2,7 +2,7 @@
   "grammars": [
     {
       "scopeName": "pksbindings",
-      "description": "Grammar for PKS-Edit action bindings files",
+      "description": "Grammar for PKS Edit action bindings files",
       "import": [ "json" ],
       "wordCharacterClass": "a-zäöü=A-ZÄÖÜß_0-9@-",
       "analyzer": "action-bindings:json"

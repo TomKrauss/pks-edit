@@ -120,7 +120,7 @@ typedef native EDITOR;
 typedef native int;
 
 /*
- * Primitive type in PKSMacroC to represent character sequences. Note, that currently strings in PKS-Edit in general are always
+ * Primitive type in PKSMacroC to represent character sequences. Note, that currently strings in PKS Edit in general are always
  * limited to contain 8-bit characters.
  */
 typedef native string;
@@ -268,11 +268,11 @@ typedef enum {
 	O_SAVE_MACROS_ON_EXIT = 0x40,
 	// Unlink temporary autosave files if not needed any more
 	O_DELETE_AUTOSAVE_FILES = 0x80,
-	// Automatically save changed files when closing editor / exiting PKS-Edit.
+	// Automatically save changed files when closing editor / exiting PKS Edit.
 	O_AUTOSAVE_FILES_ON_EXIT = 0x100,
 	// whether dialogs are opened close to the mouse.
 	O_FORMFOLLOW = 0x200,
-	// Create backup files in the PKS-Edit temp path rather than in the directory of the source file
+	// Create backup files in the PKS Edit temp path rather than in the directory of the source file
 	O_CREATE_BACKUP_IN_TEMP_PATH= 0x400,
 	// display error messages in a popup window / snackbar
 	O_SHOW_MESSAGES_IN_SNACKBAR = 0x800,
@@ -280,11 +280,11 @@ typedef enum {
 	O_HIDE_BLOCK_ON_CARET_MOVE = 0x1000,
 	// Undo enabled
 	O_UNDOENABLED = 0x2000,
-	// Save and restore named clipboards when closing PKS-Edit
+	// Save and restore named clipboards when closing PKS Edit
 	O_SAVE_CLIPBOARDS_ON_EXIT = 0x4000,
 	// whether a history of the clipboard contents is automatically maintained
 	O_SAVE_CLIPBOARD_HISTORY = 0x8000,
-	// whether we should enforce to re-use the single running instance of PKS-Edit
+	// whether we should enforce to re-use the single running instance of PKS Edit
 	O_REUSE_APPLICATION_INSTANCE = 0x10000
 } CONFIGURATION_FLAG;
 
@@ -431,7 +431,7 @@ typedef enum {
 
 /*
  * Options/flags for executing an external process
- * from within PKS-Edit
+ * from within PKS Edit
  */
 typedef enum {
 	EX_RDIN = 0x1,
@@ -465,7 +465,7 @@ typedef enum {
 } EXEC_FLAGS;
 
 /*
- * Working modes / editor modes affecting the way editing in an open editor in PKS-Edit works.
+ * Working modes / editor modes affecting the way editing in an open editor in PKS Edit works.
  */
 typedef enum {
 	WM_INSERT = 0x1,
@@ -487,7 +487,7 @@ typedef enum {
 } WORKING_MODE_FLAG;
 
 /*
- * Define the way, text is being displayed in PKS-Edit.
+ * Define the way, text is being displayed in PKS Edit.
  */
 typedef enum {
 	SHOW_CONTROL_CHARS = 0x1,
@@ -549,7 +549,7 @@ typedef enum {
 } LIST_OPERATION_FLAGS;
 
 /*
- * Option to be used to query various internal states of PKS-Edit
+ * Option to be used to query various internal states of PKS Edit
  * from within PKSMacroC.
  */
 typedef enum {
@@ -652,7 +652,7 @@ typedef enum {
 } CC_OPERATION;
 
 /*
- * Operations to manage the PKS-Edit editor docks available
+ * Operations to manage the PKS Edit editor docks available
  */
 typedef enum {
 	// Add / ensure, that a horizontal split exists
@@ -688,7 +688,7 @@ typedef enum {
 native int EdRereadFileFromDisk(EDITOR? editor);
 
 /*
- * Displays the PKS-Edit About dialog.
+ * Displays the PKS Edit About dialog.
  */
 @Method(name="About")
 native int EdAbout();
@@ -850,7 +850,7 @@ native int ww_zoomWindow(EDITOR? editor, int factor);
 native int EdMacrosEdit();
 
 /*
- * Returns the value of a pre-defined PKS-Edit template variable.
+ * Returns the value of a pre-defined PKS Edit template variable.
  * <dl>
  * <dd>${user}</dd><dt>name of the currently logged in user</dt>
  * <dd>${time}</dd><dt>the current time</dt>
@@ -859,8 +859,8 @@ native int EdMacrosEdit();
  * <dd>${date}</dd><dt>the current date (by default in format dd.mm.yyyy)</dt>
  * <dd>${year}</dd><dt>the current year (e.g. 2021)</dt>
  * <dd>${pks_sys}</dd><dt>the PKS_SYS directory**</dt>
- * <dd>${pks_tmp}</dd><dt>the temporary directory for PKS-Edit.</dt>
- * <dd>${pks_executable}</dd><dt>the PKS-Edit executable full path.</dt>
+ * <dd>${pks_tmp}</dd><dt>the temporary directory for PKS Edit.</dt>
+ * <dd>${pks_executable}</dd><dt>the PKS Edit executable full path.</dt>
  * <dd>${indent}</dd><dt>insert the number of spaces matching the indent of the line from which the template is inserted</dt>
  * <dd>${tab}</dd><dt>insert the number of spaces to fill up one tab position.</dt>
  * <dd>${cursor}</dd><dt>after inserting the template, place the cursor here</dt>
@@ -890,7 +890,7 @@ native int macro_readWriteWithFileSelection(boolean bWrite, FORM_PARAMETER_OPTIO
 
 /*
  * Read a "tag file" created with ctags containing cross references, that can be navigated
- * then in PKS-Edit.
+ * then in PKS Edit.
  */
 @Method(name="ReadTagfile", signature="ibFORM_s")
 native int EdTagfileRead();
@@ -914,7 +914,7 @@ native int config_saveConfiguration(boolean bInteractive);
 native int EdSetMultiplier();
 
 /*
- * Returns the last multiplier set with SetMultiplier. Can be used in PKS-Edit MacroC code
+ * Returns the last multiplier set with SetMultiplier. Can be used in PKS Edit MacroC code
  * to perform an operation multiple times.
  */
 @Method(name="GetMultiplier")
@@ -970,7 +970,7 @@ native int EdCursorLeft(EDITOR? editor);
 
 /*
  * Register a macro C function given the name with which it should be visible in PKSMacroC, the windows proc name, the optional
- * module (if null it is loaded from PKS-Edit), the signature description and an optional help text.
+ * module (if null it is loaded from PKS Edit), the signature description and an optional help text.
  */
 @Method(name="RegisterNative")
 native int function_registerNativeFunction(string pszMacroCName, string pszFunctionName, string pszModule,
@@ -996,7 +996,7 @@ native int EdCursorDown(EDITOR? editor);
 @Method(name="Delete", signature="iWeMOT_")
 native int EdCharDelete(EDITOR? editor);
 /*
- * Internal PKS-Edit method to switch the function keyboard to display the function key settings for
+ * Internal PKS Edit method to switch the function keyboard to display the function key settings for
  * the current keyboard modifier state.
  */
 @Method(name="SwitchFkeys", signature="i")
@@ -1084,7 +1084,7 @@ native int EdLinesJoin(EDITOR? editor);
 @Method(name="EditFile", signature="ibOPEN_bFORM_s")
 native int EdEditFile();
 /*
- * Open the PKS-Edit configuration dialog.
+ * Open the PKS Edit configuration dialog.
  */
 @Method(name="SetOptions", signature="ibFORM_eO_")
 native int EdOptionSet();
@@ -1094,12 +1094,12 @@ native int EdOptionSet();
 @Method(name="Print", signature="iePRT_s")
 native int EdPrint();
 /*
- * Exit PKS-Edit and pass an exit code to the operating system saving all changed editors before.
+ * Exit PKS Edit and pass an exit code to the operating system saving all changed editors before.
  */
 @Method(name="ExitEdit", signature="ii")
 native int EdExitAndSave();
 /*
- * Exit PKS-Edit and pass an exit code to the operating system.
+ * Exit PKS Edit and pass an exit code to the operating system.
  */
 @Method(name="QuitEdit", signature="ii")
 native int EdExit(int exitCode);
@@ -1234,7 +1234,7 @@ native int EdFindTagCursor(EDITOR? editor);
 native int EdFindWordCursor(EDITOR? editor);
 
 /*
- * Manage the PKS-Edit main frame layout and hide / show additional areas.
+ * Manage the PKS Edit main frame layout and hide / show additional areas.
  */
 @Method(name="ManageDocks", signature="ieMD_")
 native int mainframe_manageDocks();
@@ -1375,7 +1375,7 @@ native int EdExpandAbbreviation(EDITOR? editor);
 native int caret_addSecondaryWithMouse();
 
 /*
- * Shows help (PKS-Edit documentation).
+ * Shows help (PKS Edit documentation).
  */
 @Method(name="ShowHelp", signature="ii")
 native int EdHelpContext();
@@ -1408,7 +1408,7 @@ native int EdDocTypes();
 native int find_initiateIncrementalSearch();
 
 /*
- * Can be used to query various information about the current status of PKS-Edit.
+ * Can be used to query various information about the current status of PKS Edit.
  */
 @Method(name="QueryStatus", signature="ieQUERY_")
 native int EdIsDefined();
@@ -1514,10 +1514,10 @@ native int macroc_println(string? stringToPrint);
 native int macroc_clearConsole();
 
 /*
- * Show the given message in the PKS-Edit toast bar.
+ * Show the given message in the PKS Edit toast bar.
  * @param stringToShow this parameter is the string to display, which is mandatory.
  * @param color an optional color specification. Either a hexadecimal value or a string
- * specifying colors as in a PKS-Edit JSON config file (allowing for HTML color shortcuts and #... syntax).
+ * specifying colors as in a PKS Edit JSON config file (allowing for HTML color shortcuts and #... syntax).
  * @return true, if the method is successful, false otherwise.
  */
 @Method(name="ShowInfoMessage")
@@ -1581,7 +1581,7 @@ native string macroc_join(auto[] iterable, ...);
 native int macroc_fold(auto[] iterable, ...);
 
 /*
- * Format printf similar to sprintf in C. See PKS-Edit printf format for details
+ * Format printf similar to sprintf in C. See PKS Edit printf format for details
  * on supported formats.
  */
 @Method(name="sprintf", signature="P")

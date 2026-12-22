@@ -1,7 +1,7 @@
 /*
  * test_ternary.pkc
  *
- * Contains PKS-MacroC tests for the ternary operator.
+ * Contains PKSMacroC tests for the ternary operator.
  *
  * author: Tom
  * created: 2026

@@ -20,7 +20,7 @@ extern void log_message(LOG_LEVEL logLevel, char *fmt, ...);
 extern void log_vsprintf(char *fmt, ...);
 
 /*
- * Can be used to configure the PKS-Edit logging level (see levels defined above).
+ * Can be used to configure the PKS Edit logging level (see levels defined above).
  */
 extern void log_setLogLevel(LOG_LEVEL logLevel);
 

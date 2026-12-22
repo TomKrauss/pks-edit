@@ -870,7 +870,7 @@ END
 
 DLG_DEBUG DIALOGEX 13, 39, 525, 298
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "PKS-MacroC Debugger"
+CAPTION "PKSMacroC Debugger"
 FONT 8, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
     CONTROL         "",IDC_GLOBAL_VARS,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | WS_BORDER | WS_TABSTOP,321,191,196,106
@@ -1702,7 +1702,7 @@ BEGIN
     IDS_COMMAND167          "Read the current file from the disk and discard all changes;Reload from Disk"
     IDS_COMMAND168          "Saves and closes the current editor window;Save & close"
     IDS_COMMAND169          "Inserts a line, caret stays;Insert line"
-    IDS_COMMAND170          "Create the PKS-MacroC API documentation;MacroC API Documentation"
+    IDS_COMMAND170          "Create the PKSMacroC API documentation;MacroC API Documentation"
     IDS_COMMAND171          "Clear all text buffers;Clear all text buffers"
     IDS_COMMAND172          "Delete all marked lines;Delete marked lines"
     IDS_COMMAND173          "Set multiplier for next command;Set Command Multiplier"

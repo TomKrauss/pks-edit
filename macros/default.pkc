@@ -2,7 +2,7 @@
  * default.pkc
  *
  * Contains all base PKS Edit MacroC macros, function and type definitions.
- * The compiled version of this file is shipped with PKS-Edit as the base
+ * The compiled version of this file is shipped with PKS Edit as the base
  * set of macros defined.
  *
  * author: Tom
@@ -18,7 +18,7 @@ require "function_definitions";
 !
 
 /*
- * Macro, which can be used as a save action in PKS-Edit to trim
+ * Macro, which can be used as a save action in PKS Edit to trim
  * all trailing blanks in the document saved.
  */
 @ActionLabel("Trim trailing blanks")

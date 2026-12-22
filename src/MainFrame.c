@@ -2058,7 +2058,7 @@ repaintUI:
 		tb_updateImageList(hwnd, NULL, 0);
 		RedrawWindow(hwnd, NULL, 0, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);
 		GetWindowRect(hwnd, &rect);
-		// This ugly hack is necessary to force Windows to correctly redraw the frame of PKS-Edit, when the theme changes.
+		// This ugly hack is necessary to force Windows to correctly redraw the frame of PKS Edit, when the theme changes.
 		if (IsZoomed(hwnd)) {
 			// Window is currently maximized.
 			WINDOWPLACEMENT placement = {0};

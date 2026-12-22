@@ -8,53 +8,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.11.0] - unreleased
 
 ### Added
-- The method annotation `@RunOnCompile` can be attached to a method in a PKS-MacroC
+- The method annotation `@RunOnCompile` can be attached to a method in a PKSMacroC
   file to run this method at file compilation time.
-- The new PKS-MacroC method `join` allows to join the elements of an array into a string 
+- The new PKSMacroC method `join` allows to join the elements of an array into a string 
   using a given delimiter. The default delimiter is ", ".
-- The new PKS-MacroC method `fold` allows to fold (for summing) the elements in an array 
+- The new PKSMacroC method `fold` allows to fold (for summing) the elements in an array 
   using a given start value or 0.
 - 'join' may be applied to objects of type `string` and of type `range` as well.
 - The new keyword `null` was added to PKSMacroC to allow for checking for null values.
-- PKS-MacroC coercion of MAP_ENTRY and null values to `string` (toString of the named values) will
+- PKSMacroC coercion of MAP_ENTRY and null values to `string` (toString of the named values) will
   now show expected results.
-- `float[]` arrays are now partially supported in PKS-MacroC. Before, defining a float array worked
+- `float[]` arrays are now partially supported in PKSMacroC. Before, defining a float array worked
   but gave wrong results. Note, that in this case the internal precision, which can be used is C float
   rather than C double for now.
-- The new PKS-MacroC method `ShowInfoMessage` allows showing a message in the PKS-Edit toast bar.
+- The new PKSMacroC method `ShowInfoMessage` allows showing a message in the PKS Edit toast bar.
 
 ### Improved
 - HTML Rendering improved: block level tags with style annotation are now correctly rendered with 
   the given style. Also `line-decoration: underline` and `line-decoration: strike-through` work now
   correctly.
-- Editing PKS-MacroC code was improved: one can navigate require links now in files, new templates and
-  in particular a new file template for PKS-MacroC files was added. 
+- Editing PKSMacroC code was improved: one can navigate require links now in files, new templates and
+  in particular a new file template for PKSMacroC files was added. 
 - `navigation_patterns` support now the usage of a `filenameExpansionPattern` allowing to navigate into files 
   with a modified file name - derived from the matched pattern (e.g. `%s.pkc` will add an extension to the matched pattern).
-- Limitations regarding the maximum length of a comment or name of a PKS-MacroC method when saving and reading macros
+- Limitations regarding the maximum length of a comment or name of a PKSMacroC method when saving and reading macros
   have been eliminated.
-- Several expression types in PKS-MacroC are allowed now, which were not supported before:
+- Several expression types in PKSMacroC are allowed now, which were not supported before:
   - return range (e.g. return 1..3;)
   - switch epxression (e.g. switch(x+1))
   - `-` expressions are now supported like `-(a+b)`. Before, unary - expressions could only be used in combination with
     variables.
-- We added some initial type checking in the PKS-MacroC compiler. It will warn for now about
+- We added some initial type checking in the PKSMacroC compiler. It will warn for now about
   assignments of values incompatible with the type of the assigned variable (very simplistic).
-- PKS-MacroC supports now the definition of optional function arguments using the `?` modifier (e.g. `void ShowMessage(string message, auto`**?**` color)`).
-- PKS-MacroC supports now constant number expressions, when defining enum values such as `((OTHER_ENUM + 12) << 8)`.
-- PKS-MacroC supports now ternary operators (e.g. `a ? b : c`) in expressions.
-- PKS-MacroC namespaces support the specification of a comment now.
-- PKS-MacroC compiler treats now a wrong number of parameters passed to a function as an error rather than silently ignoring the wrong call.
-- PKS-MacroC does now warn, when assigning an incompatible value to a struct member.
-- PKS-MacroC supports now union types to express alternate type options for a value to be passed to a method etc...
-- The new PKS-MacroC function `JsonEncode` allows to encode a map or an array as a S`string` optionally specyfing formatting options.
-- The new PKS-MacroC function `JsonDecode` allows to decode a string into a map or an array (reverse operation to JsonEncode).
-- PKS-MacroC allows now the specification of non-quoted multi-line strings enclosed in `"""` as in `""" "hello": "world" """`.
+- PKSMacroC supports now the definition of optional function arguments using the `?` modifier (e.g. `void ShowMessage(string message, auto`**?**` color)`).
+- PKSMacroC supports now constant number expressions, when defining enum values such as `((OTHER_ENUM + 12) << 8)`.
+- PKSMacroC supports now ternary operators (e.g. `a ? b : c`) in expressions.
+- PKSMacroC namespaces support the specification of a comment now.
+- PKSMacroC compiler treats now a wrong number of parameters passed to a function as an error rather than silently ignoring the wrong call.
+- PKSMacroC does now warn, when assigning an incompatible value to a struct member.
+- PKSMacroC supports now union types to express alternate type options for a value to be passed to a method etc...
+- The new PKSMacroC function `JsonEncode` allows to encode a map or an array as a S`string` optionally specyfing formatting options.
+- The new PKSMacroC function `JsonDecode` allows to decode a string into a map or an array (reverse operation to JsonEncode).
+- PKSMacroC allows now the specification of non-quoted multi-line strings enclosed in `"""` as in `""" "hello": "world" """`.
 
 ### Changed
 - Arrays coerced to strings will now be joined enclosed in '[' and ']' to consistently 
   print nested arrays as well. In order to create a joined string of the elements not enclosed in
-  '[' and ']', one may use the new PKS-MacroC method `join` instead.
+  '[' and ']', one may use the new PKSMacroC method `join` instead.
 - The format of the `.mac` macro files has changed. If you try to load a macro file (from an old PKS_SYS directory)
   with a new PKS Edit version you will see an error popping up `A corrupted macro file was detected.`.
 
@@ -74,17 +74,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A failure to search for very long strings in files was fixed. A no match is now correctly reported and performing
   a repeated search for the same string will work correctly now instead of throwing an exception.
 - some potential bugs fixed causing file handle leaks and possible overflows opening multiple files.
-- Some memory leaks in the PKS-MacroC compiler were fixed.
+- Some memory leaks in the PKSMacroC compiler were fixed.
 - We fixed a potential crash when using the debug console.
-- An overflow with long literals (bigger than 2^32) in PKS-MacroC was fixed causing those values to become wrong.
+- An overflow with long literals (bigger than 2^32) in PKSMacroC was fixed causing those values to become wrong.
 - Auto-indentation could mess up previous lines. Pressing `Enter` in a line of a Dart file where the line contained only a single `}` (closing brace character)
   did duplicate this character for instance.
-- A PKS-MacroC compiler bug was fixed which performed the wrong optimization when
+- A PKSMacroC compiler bug was fixed which performed the wrong optimization when
   optimizing an expression to a small integer value leading to possible integer overflow.
-- A 1st enum or struct definition without a comment in a PKS-MacroC file caused the compiler to produce a crash.
-- Redefining enum types in PKS-MacroC did not properly invalidate the previous enum constant, but left them in
+- A 1st enum or struct definition without a comment in a PKSMacroC file caused the compiler to produce a crash.
+- Redefining enum types in PKSMacroC did not properly invalidate the previous enum constant, but left them in
   a bad state.
-- Adding a *very long wrong* JSON key to a PKS-Edit JSON configuration file made PKS-Edit crash on startup. This is fixed.
+- Adding a *very long wrong* JSON key to a PKS Edit JSON configuration file made PKS Edit crash on startup. This is fixed.
 
 ## [2.10.1] - 2025-03-30
 
@@ -114,7 +114,7 @@ with huge files (> 1 million lines).
 - Added simple support for Wysiwyg rendering of documents formatted using [AsciiDoc](https://docs.asciidoctor.org) .
 
 ### Improved
-- Searching in Files is much faster now, when the option `Ignore Binary Files` is selected. PKS-Edit will
+- Searching in Files is much faster now, when the option `Ignore Binary Files` is selected. PKS Edit will
   skip in this case .git - folders and build folders resulting in some cases in a performance improvement
   by a factor of more than 100.
 - PKS MacroC `for to loops` have been improved and allow now for using previously defined variable references.
@@ -238,7 +238,7 @@ for (i : 0..length) {
 - We fixed the missing repaint of the line number area, when lines were modified.
 - The Open File dialog is now correctly opened as child of the PKS Edit main window.
 - Pressing backspace does not trigger template expansion any more.
-- The active tab was sometimes not correctly visible - in particular after opening PKS-Edit
+- The active tab was sometimes not correctly visible - in particular after opening PKS Edit
   from the command line passing the name of a file to be edited and having multiple windows
   open already.
 - We fixed garbled messages displayed in confirmation boxes for messages referring to file names containing 
@@ -502,7 +502,7 @@ simple HTML formatting including hyperlink to more documentation.
 - A potential crash when closing a comparison window was fixed.
 - Save actions are now really executed just before a file is saved.
 - Find and replace options were not persisted correctly in the PKS Editor session.
-- A regression when compiling PKS-MacroC files containing strings, which cause a compilation error was fixed.
+- A regression when compiling PKSMacroC files containing strings, which cause a compilation error was fixed.
 - A potential exception occurring when deleting the selected text with undo being disabled was fixed.
 - Execution of nested MacroC calls could cause a corrupted MacroC stack causing wrong results. This is fixed.
 - Several operators in MacroC had not been correctly implemented before (<=, >=, ...) and should work now.

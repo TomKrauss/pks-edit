@@ -133,17 +133,17 @@ extern int file_getFileAttributes(char* fname, EDTIME* pCreated, EDTIME* pModifi
 extern char* file_readFileAsString(int fd);
 
 /*
- * The PKS_SYS install directory, where PKS-Edit config files are located.
+ * The PKS_SYS install directory, where PKS Edit config files are located.
  */
 extern char* _pksSysFolder;
 
 /*
- * A folder in the Users home directory, where PKS-Edit config files may be placed to extend the default configuration of PKS Edit.
+ * A folder in the Users home directory, where PKS Edit config files may be placed to extend the default configuration of PKS Edit.
  */
 extern char _pksSysExtensionFolder[];
 
 /*
- * A folder in the Users home directory, where PKS-Edit config files may be placed to override the installed files.
+ * A folder in the Users home directory, where PKS Edit config files may be placed to override the installed files.
  */
 extern char _pksSysOverrideFolder[];
 

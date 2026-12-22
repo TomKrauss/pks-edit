@@ -1,5 +1,5 @@
 
-This file contains some sample data plus description to demonstrate the sorting facilities of PKS-Edit.
+This file contains some sample data plus description to demonstrate the sorting facilities of PKS Edit.
 
 The following table can be sorted by last column as number descending using a key field definition of "f-3d".
 It can be sorted by 2nd column (sign) using a key field definition of "f2"

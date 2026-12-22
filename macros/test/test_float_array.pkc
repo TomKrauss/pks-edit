@@ -24,7 +24,7 @@ range TestFloatArray() {
 	println((boolean)"x");
 
 	print(LMT_STATIC_MACROS);
-	//ShowInfoMessage("PKS-Edit MacroC Test Suite ran successfully.", "turquoise");
+	//ShowInfoMessage("PKS Edit MacroC Test Suite ran successfully.", "turquoise");
 	println("" + bigValue);
 	autoValue = boolValue;
 	int i = testMethod() ? 12 : 22;

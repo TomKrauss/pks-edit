@@ -56,7 +56,7 @@ static void UpdateTOC(string directory, string[] toc) {
 }
 
 /*
- * Updates the PKS-Edit manual TOC.
+ * Updates the PKS Edit manual TOC.
  */
 void UpdateManualToc() {
 	string[5] tocLines;

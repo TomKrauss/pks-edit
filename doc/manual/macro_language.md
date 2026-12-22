@@ -214,7 +214,7 @@ PKSMacroC supports **literals** for defining int, string, boolean, float, char a
 expressions, which are similar to literals but support also enclusion of variable references and sub-expressions.
 
 - `string` literals can be defined using C syntax. This is a typical `string` literal: `"hello \" world"`.
-  Multi-line (non quoted strings) in PKS-MacroC allow you to create strings that span multiple lines without needing to use 
+  Multi-line (non quoted strings) in PKSMacroC allow you to create strings that span multiple lines without needing to use 
   concatenation or escape characters. This is in particular useful for speciyfing JSON content and the like.
   Create a multi-line string using triple quotes:
 ```

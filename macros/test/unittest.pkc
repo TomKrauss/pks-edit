@@ -1,7 +1,7 @@
 /*
  * unittest.pkc
  *
- * Contains utilities to implement and execute PKS-MacroC test cases.
+ * Contains utilities to implement and execute PKSMacroC test cases.
  *
  * author: Tom
  * created: 2026

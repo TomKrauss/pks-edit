@@ -1,7 +1,7 @@
 /*
  * pksmacrocvm.h
  *
- * PKS-MacroC VM byte codes and execution.
+ * PKSMacroC VM byte codes and execution.
  *
  * PROJECT: PKSEDIT
  *

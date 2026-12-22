@@ -1,7 +1,7 @@
 /*
  * MacroDebugger.c
  *
- * PKS-Edit PKS-MacroC debugger
+ * PKS Edit PKSMacroC debugger
  *
  * PROJECT: PKSEDIT
  *

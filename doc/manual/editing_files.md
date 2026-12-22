@@ -103,10 +103,10 @@ with a preview of the contents of te clipboard.
   of 10 characters use: f0-d,f1w10D
 - <a name="sorting-text-clustered"></a>_Sort lines clustered by Selection Criteria_: check this option to sort *blocks of text*, where each text block starts with the regular expression
   given in the selection criteria.
-- _CSV Quoting of Delimiters_: Use this option to have PKS-Edit support the quoting of the delimiter in a CSV compliant way (i.e. Fields may be
+- _CSV Quoting of Delimiters_: Use this option to have PKS Edit support the quoting of the delimiter in a CSV compliant way (i.e. Fields may be
   enclosed in `"`).
-- _Backslash Quoting of Delimiters_: Use this option to have PKS-Edit allow for the quoting of delimiters using the `\` character as in `field1\;xyz;abc`.
-- _Skip Multiple Delimiters_: use this option to have PKS-Edit skip multiple sub-sequent delimiters, when extracting fields.
+- _Backslash Quoting of Delimiters_: Use this option to have PKS Edit allow for the quoting of delimiters using the `\` character as in `field1\;xyz;abc`.
+- _Skip Multiple Delimiters_: use this option to have PKS Edit skip multiple sub-sequent delimiters, when extracting fields.
 
 ## Formatting text
 
