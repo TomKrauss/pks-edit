@@ -394,7 +394,7 @@ The next example is used to document a defined PKS Edit standard native method:
 /*
  * Inserts the passed string into the currently active editor or into the editor passed as 1st parameter.
  */
-@Method(name="EditorInsertString")
+@Method(name="InsertString")
 native int edit_insertString(EDITOR anEditor, string aString);
 ```
 

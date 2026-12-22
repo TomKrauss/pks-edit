@@ -26,11 +26,14 @@ macro YesOrNo()
 #
 # test of expressions, using functions
 #
-macro test() 
+macro test()
 {
-	string	x = GetSelected() + 
-			    "xx" + 
-			    FormatPrint("date: %D") + 
+	string	x = GetSelectedText();
+	if (x == null) {
+		return;
+	}
+	x = x + "xx" +
+			    FormatPrint("date: %D") +
 			    FormatPrint("time: %T");
 
 	InsertString(x);

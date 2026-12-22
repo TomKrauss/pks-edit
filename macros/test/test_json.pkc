@@ -33,11 +33,14 @@ static void Test-JsonDecoding() {
 		"nestedArray": [1,2,3]
 	}""";
 	string testArray = """[ "hello", "world", {"nn": 1}]""";
+	string testIllegal = "{ ";
 	MAP_OR_ARRAY result;
 	MAP_OR_ARRAY result2;
+	MAP_OR_ARRAY result3;
 
 	result = JsonDecode(test);
 	result2 = JsonDecode(testArray);
+	result3 = JsonDecode(testIllegal);
 	AssertEquals(result["hello"], "world");
 	AssertEquals(size(result["nestedArray"]), 3);
 	AssertEquals(result["nestedArray"][1], 2);
@@ -45,6 +48,7 @@ static void Test-JsonDecoding() {
 	AssertEquals(result2[1], "world");
 	AssertEquals(size(result2), 3);
 	AssertEquals(result2[2]["nn"], 1);
+	AssertNull(result3);
 }
 
 /*

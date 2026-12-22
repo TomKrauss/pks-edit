@@ -51,10 +51,10 @@ void Example1()
 
 ###########################################################################
 #
-# this macro generates a function header and body with 
+# this macro generates a function header and body with
 # comments and date stamp
 #
-void FunctionHeader() 
+void FunctionHeader()
 {
 	string	funame = "";
 	string	futype = "void";
@@ -112,7 +112,7 @@ void IncludeTemplate()
 		return 1;
 	}
 
-	s = 
+	s =
 	"/*\n" 													+
 	" * "  + filename + "\n" 									+
 	" *\n"													+
@@ -148,7 +148,7 @@ void IncludeTemplate()
 #
 void FindSelected()
 {
-	string	selected = GetSelected();
+	string	selected = GetSelectedText();
 
 	Find(FORM_INIT,selected,DIR_FORWARD,RNG_GLOBAL,RE_DOREX);
 }

@@ -18,6 +18,46 @@ require "function_definitions";
 !
 
 /*
+ * Macro, which can be used to format the current selection or the text of the while file
+ * assuming JSON contents.
+ * Here is an example:
+ {
+ 	"hello": "world", "xx": 22
+ }
+ */
+@ActionLabel("Format JSON")
+@ActionFlags(needsCurrentEditor, modifiesText)
+void FormatJsonContents() {
+	string input;
+	string output;
+	MAP_OR_ARRAY result;
+	EDITOR editor;
+	JSON_ENCODING_OPTIONS options = new JSON_ENCODING_OPTIONS();
+	options.prettyPrint = true;
+	options.sortKeys = true;
+
+	editor = EditorGetCurrent();
+	if (editor == null) {
+		ShowInfoMessage("No Editor open / selected.");
+		return;
+	}
+	input = GetSelectedText();
+	if (input == null) {
+		ShowInfoMessage("No selection in " + EditorGetFilename(editor));
+		return;
+	}
+	println(input);
+	result = JsonDecode(input);
+	if (result == null) {
+		ShowInfoMessage("Input cannot be parsed.");
+		return;
+	}
+	output = JsonEncode(result, options);
+	DeleteBlock(false);
+	InsertString(output);
+}
+
+/*
  * Macro, which can be used as a save action in PKS Edit to trim
  * all trailing blanks in the document saved.
  */

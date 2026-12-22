@@ -27,7 +27,7 @@ void YesOrNo()
  * Test evaluation of String expressions, using the formatting function sprintf.
  */
 void insertFormattedString() {
-	string myString = GetSelected() +
+	string myString = GetSelectedText() +
 			    "* @author: Oscar\n" +
 			    sprintf("* date: %D\n") +
 			    sprintf("* time: %T\n");

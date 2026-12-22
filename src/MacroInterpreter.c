@@ -463,6 +463,11 @@ int interpreter_pushValueOntoStack(EXECUTION_CONTEXT* pContext, PKS_VALUE nValue
  * be released later.
  */
 PKS_VALUE interpreter_allocateString(EXECUTION_CONTEXT* pContext, const char* pszSource) {
+	if (pszSource == 0) {
+		return (PKS_VALUE) {
+		.pkv_type = PKS_VT_NIL
+		};
+	}
 	return memory_createObject(pContext, PKS_VT_STRING, 0, pszSource);
 }
 
@@ -875,6 +880,15 @@ static intptr_t interpreter_doMacroFunctions(EXECUTION_CONTEXT* pContext, COM_1F
 			tempStack[i] = interpreter_popStackValue(pContext);
 		}
 		int idxParam = 1;
+		if (nParametersPassed == 0) {
+			if (function_getParameterTypeDescriptor(fup, idxParam).pt_type == PARAM_TYPE_EDITOR_WINDOW) {
+				WINFO* wp = interpreter_getCurrentEditorWindow();
+				if (wp == 0) {
+					interpreter_raiseError("Null editor handle passed to MacroC function");
+				}
+				*functionParameters++ = (intptr_t)wp;
+			}
+		}
 		for (i = 0; i < nParametersPassed; i++) {
 			PKS_VALUE v = tempStack[nParametersPassed-i-1];
 			PARAMETER_TYPE_DESCRIPTOR pdt = function_getParameterTypeDescriptor(fup, idxParam++);

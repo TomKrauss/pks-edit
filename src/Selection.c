@@ -205,7 +205,7 @@ int bl_getSelectedText(WINFO* wp, char* pszBuf, int nMaxLines, size_t nCapacity)
 
 	*pszBuf = 0;
 	if (!ww_hasSelection(wp)) {
-		return 0;
+		return 0;	
 	}
 	MARK mstart = *wp->blstart;
 	MARK mend = *wp->blend;
@@ -236,13 +236,15 @@ int bl_getSelectedText(WINFO* wp, char* pszBuf, int nMaxLines, size_t nCapacity)
 /*--------------------------------------------------------------------------
  * macro_getSelectedText()
  * PKS Edit macro commad which gets the selected text and makes it available
- * to the macro interpreter.
+ * to the macro interpreter. Currently restricted to the size of the _linebuf.
+ * If no selection exists null is returned.
  */
 char* macro_getSelectedText(WINFO* wp) {
-	static char	buf[256];
 
-	bl_getSelectedText(wp, buf, 0, sizeof buf);
-	return buf;
+	if (wp == 0 || !bl_getSelectedText(wp, _linebuf, 32767, LINEBUFSIZE)) {
+		return 0;
+	}
+	return _linebuf;
 }
 
 /*--------------------------------------------------------------------------

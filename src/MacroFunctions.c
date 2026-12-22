@@ -820,7 +820,7 @@ static int json_encodeEntry(intptr_t k, intptr_t v, void* pParam) {
  * specify the indentation size for pretty printing.
  */
 PKS_VALUE macroc_jsonEncode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
-	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]){ types_forName("MAP_OR_ARRAY") }, nArgs, pValues, "jsonEncode")) {
+	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]){ types_forName("MAP_OR_ARRAY") }, nArgs, pValues, "JsonEncode")) {
 		return PKS_V_NIL;
 	}
 	PKS_VALUE vInput = pValues[0];
@@ -908,7 +908,7 @@ static void macroc_startJsonObject(JSON_VALUE_TYPE nType, void* pResult, void* p
  * Decode a PKS String object and return either an ArrayList or a Map with PKS MacroC values.
  */
 PKS_VALUE macroc_jsonDecode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
-	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]) { PKS_VT_STRING }, nArgs, pValues, "jsonDecode")) {
+	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]) { PKS_VT_STRING }, nArgs, pValues, "JsonDecode")) {
 		return PKS_V_NIL;
 	}
 	PKS_VALUE vInput = pValues[0];
@@ -916,7 +916,19 @@ PKS_VALUE macroc_jsonDecode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int
 	if (pszString == 0) {
 		return PKS_V_NIL;
 	}
-	PKS_VALUE vResult;
+	PKS_VALUE vResult = PKS_V_NIL;
 	json_parseStringWithCallback(pszString, macroc_startJsonObject, macroc_assignJsonObject, pContext, &vResult);
 	return vResult;
+}
+
+/*
+ * Return the type of the passed value as a String.
+ */
+PKS_VALUE macroc_typeOf(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	if (!macroc_expectNumberOfArgs(1, nArgs, "TypeOf")) {
+		return PKS_V_NIL;
+	}
+	PKS_VALUE vInput = pValues[0];
+	const char* pszString = types_nameFor(vInput.pkv_type);
+	return memory_createObject(pContext, PKS_VT_STRING, 0, pszString);
 }
