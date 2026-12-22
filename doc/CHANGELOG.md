@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PKS-MacroC does now warn, when assigning an incompatible value to a struct member.
 - PKS-MacroC supports now union types to express alternate type options for a value to be passed to a method etc...
 - The new PKS-MacroC function `JsonEncode` allows to encode a map or an array as a S`string` optionally specyfing formatting options.
+- The new PKS-MacroC function `JsonDecode` allows to decode a string into a map or an array (reverse operation to JsonEncode).
+- PKS-MacroC allows now the specification of non-quoted multi-line strings enclosed in `"""` as in `""" "hello": "world" """`.
 
 ### Changed
 - Arrays coerced to strings will now be joined enclosed in '[' and ']' to consistently 

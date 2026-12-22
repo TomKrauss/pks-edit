@@ -127,6 +127,25 @@ int json_marshal(const char* pszFilename, void* pSourceObject, JSON_MAPPING_RULE
  */
 void json_destroy(void* pMemory, JSON_MAPPING_RULE* pRules);
 
+typedef enum {
+	jvt_array,
+	jvt_object,
+	jvt_string,
+	jvt_primitive,
+	jvt_none
+} JSON_VALUE_TYPE;
+
+/*
+ * Parse a JSON input string and execute the callback s for very JSON element found.
+ * The cbStartElement callback is responsible for creating containers (arrays and maps), the cbEndElement is responsible for assigning
+ * the values into the created containers.
+ */
+int json_parseStringWithCallback(const char* pszString,
+	void (*cbStartElement)(JSON_VALUE_TYPE nObjectType, void* pResult, void* pContext),
+	void (*cbEndElement)(void* pParentObject, char* pszKey, void* pValue, JSON_VALUE_TYPE nParentObjectType, JSON_VALUE_TYPE nValueType, void* pContext),
+	void *pContext,
+	void *pResult);
+
 #define MAX_TOKEN_SIZE		1023
 
 #ifdef JSMN_H

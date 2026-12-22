@@ -151,7 +151,7 @@ Values may have one of the following types:
 
 - `string` as the name implies a string (internally implemented using zero terminated strings). Strings in PKS Edit are dynamically allocated and de-allocated.
   no memory management is necessary in PKSMacroC code. One can concatenate strings by using the '+' operator. `string` literals follow C syntax and are enclosed
-  in `"´` characters.
+  in `"´` characters. 
 - `int` represents integer numbers in a 64 bit value range. `int` literals may be written as either decimal numbers (`123`), hexadecimal numbers (`0xAF34`) or
   octal numbers (`\0234`).
 - `float` represents floating point numbers. Floating point literals contain either a `.` character and may have a trailing `d` suffix (`12d`).
@@ -213,6 +213,17 @@ typedef string|number = MY_UNION_TYPE;
 PKSMacroC supports **literals** for defining int, string, boolean, float, char and string type values. Maps and arrays may be specified using _constructor_
 expressions, which are similar to literals but support also enclusion of variable references and sub-expressions.
 
+- `string` literals can be defined using C syntax. This is a typical `string` literal: `"hello \" world"`.
+  Multi-line (non quoted strings) in PKS-MacroC allow you to create strings that span multiple lines without needing to use 
+  concatenation or escape characters. This is in particular useful for speciyfing JSON content and the like.
+  Create a multi-line string using triple quotes:
+```
+string jsonInput = """ {
+ "hello": "world",
+ "number": 42
+}
+""";
+```
 - `int` values can be defined using either decimal, hexadecimal, octal or binary representation using a C like syntax as for example: 
   `-42` (decimal) `0xA0` (hexadecimal) `071` (octal) `0b10010100` (binary). To make long numbers more readable, one may inject underscores. One million
   could be written as example as 1_000_000.

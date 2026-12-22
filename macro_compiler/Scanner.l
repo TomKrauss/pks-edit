@@ -439,6 +439,24 @@ WS		[ \t]
 	BEGIN(IN_COMMENT); 
 }
 <INITIAL>-		return '-';
+<INITIAL>\"\"\" {
+			int c0;
+			int c1;
+			int c;
+
+			c0 = 0;
+			c1 = 0;
+			yyleng = 0;
+			while((c = input()) > 0 && (c != '"' || c0 != '"' || c1 != '"')) {
+				yytext[yyleng++] = c;
+				c0 = c1;
+				c1 = c;
+			}
+			yylval.ident.stringIsAlloced = TRUE;
+			yylval.ident.s = unquotealloc(yytext,yyleng);
+			yylval.ident.type = PKS_VT_STRING;
+			return T_STRING;
+}
 <INITIAL>\" {
 			int c;
 

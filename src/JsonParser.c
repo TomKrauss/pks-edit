@@ -268,12 +268,14 @@ static int json_getIntArray(char* pszBuf, jsmntok_t* tokens, int firstToken, int
 		}
 		if (tokens[i].type == JSMN_PRIMITIVE) {
 			json_tokenContents(pszBuf, &tokens[i], tokenContents, sizeof tokenContents);
-			if (isdigit(tokenContents[0])) {
-				if (--maxElements == 0) {
+			char c = tokenContents[0];
+			if (c == '-' || isdigit(c)) {
+				if (maxElements == 0) {
 					break;
 				}
 				long nLong = (long)string_convertToLong(tokenContents);
 				*pTargetSlot++ = nLong;
+				maxElements--;
 			}
 		}
 	}
@@ -344,6 +346,9 @@ static int json_processTokens(JSON_MAPPING_RULE* pRules, void* pTargetObject, ch
 		}
 		JSON_MAPPING_RULE* pRule = json_findRule(pszBuf, &tokens[i], pRules);
 		i++;
+		if (i >= numberOfTokens) {
+			break;
+		}
 		if (pRule != NULL) {
 			void* pTargetSlot;
 			pTargetSlot = ((char*)pTargetObject + pRule->r_targetOffset);
@@ -375,11 +380,17 @@ static int json_processTokens(JSON_MAPPING_RULE* pRules, void* pTargetObject, ch
 			case RT_ENUM:
 				if (tokens[i].type == JSMN_STRING) {
 					size_t nLength = strlen(tokenContents);
+					BOOL bFound = FALSE;
 					for (int nStrIndex = 0; pRule->r_descriptor.r_t_enumNames[nStrIndex]; nStrIndex++) {
-						if (strncmp(tokenContents, pRule->r_descriptor.r_t_enumNames[nStrIndex], nLength) == 0) {
+						const char* pszEnumName = pRule->r_descriptor.r_t_enumNames[nStrIndex];
+						if (strncmp(tokenContents, pszEnumName, nLength) == 0 && strlen(pszEnumName) == nLength) {
 							*((int*)pTargetSlot) = nStrIndex;
+							bFound = TRUE;
 							break;
 						}
+					}
+					if (!bFound) {
+						EdTRACE(log_message(DEBUG_WARN, "Illegal enum value %s in config file", tokenContents));
 					}
 				}
 				break;
@@ -514,35 +525,67 @@ static int json_parseFile(HFILE fd, void* pTargetObject, JSON_MAPPING_RULE* pRul
 	return 0;
 }
 
-int json_processTokensCallback(const char* pszBuf, size_t bEnd, jsmntok_t* tokens, int firstToken, int numberOfTokens, void (*cbStartElement)(void* pArgument), void (*cbEndElement)(char* pszKey, void* pValue), void* pArgument) {
-	char	tokenContents[MAX_TOKEN_SIZE];
+static void json_processTokensCallback(const char* pszBuf, size_t bEnd, jsmntok_t* tokens, int firstToken, int numberOfTokens, 
+	void (*cbStartElement)(JSON_VALUE_TYPE nObjectType, void* pResult, void* pContext),
+	void (*cbEndElement)(void* pParentObject, char* pszKey, void* pValue, JSON_VALUE_TYPE nParentObjectType, JSON_VALUE_TYPE nValueType, void* pContext),
+	int *pNextIndex, void* pParentObject, JSON_VALUE_TYPE nParentObjectType, void *pContext, void* pResult) {
+	char jsonKey[MAX_TOKEN_SIZE];
+	char jsonValue[MAX_TOKEN_SIZE];
+	char jsonParentObject[32];
+	jsonKey[0] = 0;
 	int i = firstToken;
 	for (; i < numberOfTokens; i++) {
 		if (tokens[i].start > bEnd) {
-			break;
+			*pNextIndex = i;
+			return;
 		}
-		if (tokens[i].type != JSMN_STRING) {
-			continue;
+		jsonKey[0] = 0;
+		if (nParentObjectType == jvt_object && tokens[i].type == JSMN_STRING) {
+			json_tokenContents(pszBuf, &tokens[i], jsonKey, sizeof jsonKey);
+			i++;
+			if (i >= numberOfTokens) {
+				break;
+			}
 		}
-		i++;
-		json_tokenContents(pszBuf, &tokens[i], tokenContents, sizeof tokenContents);
+		void* pNested = jsonValue;
+		JSON_VALUE_TYPE nValueType;
+		if (tokens[i].type == JSMN_OBJECT || tokens[i].type == JSMN_ARRAY) {
+			pNested = pResult == 0 ? jsonParentObject : pResult;
+			nValueType = tokens[i].type == JSMN_ARRAY ? jvt_array : jvt_object;
+			cbStartElement(nValueType, pNested, pContext);
+			json_processTokensCallback(pszBuf, tokens[i].end, tokens, i + 1, numberOfTokens, cbStartElement, cbEndElement, &i, pNested, nValueType, pContext, 0);
+			i--;
+		} else {
+			json_tokenContents(pszBuf, &tokens[i], jsonValue, sizeof jsonValue);
+			nValueType = tokens[i].type == JSMN_STRING ? jvt_string : jvt_primitive;
+		}
+		if (pParentObject) {
+			cbEndElement(pParentObject, jsonKey, pNested, nParentObjectType, nValueType, pContext);
+		}
 	}
-	return 1;
+	*pNextIndex = numberOfTokens;
 }
 
 /*
- * Parse a JSON input string and execute the callback  for very JSON element found.
+ * Parse a JSON input string and execute the callback s for very JSON element found.
+ * The cbStartElement callback is responsible for creating containers (arrays and maps), the cbEndElement is responsible for assigning 
+ * the values into the created containers.
  */
-int json_parseStringWithCallback(const char* pszString, void (*cbStartElement)(void *pArgument), void (*cbEndElement)(char* pszKey, void* pValue), void* pArgument) {
+int json_parseStringWithCallback(const char* pszString, 
+	void (*cbStartElement)(JSON_VALUE_TYPE nObjectType, void* pResult, void* pContext),
+	void (*cbEndElement)(void* pParentObject, char* pszKey, void* pValue, JSON_VALUE_TYPE nParentObjectType, JSON_VALUE_TYPE nValueType, void *pContext),
+	void *pContext,
+	void *pResult) {
 	size_t maxInputSize = strlen(pszString);
 	int numberOfTokens = 0;
 	jsmntok_t* tokens = json_parseMemory(pszString, maxInputSize, &numberOfTokens);
 	if (tokens == 0) {
 		return 0;
 	}
-	json_processTokensCallback(pszString,maxInputSize, tokens, 0, numberOfTokens, cbStartElement, cbEndElement, pArgument);
+	int nextIndex = 0;
+	json_processTokensCallback(pszString,maxInputSize, tokens, 0, numberOfTokens, cbStartElement, cbEndElement, &nextIndex, 0, jvt_none, pContext, pResult);
 	free(tokens);
-	return 1;
+	return pResult != 0;
 }
 
 /*

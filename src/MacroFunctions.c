@@ -854,6 +854,55 @@ PKS_VALUE macroc_jsonEncode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int
 	return pResult;
 }
 
+static void macroc_assignJsonObject(void* pParentObject, char* pszKey, void* pValue, JSON_VALUE_TYPE nParentObjectType, JSON_VALUE_TYPE nValueType, void* pContext) {
+	PKS_VALUE vParent = *(PKS_VALUE*)pParentObject;
+	PKS_VALUE nValue;
+	if (nValueType == jvt_string) {
+		nValue = memory_createObject((EXECUTION_CONTEXT*)pContext, PKS_VT_STRING, 10, pValue);
+	}
+	else if (nValueType == jvt_primitive) {
+		if (strcmp("true", pValue) == 0) {
+			nValue = PKS_V_TRUE;
+		}
+		else if (strcmp("false", pValue) == 0) {
+			nValue = PKS_V_TRUE;
+		}
+		else if (strcmp("null", pValue) == 0) {
+			nValue = PKS_V_NIL;
+		}
+		else {
+			if (strstr(pValue, ".") != 0) {
+				double d;
+				if (!sscanf(pValue, "%lf", &d)) {
+					d = 0;
+				}
+				nValue = (PKS_VALUE){
+					.pkv_type = PKS_VT_FLOAT,
+					.pkv_data.doubleValue = d
+				};
+			}
+			else {
+				nValue = (PKS_VALUE){
+					.pkv_type = PKS_VT_NUMBER,
+					.pkv_data.longValue = string_convertToLong(pValue)
+				};
+			}
+		}
+	}
+	else {
+		nValue = *(PKS_VALUE*)pValue;
+	}
+	if (nParentObjectType == jvt_object) {
+		memory_atPutObject(vParent, memory_createObject((EXECUTION_CONTEXT*)pContext, PKS_VT_STRING, 10, pszKey), 
+			nValue);
+	} else if (nParentObjectType == jvt_array) {
+		memory_addObject(pContext, &vParent, nValue);
+	}
+}
+
+static void macroc_startJsonObject(JSON_VALUE_TYPE nType, void* pResult, void* pContext) {
+	*(PKS_VALUE*)pResult = memory_createObject((EXECUTION_CONTEXT *)pContext, nType == jvt_array ? PKS_VT_OBJECT_ARRAY : PKS_VT_MAP, 17, 0);
+}
 
 /*
  * Decode a PKS String object and return either an ArrayList or a Map with PKS MacroC values.
@@ -867,8 +916,7 @@ PKS_VALUE macroc_jsonDecode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int
 	if (pszString == 0) {
 		return PKS_V_NIL;
 	}
-	size_t maxInputSize = strlen(pszString);
-	int numberOfTokens = 0;
-	return PKS_V_NIL;
-
+	PKS_VALUE vResult;
+	json_parseStringWithCallback(pszString, macroc_startJsonObject, macroc_assignJsonObject, pContext, &vResult);
+	return vResult;
 }

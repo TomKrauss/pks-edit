@@ -171,12 +171,14 @@ static void memory_markObjects(EXECUTION_CONTEXT* pContext) {
 		pCtx = pCtx->ec_parent;
 	}
 	sym_traverseManagedObjects(sym_getGlobalContext(), memory_markObject);
-	PKS_VALUE* pValue = pContext->ec_stackBottom;
-	while (pValue <= pContext->ec_stackCurrent) {
-		if (pValue->pkv_managed) {
-			memory_markObject(pValue->pkv_data.objectPointer);
+	if (pContext != 0) {
+		PKS_VALUE* pValue = pContext->ec_stackBottom;
+		while (pValue <= pContext->ec_stackCurrent) {
+			if (pValue->pkv_managed) {
+				memory_markObject(pValue->pkv_data.objectPointer);
+			}
+			pValue++;
 		}
-		pValue++;
 	}
 }
 

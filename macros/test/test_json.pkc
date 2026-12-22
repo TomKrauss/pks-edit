@@ -19,6 +19,35 @@ require "unittest";
 !
 
 /*
+ * Tests JSON Decoding of Strings into Maps and Arrays.
+ */
+static void Test-JsonDecoding() {
+	string test = """{
+		"hello": "world",
+		"x": 42,
+		"y": null,
+		"z": true,
+		"nested": {
+			"n1": 2.3
+		},
+		"nestedArray": [1,2,3]
+	}""";
+	string testArray = """[ "hello", "world", {"nn": 1}]""";
+	MAP_OR_ARRAY result;
+	MAP_OR_ARRAY result2;
+
+	result = JsonDecode(test);
+	result2 = JsonDecode(testArray);
+	AssertEquals(result["hello"], "world");
+	AssertEquals(size(result["nestedArray"]), 3);
+	AssertEquals(result["nestedArray"][1], 2);
+	AssertEquals(result2[0], "hello");
+	AssertEquals(result2[1], "world");
+	AssertEquals(size(result2), 3);
+	AssertEquals(result2[2]["nn"], 1);
+}
+
+/*
  * Tests the JSON Encoding of Arrays and Maps.
  */
 static void Test-JsonEncoding() {
