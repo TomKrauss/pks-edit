@@ -277,7 +277,7 @@ int template_matchIdentifier(WINFO* wp, char* pPattern, char* szIdentifier, size
 		}
 	} else {
 		int nOffset = 0;
-		xref_getSelectedIdentifier(wp, szIdentifier, sizeof szIdentifier, &nOffset);
+		xref_getSelectedIdentifier(wp, szIdentifier, nMatchedSize, &nOffset);
 		return nOffset;
 	}
 	return 0;
