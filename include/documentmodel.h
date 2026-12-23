@@ -648,7 +648,7 @@ extern void ft_setTitle(FTABLE* fp, const char* pNewName);
  * ln_needbytes()
  * Calculates the number of bytes needed for one line.
  */
-extern size_t ln_calculateMemorySizeRequired(const FTABLE* fp, const LINE* lp, int nl, int cr);
+extern size_t ln_calculateMemorySizeRequired(const FTABLE* fp, const LINE* lp);
 
 /*
  * Convert the lines starting at lp to a string pointed to by lpMem. It is assumed, that lpMem has

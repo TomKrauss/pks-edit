@@ -305,6 +305,8 @@ static OBJECT_DATA* memory_createObjectData(EXECUTION_CONTEXT* pContext, PKS_VAL
  * the value is a string - input is interpreted as zero terminated byte string char*,
  * the value is an arraylist of strings - input is interpreted as an ARRAY_LIST containing
  * strings.
+ * @param nInitialSize - for macros and maps the desired initial size (depending on expected growth etc..) - for structs
+ * the number of elements in the struct.
  */
 PKS_VALUE memory_createObject(EXECUTION_CONTEXT* pContext, PKS_VALUE_TYPE sType, int nInitialSize, const void *pInput) {
 	OBJECT_DATA* pData = memory_createObjectData(pContext, sType, nInitialSize, pInput);
@@ -342,9 +344,6 @@ PKS_VALUE memory_createObject(EXECUTION_CONTEXT* pContext, PKS_VALUE_TYPE sType,
 			hashmap_put(pMap, (void*)pszPointer1, pszPointer2);
 		}
 		pData->od_size = (int)(nLen / 2);
-	} else if (sType != PKS_VT_STRING && types_isStructuredType(sType)) {
-		// structured objects
-		pData->od_size = pData->od_capacity;
 	}
 	return (PKS_VALUE) { .pkv_type = sType, .pkv_data.objectPointer = pData, .pkv_isPointer = 1, .pkv_managed = 1 };
 }
@@ -508,6 +507,18 @@ static TYPED_OBJECT_POINTER memory_makeTop(PKS_VALUE vElement) {
 	return MAKE_TYPED_OBJECT_POINTER(vElement.pkv_isPointer, vElement.pkv_type, vElement.pkv_data.val);
 }
 
+/*
+ * Assign a value to a member of a struct given the name of the struct member.
+ */
+int memory_setStructMember(PKS_VALUE vStructObject, const char* pszMemberName, PKS_VALUE vElement) {
+	int nUnused;
+	int nIndex;
+	PKS_VALUE_TYPE nType;
+	if ((nIndex = types_indexForProperty(vStructObject.pkv_type, pszMemberName, &nUnused, &nType)) < 0) {
+		return 0;
+	}
+	return memory_setNestedObject(vStructObject, nIndex, vElement);
+}
 /*
  * Set a nested object of a value at slot nIndex.
  */

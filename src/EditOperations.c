@@ -354,11 +354,9 @@ long long edit_insertLine(WINFO* wp, EDIT_LINE_OPTIONS control)
  */
 int EdLineDelete(WINFO* wp, EDIT_LINE_OPTIONS control)
 {	LINE		*clfirst,*clast;
-	FTABLE	*fp;
 	int 		lastlinelen;
 
-	fp = wp->fp;
-	if (control & 1) {
+	if (control & ELO_CARET_FOLLOWS) {
 		caret_placeCursorInCurrentFile(wp, (long)(wp->caret.ln-1),0L);
 	} else {
 		caret_placeCursorInCurrentFile(wp, wp->caret.ln, 0L);
@@ -369,12 +367,15 @@ int EdLineDelete(WINFO* wp, EDIT_LINE_OPTIONS control)
 		return 0;
 	}
 	if (!clast->next) {
-		if (control & ELO_APPEND) return 0;
+		if (control & ELO_APPEND) {
+			return 0;
+		}
 		clast = clast->prev;
 		lastlinelen = clast->len;
 	} else {
 		lastlinelen = 0;
 	}
+	FTABLE* fp = wp->fp;
 	ln_delete(fp,clfirst);
 
 	if (wp->caret.ln >= fp->nlines) {

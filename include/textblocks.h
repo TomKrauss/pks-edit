@@ -19,15 +19,28 @@
 #include "documentmodel.h"
 #include "winfo.h"
 
+ /* Flags for operations changing the selection in PKS Edit (EdSyncSelectionWithCaret) */
+typedef enum {
+	MARK_START = 3,
+	MARK_END = 4,
+	MARK_ALL = 5,
+	/* for internal use only */
+	MARK_COLUMN = 0x80,
+	/* recalculate start/end relationship */
+	MARK_RECALCULATE = 0x100,
+	/* do not hide the selection, if start mark is placed before an end mark - used internally only */
+	MARK_NO_HIDE = 0x200
+} MARK_SELECTION_OPTION;
+
 /*
  * PKS Edit command to write a block to a default file name.
  */
-extern int EdBlockWrite(WINFO* wp);
+extern long long EdBlockWrite(WINFO* wp);
 
 /*
  * PKS Edit command to read a block from a default file name
  */
-extern int EdBlockRead(WINFO* wp);
+extern long long EdBlockRead(WINFO* wp);
 
 /*------------------------------
  * EdBlockCopyOrMove()
@@ -39,13 +52,13 @@ extern int EdBlockCopyOrMove(WINFO* wp, BOOL move);
  * Move the current selection one line up / down depending on 'delta'.
  * If no selection exists, the current line is selected and moved.
  */
-extern int bl_moveSelectionUpDown(long delta);
+extern long long bl_moveSelectionUpDown(long delta);
 
 /*----------------------------
  * EdBlockDelete()
  * PKS Edit command to delete the current selection
  *----------------------------*/
-extern int EdBlockDelete(WINFO* wp, int bSaveOnClip);
+extern long long EdBlockDelete(WINFO* wp, int bSaveOnClip);
 
 /*---------------------------------*
  * bl_writeToFile()
@@ -58,7 +71,7 @@ extern int bl_writeToFile(WINFO* wp, char* fn);
  * PKS Edit command to cut / copy a block.
  * The flag is a combination of CUT_QUERYID, CUT_USEPP, CUT_APPND.
  *----------------------------*/
-extern int bl_cutOrCopy(WINFO* wp, int flg, PASTE* pp);
+extern long long bl_cutOrCopy(WINFO* wp, int flg, PASTE* pp);
 
 /*
  * API to copy or cut selected text blocks passing the start and end marketer.
@@ -83,11 +96,14 @@ char* bl_showClipboardList(SELECT_NAMED_CLIPBOARD_ACTION nOption);
  * EdSyncSelectionWithCaret()
  * PKS Edit command to set the end of the current selection to the caret position.
  *---------------------------------*/
-extern int EdSyncSelectionWithCaret(WINFO* wp, int flags);
+extern long long EdSyncSelectionWithCaret(WINFO* wp, MARK_SELECTION_OPTION flags);
 
 /*--------------------------------------------------------------------------
  * bl_convertPasteBufferToText()
  * Convert a paste buffer to a regular string buffer.
+ * You may either pass a buffer to fill and the end of the buffer or you may
+ * pass 0, in which case a buffer is allocated big enough to hold the result.
+ * In the later case the caller is responsible for freeing the buffer.
  */
 extern unsigned char* bl_convertPasteBufferToText(
 	unsigned char* pDestination, unsigned char* pDestinationEnd, PASTE* pPasteBuffer);
@@ -236,7 +252,7 @@ extern void bl_restorePasteBuffers();
  * bl_hideSelectionInCurrentWindow()
  * Hide the current selection in the current window.
  */
-extern int bl_hideSelectionInCurrentWindow(WINFO* wp);
+extern long long bl_hideSelectionInCurrentWindow(WINFO* wp);
 
 #define TEXTBLOCKS_H
 #endif // !TEXTBLOCKS_H

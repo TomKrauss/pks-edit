@@ -28,7 +28,7 @@ macro YesOrNo()
 #
 macro test()
 {
-	string	x = GetSelectedText();
+	string	x = EditorGetTextForRange();
 	if (x == null) {
 		return;
 	}
@@ -36,7 +36,7 @@ macro test()
 			    FormatPrint("date: %D") +
 			    FormatPrint("time: %T");
 
-	InsertString(x);
+	EditorInsertText(x);
 }
 
 #

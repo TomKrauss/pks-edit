@@ -111,7 +111,7 @@ typedef native map;
  * Handle to be passed <b>optionally</b> to perform an operation in the context of
  * an open editor window. If the <code>EDITOR</code> parameter is not passed, the
  * currently active editor is used as an argument.
- * @see InsertString
+ * @see EditorInsertText
  * @see EditorReplaceText
  */
 typedef native EDITOR;
@@ -685,6 +685,32 @@ typedef enum {
 } OP_FLAGTYPE;
 
 /*
+ * Defines the options (editing configuration) for an editor.
+ */
+typedef struct {
+	/*
+	 * Options modifying the input mode.
+	 */
+	WORKING_MODE_FLAG eo_workingMode;
+	/*
+	 * Options modifying the way the result is presented.
+	 */
+	DISPLAY_WINDOW_FLAGS eo_displayFlags;
+	/*
+	 * The number of columns used by default.
+	 */
+	int eo_tabSize;
+	/*
+	 * When inserting a tab - should we expand the tab using the specified character.
+	 */
+	char eo_expandTabsWith;
+	/*
+	 * The name of the grammar used in the current document.
+	 */
+	string eo_grammarName;
+} EDIT_CONFIGURATION;
+
+/*
  * Reload the contents of the file abandoning all changes in the given optional or in the current editor.
  */
 @Method(name="RereadFile")
@@ -768,11 +794,11 @@ native int EdBlockPaste(EDITOR? editor, int nPasteFlag, int nFormFlag);
 native int bl_hideSelectionInCurrentWindow(EDITOR? editor);
 
 /*
- * Sync either the selection start or end with the current caret position
- * in the passed editor.
+ * Modify the current selection in the passed editor depending on the option
+ * parameter passed.
  */
-@Method(name="SetBlockMark", signature="iWeMARK_")
-native int EdSyncSelectionWithCaret(EDITOR? editor, int nMarkType);
+@Method(name="EditorSetSelection", signature="iWeMARK_")
+native int EdSyncSelectionWithCaret(EDITOR? editor, MARK_SELECTION_OPTION option);
 
 /*
  * Delete the selected lines of text from the editor passed as an argument.
@@ -782,10 +808,10 @@ native int bl_cutLines(EDITOR? editor);
 
 /*
  * Delete the line in the current editor. The behavior
- * of the current caret position depends on the passed ELO flags.
+ * of the current caret position depends on the passed options.
  */
-@Method(name="DeleteLines", signature="iWbELO_")
-native int EdLineDelete(EDITOR? editor, int lineOptions);
+@Method(name="EditorDeleteLine", signature="iWbELO_")
+native int EdLineDelete(EDITOR? editor, EDIT_LINE_OPTIONS options);
 
 /*
  * Destroy / release all input buffers.
@@ -1334,12 +1360,20 @@ native int error_displayAlertBoxWithOptions();
 native string EdPromptAssign(string message, string initialString);
 
 /*
- * Returns the text currently selected in the passed editor.
- * If not text is selected, null is returned.
- * @param editor - the editor from which the selection is returned. Defaults to the current editor.
+ * Insert a string into the passed editor. If no editor is specified, use the
+ * currently active editor.
  */
-@Method(name="GetSelectedText", signature="sW")
-native string macro_getSelectedText(EDITOR? editor);
+@Method(name="EditorInsertText")
+native int edit_insertString(EDITOR? editor, string stringToInsert);
+
+/*
+ * Returns text from the passed editor as a String in a `range`. If not enough memory is available to allocate the text or the text range is not supported (e.g. the text is not selected and a
+ * range type of RNG_BLOCK is specified), null is returned.
+ * @param editor - the editor from which the range of text is returned. Defaults to the current editor.
+ * @param textRange - the text range for which the text should be returned. Defaults to returning the text from the current selection.
+ */
+@Method(name="EditorGetTextForRange", signature="P")
+native string macro_getTextForRange(EDITOR? editor, RANGE_TYPE? textRange);
 
 /*
  * Hides the lines currently selected in the passed editor.
@@ -1486,12 +1520,6 @@ native int compare_clear();
  */
 @Method(name="MoveSelection")
 native int bl_moveSelectionUpDown(int direction);
-/*
- * Insert a string into the passed editor. If no editor is specified, use the
- * currently active editor.
- */
-@Method(name="InsertString")
-native int edit_insertString(EDITOR? editor, string stringToInsert);
 
 /*
  * Search for an occurrence of a string in another string and return the index.
@@ -1774,6 +1802,12 @@ native EDITOR ww_openFile(string aFilename, int? nSomeFlags);
 native range edit_getSelectedLineRange(EDITOR? editor);
 
 /*
+ * Can be used to test, whether the named editor has a selection.
+ */
+@Method(name="EditorHasSelection", signature="BW")
+native boolean macroc_editorHasSelection(EDITOR? editor);
+
+/*
  * Returns the length of the specified line in number of characters.
  * If you pass -1 as a line number, the length of the current line is returned.
  */
@@ -1863,11 +1897,11 @@ native string macroc_jsonEncode(MAP_OR_ARRAY objectToEncode, JSON_ENCODING_OPTIO
 native MAP_OR_ARRAY macroc_jsonDecode(string stringToDecode);
 
 /*
- * Returns the type of a passed value as a String.
- * @param argument the argument, for which the type will be printed.
- * @return a string with the type name of the passed value.
+ * Returns the configuration options for an editor.
+ * @param the optional (or default) editor for which the currently selected configuration options are returned.
+ * @return an object describing the current mode of operation of an editor.
  */
-@Method(name="TypeOf", signature="P")
-native string macroc_typeOf(auto argument);
+@Method(name="EditorGetConfiguration", signature="P")
+native EDIT_CONFIGURATION macroc_editorGetConfiguration(EDITOR? editor);
 
 

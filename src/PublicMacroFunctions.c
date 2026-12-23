@@ -206,7 +206,7 @@ int EdBlockMove(WINFO* wp)
 /*--------------------------------------------------------------------------
  * bl_hideSelectionInCurrentWindow()
  */
-int bl_hideSelectionInCurrentWindow(WINFO* wp)	 {
+long long bl_hideSelectionInCurrentWindow(WINFO* wp)	 {
 	return bl_hideSelection(wp, 1);
 }
 

@@ -33,28 +33,35 @@ void FormatJsonContents() {
 	MAP_OR_ARRAY result;
 	EDITOR editor;
 	JSON_ENCODING_OPTIONS options = new JSON_ENCODING_OPTIONS();
+	EDIT_CONFIGURATION configuration;
+
+	configuration = EditorGetConfiguration();
+
 	options.prettyPrint = true;
 	options.sortKeys = true;
-
+	options.indentSize = configuration.eo_tabSize;
 	editor = EditorGetCurrent();
 	if (editor == null) {
 		ShowInfoMessage("No Editor open / selected.");
 		return;
 	}
-	input = GetSelectedText();
+	RANGE_TYPE textRange = EditorHasSelection(editor) ? RNG_BLOCK : RNG_GLOBAL;
+	input = EditorGetTextForRange(editor, textRange);
 	if (input == null) {
 		ShowInfoMessage("No selection in " + EditorGetFilename(editor));
 		return;
 	}
-	println(input);
 	result = JsonDecode(input);
 	if (result == null) {
-		ShowInfoMessage("Input cannot be parsed.");
+		ShowInfoMessage("Input cannot be parsed as JSON.");
 		return;
 	}
 	output = JsonEncode(result, options);
-	DeleteBlock(false);
-	InsertString(output);
+	if (textRange == RNG_GLOBAL) {
+		EditorSetSelection(editor, MARK_ALL);
+	}
+	DeleteBlock(editor, false);
+	EditorInsertText(editor, output);
 }
 
 /*

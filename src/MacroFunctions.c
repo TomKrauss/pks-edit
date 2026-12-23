@@ -36,6 +36,7 @@
 #include "pksmacrocvm.h"
 #include "fileutil.h"
 #include "customcontrols.h"
+#include "grammar.h"
 
 typedef struct tag_JSON_ENCODE_OPTION {
 	int jeo_prettyPrint;
@@ -922,13 +923,130 @@ PKS_VALUE macroc_jsonDecode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int
 }
 
 /*
- * Return the type of the passed value as a String.
+ * Returns the text for a given range from an editor. The text returned must be freed
+ * by the caller.
  */
-PKS_VALUE macroc_typeOf(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
-	if (!macroc_expectNumberOfArgs(1, nArgs, "TypeOf")) {
+static char* macro_getTextForRangeInternal(WINFO* wp, RANGE_TYPE range) {
+	PASTE  pbuf;
+	MARK mstart = {
+		.m_column = 0
+	};
+	MARK mend;
+	if (range == RNG_BLOCK || range == RNG_BLOCK_LINES) {
+		if (!ww_hasSelection(wp)) {
+			return 0;
+		}
+		mstart = *wp->blstart;
+		mend = *wp->blend;
+		if (range == RNG_BLOCK_LINES && mend.m_column == 0) {
+			mend.m_linePointer = mend.m_linePointer->prev;
+			mend.m_column = mend.m_linePointer->len;
+		}
+	}
+	else if (range == RNG_LINE) {
+		LINE* lp = wp->caret.linePointer;
+		mstart.m_linePointer = lp;
+		mstart.m_line = mend.m_line = wp->caret.ln;
+		mend.m_linePointer = lp;
+		mend.m_column = lp->len;
+	} else if (range == RNG_BLOCK_LINES) {
+	} else if (range == RNG_GLOBAL) {
+		FTABLE* fp = FTPOI(wp);
+		mstart.m_linePointer = fp->firstl;
+		mstart.m_line = 0;
+		LINE* lpLast = fp->lastl->prev;
+		mend.m_linePointer = lpLast;
+		mend.m_line = fp->nlines-1;
+		mend.m_column = lpLast->len;
+	} else {
+		return 0;
+	}
+	int ret = bl_cutOrCopyBlock(wp, &mstart, &mend, 0, &pbuf);
+	if (ret) {
+		PASTE* pp = bl_addrbyid(0, 0, PLT_CLIPBOARD);
+		return bl_convertPasteBufferToText(0, 0, pp);
+	}
+	return 0;
+}
+
+/*
+ * Returns the current editor from the argument list of a P-convention callable macroc function.
+ */
+static WINFO* macroc_getEditorParameter(PKS_VALUE* pValues, int nArgs, int*pFirstArg) {
+	WINFO* wp = ww_getCurrentEditorWindow();
+	*pFirstArg = 0;
+	if (nArgs > 0 && pValues->pkv_type == PKS_VT_EDITOR_HANDLE) {
+		wp = memory_handleForValue(*pValues);
+		*pFirstArg = 1;
+	}
+	return wp;
+}
+
+/*--------------------------------------------------------------------------
+ * macro_getTextForRange()
+ * PKS Edit macro commad which gets the selected text and makes it available
+ * to the macro interpreter. Currently restricted to the size of the _linebuf.
+ * If no selection exists null is returned.
+ */
+PKS_VALUE macro_getTextForRange(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	int nArg = 0;
+	WINFO* wp = macroc_getEditorParameter(pValues, nArgs, &nArg);
+	if (wp == 0) {
 		return PKS_V_NIL;
 	}
-	PKS_VALUE vInput = pValues[0];
-	const char* pszString = types_nameFor(vInput.pkv_type);
-	return memory_createObject(pContext, PKS_VT_STRING, 0, pszString);
+	RANGE_TYPE range = RNG_BLOCK;
+	if (nArgs > nArg) {
+		range = pValues[nArg].pkv_data.longValue;
+	}
+	char* pszString = macro_getTextForRangeInternal(wp, range);
+	if (pszString == 0) {
+		return PKS_V_NIL;
+	}
+	PKS_VALUE nRet = memory_createObject(pContext, PKS_VT_STRING, 0, pszString);
+	free(pszString);
+	return nRet;
 }
+
+/*
+ * Return the current options selected for editing the passed editor.
+ */
+PKS_VALUE macroc_editorGetConfiguration(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	int nArg;
+	WINFO* wp = macroc_getEditorParameter(pValues, nArgs, &nArg);
+	if (wp == NULL) {
+		return PKS_V_NIL;
+	}
+	PKS_VALUE_TYPE type = types_forName("EDIT_CONFIGURATION");
+	if (type == PKS_VT_NIL) {
+		interpreter_raiseError("Cannot find type definition of type EDIT_CONFIGURATION.");
+		return PKS_V_NIL;
+	}
+	PKS_VALUE options = memory_createObject(pContext, type, types_getObjectSize(type), 0);
+	memory_setStructMember(options, "eo_workingMode", (PKS_VALUE) {
+		.pkv_type = types_forName("WORKING_MODE_FLAG"),
+		.pkv_data.longValue = wp->workmode
+	});
+	memory_setStructMember(options, "eo_displayFlags", (PKS_VALUE) {
+		.pkv_type = types_forName("DISPLAY_WINDOW_FLAGS"),
+		.pkv_data.longValue = wp->dispmode
+	});
+	FTABLE* fp = FTPOI(wp);
+	EDIT_CONFIGURATION* ep = fp->documentDescriptor;
+	memory_setStructMember(options, "eo_tabSize", (PKS_VALUE) {
+		.pkv_type = PKS_VT_NUMBER,
+		.pkv_data.longValue = ep->tabsize
+	});
+	if (ep->grammar != 0) {
+		const char* pGrammar = grammar_name(ep->grammar);
+		memory_setStructMember(options, "eo_grammarName", memory_createObject(pContext, PKS_VT_STRING, 0, pGrammar));
+	}
+	return options;
+}
+
+/*
+ * Can be used to test, whether the named editor has a selection.
+ */
+long long macroc_editorHasSelection(WINFO* wp) {
+	return wp != 0 && ww_hasSelection(wp);
+}
+

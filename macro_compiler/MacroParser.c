@@ -139,6 +139,7 @@ static PARAMETER_TYPE_DESCRIPTOR function_getPTDescriptor(const char* pT) {
 	case PARAM_TYPE_EDITOR_WINDOW: nPksValueType = PKS_VT_EDITOR_HANDLE; break;
 	case PARAM_TYPE_INT: nPksValueType = PKS_VT_NUMBER; break;
 	case PARAM_TYPE_STRING_ARRAY: nPksValueType = PKS_VT_OBJECT_ARRAY; break;
+	case PARAM_TYPE_BOOLEAN: nPksValueType = PKS_VT_BOOLEAN; break;
 	case PARAM_TYPE_ENUM: nPksValueType = PKS_VT_NUMBER; break;
 	case PARAM_TYPE_BITSET: nPksValueType = PKS_VT_NUMBER; break;
 	case PARAM_TYPE_VOID: nPksValueType = PKS_VT_NIL; break;

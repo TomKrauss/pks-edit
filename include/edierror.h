@@ -119,33 +119,16 @@ extern void ln_errorLineTooLong(void);
 #define	EACCESS			-36
 #define	ENOAPPL			-128
 
-/* Window Register Params */
+/* Window Arrangement Flags */
 #define	WIN_FULL			-1
 #define	WIN_TILE			-2
-#define	WIN_CASCADE		-3
 #define	WIN_ICONIZED		-4
-#define	WIN_ICONARRANGE	-5
 #define	WIN_DESKICON		-6
-#define  WIN_HOR			-7
-#define  WIN_PAIRS		     -8
 
 /* Select Window specials */
 #define	SEL_CYCLE			-100
 
 #define	FMT_TYPEMASK		(0|1|2|3)
-
-/* Flags for operations changing the selection in PKS Edit (EdSyncSelectionWithCaret) */
-typedef enum {
-	MARK_START =	 3,
-	MARK_END =		 4,
-	MARK_ALL =		 5,
-	/* for internal use only */
-	MARK_COLUMN =	 0x80		,
-	/* recalculate start/end relationship */
-	MARK_RECALCULATE = 0x100	,
-	/* do not hide the selection, if start mark is placed before an end mark - used internally only */
-	MARK_NO_HIDE = 0x200
-} MARK_SELECTION_OPTION;
 
 #define	NULLP			(void *)0
 

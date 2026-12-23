@@ -237,14 +237,14 @@ EXPORT int bl_insertPasteBufFromFile(WINFO* wp, char *fn, long codePage)
 /*
  * PKS Edit command to read a block from a default file name 
  */
-EXPORT int EdBlockRead(WINFO* wp) { 
+EXPORT long long EdBlockRead(WINFO* wp) {
 	return bl_insertPasteBufFromFile(wp, (char *)0, -1);	
 }
 
 /*
  * PKS Edit command to write a block to a default file name. 
  */
-EXPORT int EdBlockWrite(WINFO* wp){ 	
+EXPORT long long EdBlockWrite(WINFO* wp){ 	
 	return bl_writeToFile(wp, (char *)0);	
 }
 
@@ -297,7 +297,7 @@ int bl_cutOrCopyBlock(WINFO*wp, MARK *ms, MARK *me, int flg, PASTE *pp) {
 /*----------------------------*/
 /* bl_cutOrCopy()				*/
 /*----------------------------*/
-EXPORT int bl_cutOrCopy(WINFO* wp, int flg,PASTE *pp)
+EXPORT long long bl_cutOrCopy(WINFO* wp, int flg,PASTE *pp)
 {
 	if (!ww_checkSelectionWithError(wp))
 		return 0;
@@ -473,7 +473,7 @@ EXPORT int EdBlockCopyOrMove(WINFO* wp, BOOL move) {
  * Move the current selection one line up / down depending on 'delta'.
  * If no selection exists, the current line is selected and moved.
  */
-int bl_moveSelectionUpDown(long delta) {
+long long bl_moveSelectionUpDown(long delta) {
 	WINFO* wp = ww_getCurrentEditorWindow();
 	if (!wp) {
 		return 0;
@@ -532,7 +532,7 @@ EXPORT int EdBlockFindStart(WINFO* wp) {
  * PKS Edit macro command to delete the current selection and
  * optionally save the text in the trashcan clipboard of PKS Edit
  *----------------------------*/
-EXPORT int EdBlockDelete(WINFO* wp, int bSaveOnClip) {
+EXPORT long long EdBlockDelete(WINFO* wp, int bSaveOnClip) {
 	MARK		ms;
 	MARK		me;
 	int 		ret;
@@ -545,7 +545,7 @@ EXPORT int EdBlockDelete(WINFO* wp, int bSaveOnClip) {
 	bl_hideSelection(wp, 0);
 	ret = bl_delete(wp, ms.m_linePointer, me.m_linePointer, ms.m_column, me.m_column, 1, bSaveOnClip);
 	render_repaintAllForFile(wp->fp);
-	return ret;
+	return (long long)ret;
 }
 
 /*---------------------------------*/
@@ -825,7 +825,7 @@ EXPORT int EdMouseMarkParts(WINFO* wp, int type)
  * EdSyncSelectionWithCaret()
  * PKS Edit command to set the end of the current selection to the caret position.
  *---------------------------------*/
-EXPORT int EdSyncSelectionWithCaret(WINFO* wp, int flags)
+EXPORT long long EdSyncSelectionWithCaret(WINFO* wp, MARK_SELECTION_OPTION flags)
 {	
 	// for now: always consider to swap the block marks, if the end mark is placed
 	// before the start mark. In fact we should introduce the concept of a selection head instead

@@ -36,7 +36,6 @@
 #include "crossreferencelinks.h"
 #include "editorconfiguration.h"
 #include "brackets.h"
-#include "stringutil.h"
 #include "copyright.h"
 
 #define	MAX_CONTEXT	32

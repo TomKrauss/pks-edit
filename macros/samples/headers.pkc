@@ -26,7 +26,7 @@ void Example1()
 		tmp = message + (string) zeile + "|text is: \"" + text + "\"";
 		Alert(tmp);
 
-		InsertString(text);
+		EditorInsertText(text);
 
 		if (!CursorDown(MOT_SINGLE)) {
 			Alert("We reached the end|of the page");
@@ -64,25 +64,25 @@ void FunctionHeader()
 	tmp = " * " + funame + "()\n";
 
 	# insert header
-	InsertString("/*-----------------------------------------------------------\n");
+	EditorInsertText("/*-----------------------------------------------------------\n");
 	CursorDown(MOT_SINGLE);
-	InsertString(tmp);
+	EditorInsertText(tmp);
 	CursorDown(MOT_SINGLE);
 
 	# add comment, when not empty
 	tmp = PromptAssign("Enter comment","");
 	if (tmp != "") {
 		tmp = " * comment: " + tmp;
-		InsertString(tmp);
+		EditorInsertText(tmp);
 		CursorDown(MOT_SINGLE);
 	}
 
 	# make date stamp
 	tmp = sprintf("%s %D\n"," * created at:");
-	InsertString(tmp);
+	EditorInsertText(tmp);
 	CursorDown(MOT_SINGLE);
 
-	InsertString(" */\n");
+	EditorInsertText(" */\n");
 	CursorDown(MOT_SINGLE);
 
 	#
@@ -90,7 +90,7 @@ void FunctionHeader()
 	#
 	futype = PromptAssign("Enter function type",futype);
 	tmp = futype + " " + funame + "()\n{\n}\n";
-	InsertString(tmp);
+	EditorInsertText(tmp);
 	CursorRight(MOT_TOEND);
 	CursorLeft(MOT_SINGLE);
 }
@@ -127,7 +127,7 @@ void IncludeTemplate()
 	date														+
 	" *\n"													+
 	" */\n\n";
-	InsertString(s);
+	EditorInsertText(s);
 	CursorDown(MOT_FILE);
 
 	tag = "__" + filename;
@@ -135,11 +135,11 @@ void IncludeTemplate()
 	tag = ReplaceInString(-1, 0, tag, ".", "_");
 
 	s = "# if !defined( " + tag + " )\n";
-	InsertString(s);
+	EditorInsertText(s);
 	CursorDown(MOT_SINGLE);
 
 	s = "# define " + tag + "\n\n\n#endif /* " + tag + "*/\n";
-	InsertString(s);
+	EditorInsertText(s);
 }
 
 ###########################################################################
@@ -148,7 +148,7 @@ void IncludeTemplate()
 #
 void FindSelected()
 {
-	string	selected = GetSelectedText();
+	string	selected = EditorGetTextForRange();
 
 	Find(FORM_INIT,selected,DIR_FORWARD,RNG_GLOBAL,RE_DOREX);
 }

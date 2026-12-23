@@ -768,9 +768,11 @@ static void interpreter_returnNativeFunctionResult(EXECUTION_CONTEXT* pContext, 
 		interpreter_pushValueOntoStack(pContext, memory_createObject(pContext, PKS_VT_OBJECT_ARRAY, 0, (const void*)v));
 		arraylist_destroyStringList((ARRAY_LIST*)v);
 		return;
-	}
-	else if (typ == PARAM_TYPE_EDITOR_WINDOW) {
+	} else if (typ == PARAM_TYPE_EDITOR_WINDOW) {
 		interpreter_pushValueOntoStack(pContext, memory_createHandleObject(pContext, PKS_VT_EDITOR_HANDLE, (void*)v));
+		return;
+	} else if (typ == PARAM_TYPE_BOOLEAN) {
+		interpreter_pushValueOntoStack(pContext, (PKS_VALUE) { .pkv_type = PKS_VT_BOOLEAN, .pkv_data.booleanValue= (unsigned char)v });
 		return;
 	}
 	interpreter_pushValueOntoStack(pContext, (PKS_VALUE) { .pkv_type = vt, .pkv_data.longValue = v });

@@ -896,9 +896,9 @@ void ln_destroy(LINE *lp)
 /*------------------------------------------------------------
  * ln_needbytes()
  * Calculates the number of bytes needed for a list of lines with the first line
- * being lp.
+ * being lp. If a file descriptor is passed, the last -eof- line is ignored.
  */
-EXPORT size_t ln_calculateMemorySizeRequired(const FTABLE* fp, const LINE *lp, int nl, int cr) { 	
+EXPORT size_t ln_calculateMemorySizeRequired(const FTABLE* fp, const LINE *lp) { 	
 	size_t fsize = 0L;
 
 	LINE* lpLast = fp != NULL ? fp->lastl : NULL;
@@ -914,7 +914,7 @@ EXPORT size_t ln_calculateMemorySizeRequired(const FTABLE* fp, const LINE *lp, i
  */
 size_t ft_totalBytes(const FTABLE* fp) {
 	EDIT_CONFIGURATION* pConf = fp->documentDescriptor;
-	return ln_calculateMemorySizeRequired(fp, fp->firstl, pConf->nl, pConf->cr);
+	return ln_calculateMemorySizeRequired(fp, fp->firstl);
 }
 
 
@@ -929,7 +929,7 @@ char* ft_convertToBuffer(const FTABLE* fp, char* lpMem, size_t* pnSize, const LI
 	size_t nSize = *pnSize;
 
 	if (lpMem == NULL) {
-		nSize = ln_calculateMemorySizeRequired(fp, lp, nl, cr);
+		nSize = ln_calculateMemorySizeRequired(fp, lp);
 		lpMem = malloc(nSize);
 		if (lpMem == NULL) {
 			return NULL;

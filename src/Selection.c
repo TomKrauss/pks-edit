@@ -172,23 +172,39 @@ int bl_convertTextToPasteBuffer(PASTE* bp, unsigned char* pText, unsigned char* 
 /*--------------------------------------------------------------------------
  * bl_convertPasteBufferToText()
  * Convert a paste buffer to a regular string buffer.
+ * You may either pass a buffer to fill and the end of the buffer or you may
+ * pass 0, in which case a buffer is allocated big enough to hold the result.
+ * In the later case the caller is responsible for freeing the buffer.
  */
 unsigned char *bl_convertPasteBufferToText(unsigned char *pDestination, unsigned char *pDestinationEnd, 
 	PASTE *pPasteBuffer) {
-	unsigned char *	d = pDestination;
-	LINE *			lp;
-
-	pDestinationEnd--;
+	LINE * lp;
 	lp = (pPasteBuffer) ? pPasteBuffer->pln : 0;
+	if (pDestination == 0) {
+		size_t nBytes = ln_calculateMemorySizeRequired(0, lp) + 1;
+		pDestination = malloc(nBytes);
+		if (pDestination == 0) {
+			return 0;
+		}
+		pDestinationEnd = pDestination + nBytes;
+	}
+	// Leave space for crlf + 0-byte
+	pDestinationEnd -= 3;
+	unsigned char* d = pDestination;
 	while(lp) {
 		unsigned char* s = lp->lbuf;
-		while(d < pDestinationEnd && s < &lp->lbuf[lp->len]) {
+		unsigned char* pEnd = &lp->lbuf[lp->len];
+		while(d < pDestinationEnd && s < pEnd) {
 			*d++ = *s++;
 		}
 		lp = lp->next;
 		if (lp && d < pDestinationEnd) {
-			*d++ = '\r';
-			*d++ = '\n';
+			if ((lp->lflg & LNNOCR) == 0) {
+				*d++ = '\r';
+			}
+			if ((lp->lflg & LNNOTERM) == 0) {
+				*d++ = '\n';
+			}
 		}
 	}
 	*d = 0;
@@ -231,20 +247,6 @@ int bl_getSelectedText(WINFO* wp, char* pszBuf, int nMaxLines, size_t nCapacity)
 		return 1;
 	}
 	return 0;
-}
-
-/*--------------------------------------------------------------------------
- * macro_getSelectedText()
- * PKS Edit macro commad which gets the selected text and makes it available
- * to the macro interpreter. Currently restricted to the size of the _linebuf.
- * If no selection exists null is returned.
- */
-char* macro_getSelectedText(WINFO* wp) {
-
-	if (wp == 0 || !bl_getSelectedText(wp, _linebuf, 32767, LINEBUFSIZE)) {
-		return 0;
-	}
-	return _linebuf;
 }
 
 /*--------------------------------------------------------------------------

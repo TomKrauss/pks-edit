@@ -36,7 +36,8 @@ typedef enum {
 	PARAM_TYPE_PKS_VALUE = 'P',		// Special parameter type used as first parameter type to mark native functions working 
 									// on the internal data structures of PKSMacroC and having the 
 									// signature: PKS_VALUE myMethod(EXECUTION_CONTEXT*pContext, PKS_VALUE* pValues, int nArguments)
-	PARAM_TYPE_STRING = 's'			// this parameter is a String parameter
+	PARAM_TYPE_STRING = 's',		// this parameter is a String parameter
+	PARAM_TYPE_BOOLEAN = 'B'		// this parameter is a boolean parameter / return value
 } PARAMETER_TYPE;
 
 #define MAX_PARAM_IDENTIFIER_SIZE 15

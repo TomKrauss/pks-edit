@@ -16,10 +16,10 @@ void Restyle-Block(string restyleCode)
 	Alert(STRING_CONSTANT);
 	Replace(FORM_INIT,".","",1,REP_REPLACE,RNG_BLOCK,RE_DOREX,MY_NUMBER_CONSTANT);
 	FindBlockEnd();
-	InsertString("€");
+	EditorInsertText("€");
 	if (restyleCode != "") {
 		FindBlockStart();
-		InsertString(restyleCode);
+		EditorInsertText(restyleCode);
 		SetBlockMark(MARK_START);
 	}
 	GotoMark(FORM_INIT,'?');

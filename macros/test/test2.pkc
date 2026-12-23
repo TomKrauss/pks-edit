@@ -27,11 +27,11 @@ void YesOrNo()
  * Test evaluation of String expressions, using the formatting function sprintf.
  */
 void insertFormattedString() {
-	string myString = GetSelectedText() +
+	string myString = EditorGetTextForRange() +
 			    "* @author: Oscar\n" +
 			    sprintf("* date: %D\n") +
 			    sprintf("* time: %T\n");
-	InsertString(myString);
+	EditorInsertText(myString);
 }
 
 #
@@ -57,7 +57,7 @@ void insertWithIncrement() {
 			suffix = "nth";
 		}
 		t = "hello "+ n + suffix + " world\n";
-		InsertString(t);
+		EditorInsertText(t);
 		n++;
 		// n = n + 1;
 	}

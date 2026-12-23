@@ -40,12 +40,12 @@
 #include "evaluator.h"
 #include "edexec.h"
 #include "printing.h"
+#include "textblocks.h"
 
 extern long long
-EdAbout(long ), EdBlockCopy(long ), EdBlockDelete(),
-EdBlockFindEnd(long ), EdBlockFindStart(long ), EdBlockMove(long ), EdBlockRead(long ),
-EdBlockWrite(long ), bl_cutOrCopy(long ), EdBlockPaste(long ), bl_hideSelectionInCurrentWindow(),
-EdSyncSelectionWithCaret(long ), bl_cutLines(long ), EdLineDelete(long ), bl_destroyAll(long ),
+EdAbout(long ), EdBlockCopy(long ), 
+EdBlockFindEnd(long ), EdBlockFindStart(long ), EdBlockMove(long ),  EdBlockPaste(long ), 
+bl_cutLines(long ), EdLineDelete(long ), bl_destroyAll(long ),
 EdKeycodeInsert(long ), EdCharInsert(long ), EdFormatText(long ),
 EdSearchListRead(long ), EdErrorListRead(long ),
 EdOpenExplorerInCurrentDirectory(),
@@ -67,13 +67,12 @@ EdUndo(long ), EdRedo(long), EdFilesCompare(long ), EdScrollScreen(long ), EdScr
 EdAlignText(long ), 
 EdMouseMarkParts(long ), EdMouseMoveText(long ), edit_selectLinesWithMouse(long ), EdMousePositionUngrabbed(long ),
 EdAlert(long ), error_displayAlertBoxWithOptions(long ), EdPromptAssign(long ), interpreter_sprintf(long ),
-macro_getSelectedText(long ), edit_hideSelectedLines(long ), edit_makeHiddenLineVisible(long ), macroc_substituteStringWith(long ),
+macro_getTextForRange(), edit_hideSelectedLines(long ), edit_makeHiddenLineVisible(long ), macroc_substituteStringWith(long ),
 edit_expandAbbreviation(long ), EdConfigureIcons(long ), EdHelpContext(long ), EdListBindings(long ),
 EdCompileMacros(long ), EdDocTypes(long ), EdIsDefined(long ), ft_cloneWindow(BOOL bLink),
-bl_moveSelectionUpDown(long),
 EdShowClipboard(long ), EdSaveAllFiles(), EdSetExtendSelectionMode(long ), EdFindOnInternet(), macroc_print(const char*), macroc_println(const char*), macroc_clearConsole(),
 interpreter_typeOf(), interpreter_foreach(), interpreter_size(), interpreter_createArray(), interpreter_createMap(), interpreter_registerType(), macroc_toupper(), macroc_fileOpen(), macroc_fileClose(), macroc_fileReadLine(), macroc_fileWriteLine(), macroc_indexOf(), macroc_stringTokenize(), macroc_tolower(), macro_getFunctionNamesMatching(), macroc_fileTest(), macroc_jsonEncode(),
-macroc_jsonDecode(), macroc_typeOf(),
+macroc_jsonDecode(), macroc_editorHasSelection(), macroc_editorGetConfiguration(),
 macroc_fileListFiles(), edit_replaceText(), edit_getAllEditors(), edit_getCaretPosition(), macroc_pathCreateFromSegments(), macroc_join(),
 macroc_fold(), macroc_showInfoMessage(),
 edit_getSelectedLineRange(), edit_getLineLen(), edit_setCaret(), edit_getLineText(),macroc_findPattern(), edit_replaceLines(), edit_replaceSpacesWithTabs(), edit_replaceTabsWithSpaces(), op_changeEditorOption();
@@ -159,10 +158,10 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*9*/   bl_cutOrCopy    , -1,EW_UNDOFLSH|EW_NEEDSCURRF | EW_NEEDSBLK,                             "CutBlock",                   NULL,  "iWeCUT_"                                },
 {/*10*/  EdBlockPaste  , -1,EW_MODIFY | EW_FINDCURS | EW_NEEDSCURRF | EW_UNDOFLSH,                 "PasteBlock",                 NULL,  "iWbPASTE_bFORM_i"                                },
 {/*11*/  bl_hideSelectionInCurrentWindow   , -1,EW_NEEDSCURRF,                                     "HideBlock",                  NULL,  "iW"                                           },
-{/*12*/  EdSyncSelectionWithCaret   , -1,   EW_NEEDSCURRF,                                         "SetBlockMark",               NULL,  "iWeMARK_"                                      },
+{/*12*/  EdSyncSelectionWithCaret   , -1,   EW_NEEDSCURRF,                                         "EditorSetSelection",         NULL,  "iWeMARK_"                                      },
 {/*13*/  bl_cutLines   , -1,EW_NEEDSCURRF | EW_MULTI,                                              "CutLines",                   NULL,  "iW"                                           },
-{/*14*/  EdLineDelete  , -1,EW_MODIFY | EW_NEEDSCURRF | EW_UNDOFLSH,                               "DeleteLines",                NULL,  "iWbELO_"                                      },
-{/*15*/  bl_destroyAll  , -1,0,                                                                        "FreeBuffer",                 NULL,  "i"                                           },
+{/*14*/  EdLineDelete  , -1,EW_MODIFY | EW_NEEDSCURRF | EW_UNDOFLSH,                               "EditorDeleteLine",                NULL,  "iWbELO_"                                      },
+{/*15*/  bl_destroyAll  , -1,0,                                                                     "FreeBuffer",                 NULL,  "i"                                           },
 {/*16*/  EdKeycodeInsert, -1,   EW_MODIFY | EW_NEEDSCURRF | EW_UNDOFLSH,                           "InsertKeycode",              NULL,  "ibFORM_i"                                     },
 {/*17*/  EdCharInsert  , -1,EW_MODIFY | EW_NEEDSCURRF | EW_CCASH,                                  "InsertChar",                 NULL,  "iWi"                                          },
 {/*18*/  EdFormatText  , -1,EW_MODIFY | EW_NEEDSCURRF | EW_UNDOFLSH | EW_CUSTOM_ENABLEMENT,            "FormatText",ft_supportsFormatting,  "ibFORM_eAL_eRNG_"                       },
@@ -251,10 +250,10 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*101*/error_displayAlertBoxWithOptions, -1, 0,                                                       "MessageBox",                 NULL,  "ieMB_s"                                        },
 {/*102*/EdPromptAssign, -1, 0,                                                                         "PromptAssign",               NULL,  "sss"                                         },
 {/*103*/ interpreter_sprintf, -1, 0,                                                                   "sprintf",                    NULL,  "P"                                         },
-{/*104*/macro_getSelectedText, -1, 0,                                                                  "GetSelectedText",                NULL,  "sW"                                           },
-{/*105*/edit_hideSelectedLines, -1, EW_MODIFY | EW_NEEDSCURRF | EW_UNDOFLSH,                            "HideLines",                  NULL,  "iW"                                           },
-{/*106*/edit_makeHiddenLineVisible, -1, EW_MODIFY | EW_NEEDSCURRF | EW_UNDOFLSH,                        "UnHideLine",                 NULL,  "iW"                                           },
-{/*107*/macroc_substituteStringWith, -1, 0,                                                             "StringReplace",              NULL,  "ssssbRE_i"                                  },
+{/*104*/macro_getTextForRange, -1, 0,                                                                  "EditorGetTextForRange",      NULL,  "P"                          },
+{/*105*/edit_hideSelectedLines, -1, EW_MODIFY | EW_NEEDSCURRF | EW_UNDOFLSH,                            "HideLines",                 NULL, "iW"                                           },
+{/*106*/edit_makeHiddenLineVisible, -1, EW_MODIFY | EW_NEEDSCURRF | EW_UNDOFLSH,                        "UnHideLine",                NULL,  "iW"                                           },
+{/*107*/macroc_substituteStringWith, -1, 0,                                                             "StringReplace",             NULL,  "ssssbRE_i"                                  },
 {/*108*/edit_expandAbbreviation, -1, 0,                                                            "ExpandAbbreviation",         NULL,  "i"                                           },
 {/*109*/caret_addSecondaryWithMouse, -1, EW_NEEDSCURRF| EW_CCASH ,                                 "AddSecondaryCaretMouse",     NULL,  "ibFORM_i"                                     },
 {/*110*/EdHelpContext, -1, 0,                                                                      "ShowHelp",                   NULL,  "ii"                                          },
@@ -276,7 +275,7 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*126*/compare_navigate,-1, EW_NEEDSCURRF| EW_COMPARISON_MODE,                                        "CompareNavigate",            NULL,  "ii"                                          },
 {/*127*/compare_clear, -1, EW_NEEDSCURRF | EW_COMPARISON_MODE,                                         "CompareClear",               NULL,  "i"                                          },
 {/*128*/bl_moveSelectionUpDown, -1, EW_NEEDSCURRF | EW_UNDOFLSH,                                       "MoveSelection",              NULL,  "ii"                                          },
-{/*129*/edit_insertString, -1, EW_NEEDSCURRF | EW_UNDOFLSH,                                            "InsertString",         NULL,  "iWs"                                          },
+{/*129*/edit_insertString, -1, EW_NEEDSCURRF | EW_UNDOFLSH,                                            "EditorInsertText",         NULL,  "iWs"                                          },
 {/*130*/interpreter_size, -1, 0,                                                                       "size",                     NULL,  "P" },
 {/*131*/(long long (*)())strstr, -1, 0,                                                                 "strstr",                    NULL, "iss"},
 {/*132*/macroc_print, -1, 0, "print", NULL, "is"},
@@ -327,7 +326,8 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*177*/macroc_showInfoMessage, -1, 0, "ShowInfoMessage", NULL, "P" },
 {/*178*/macroc_jsonEncode, -1, 0, "JsonEncode", NULL, "P" },
 {/*179*/macroc_jsonDecode, -1, 0, "JsonDecode", NULL, "P" },
-{/*180*/macroc_typeOf, -1, 0, "TypeOf", NULL, "P" },
+{/*180*/macroc_editorGetConfiguration, -1, 0, "EditorGetConfiguration", NULL, "P" },
+{/*181*/macroc_editorHasSelection, -1, 0, "EditorHasSelection", NULL, "BW" },
 0
 };
 

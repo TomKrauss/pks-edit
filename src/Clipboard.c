@@ -66,7 +66,7 @@ static HANDLE clp_makebufferhandle(char* whichBuffer, BOOL bExit) {
 	}
 
 	if (bp->pln == 0 ||
-		(size = ln_calculateMemorySizeRequired(NULL, bp->pln, nl, cr)) == 0) {
+		(size = ln_calculateMemorySizeRequired(NULL, bp->pln)) == 0) {
 		return 0;
 	}
 	if (bExit && size > 1000000 && error_displayYesNoConfirmation(IDS_HUGE_CLIPBOARD_DO_YOU_WANT_TO_COPY) == IDNO) {

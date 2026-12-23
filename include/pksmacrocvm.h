@@ -88,7 +88,7 @@ typedef enum {
 typedef struct tagPKS_VALUE {
 	int				pkv_managed : 1;				// the memory of this object is managed by the MacroVM object memory
 	int				pkv_isPointer : 1;				// the actual data of this value is contained in the linked object
-	PKS_VALUE_TYPE	pkv_type : 6;					// one of the "basic types" defined by PKS_VALUE_TYPE
+	PKS_VALUE_TYPE	pkv_type : 8;					// one of the "basic types" defined by PKS_VALUE_TYPE
 	GENERIC_DATA	pkv_data;						// the data of this value.
 } PKS_VALUE;
 
@@ -566,6 +566,11 @@ extern int memory_setNestedObject(PKS_VALUE vTarget, int nIndex, PKS_VALUE vElem
  * Converts a TOP into a PKS_VALUE object for more simple processing.
  */
 extern PKS_VALUE memory_asValue(TYPED_OBJECT_POINTER top);
+
+/*
+ * Assign a value to a member of a struct given the name of the struct member.
+ */
+extern int memory_setStructMember(PKS_VALUE vStructObject, const char* pszMemberName, PKS_VALUE vElement);
 
 /* * Try to get rid of some allocated memory not referenced by the stack any more.
  * This method must be invoked with care and not in the middle of an operation
