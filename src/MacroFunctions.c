@@ -276,11 +276,11 @@ ARRAY_LIST * macroc_stringTokenize(const char* pszString, const char* pszCharact
  * Implements the FileOpen() which opens a file for reading or writing.
  */
 PKS_VALUE macroc_fileOpen(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
-	if (!macroc_expectNumberOfArgs(1, nArgs, "FileOpen")) {
+	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]) { PKS_VT_STRING }, nArgs, pValues, "FileOpen")) {
 		return PKS_V_NIL;
 	}
 	const char* pszFilename = memory_accessString(pValues[0]);
-	const char* pszAccessMode = nArgs > 1 ? memory_accessString(pValues[1]) : "r";
+	const char* pszAccessMode = nArgs > 1 && pValues[1].pkv_type == PKS_VT_STRING ? memory_accessString(pValues[1]) : "r";
 	FILE* fp = fopen(pszFilename, pszAccessMode);
 	if (!fp) {
 		return PKS_V_NIL;
@@ -304,14 +304,26 @@ PKS_VALUE macroc_pathCreateFromSegments(EXECUTION_CONTEXT* pContext, PKS_VALUE* 
 	if (!macroc_expectNumberOfArgs(2, nArgs, "PathCreateFromSegments")) {
 		return PKS_V_NIL;
 	}
+	for (int i = 0; i < nArgs; i++) {
+		if (pValues[i].pkv_type != PKS_VT_STRING) {
+			interpreter_raiseError("All arguments passed to PathCreateFromSegments must have a type of string.");
+			return PKS_V_NIL;
+		}
+	}
 	int i = 0;
 	const char* pszDir = macroc_accessString(pValues[0], 0);
 	char* pszResult = malloc(EDMAXPATHLEN);
 	if (pszResult == NULL) {
-		return memory_createObject(pContext, VT_BOOL, 0, FALSE);
+		return PKS_V_NIL;
 	}
+	size_t total = strlen(pszDir);
 	while (i < nArgs - 1) {
 		const char* pszNext = macroc_accessString(pValues[i+1], i+1);
+		total += (strlen(pszNext) + 2);
+		if (total > EDMAXPATHLEN) {
+			free(pszResult);
+			return PKS_V_NIL;
+		}
 		string_concatPathAndFilename(_linebuf, pszDir, pszNext);
 		strcpy(pszResult, _linebuf);
 		pszDir = pszResult;
@@ -402,15 +414,19 @@ PKS_VALUE macroc_indexOf(EXECUTION_CONTEXT* pContext, const PKS_VALUE* pValues, 
 		if (vOf.pkv_type == PKS_VT_STRING) {
 			const char* pszOther = memory_accessString(vOf);
 			pszIndex = strstr(pszString, pszOther);
+			nIndex = pszIndex ? (int)(pszIndex - pszString) : -1;
 		} else if (vOf.pkv_type == PKS_VT_CHAR) {
 			pszIndex = strchr(pszString, vOf.pkv_data.uchar);
+			nIndex = pszIndex ? (int)(pszIndex - pszString) : -1;
+		} else {
+			nIndex = -2;
 		}
-		nIndex = pszIndex ? (int)(pszIndex - pszString) : -1;
 	}
 	if (nIndex == -2) {
 		interpreter_raiseError("Unsupported argument type for IndexOf");
+		return PKS_V_NIL;
 	}
-	return (PKS_VALUE) {.pkv_type = PKS_VT_NUMBER, .pkv_data.intValue = nIndex};
+	return (PKS_VALUE) {.pkv_type = PKS_VT_NUMBER, .pkv_data.longValue = nIndex};
 }
 
 /*
@@ -421,12 +437,15 @@ PKS_VALUE macroc_indexOf(EXECUTION_CONTEXT* pContext, const PKS_VALUE* pValues, 
  * -r - file is readonly ?
  * -a - file is archive?
  */
-int macroc_fileTest(const char* pszFile, const char* pszMode) {
-	if (!pszFile) {
-		return 0;
+PKS_VALUE macroc_fileTest(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]) { PKS_VT_STRING }, nArgs, pValues, "FileTest")) {
+		return PKS_V_NIL;
 	}
+
+	const char* pszFile = memory_accessString(*pValues);
+	const char* pszMode = nArgs > 1 && pValues[1].pkv_type == PKS_VT_STRING ? memory_accessString(pValues[1]) : "-e";
 	if (file_exists(pszFile) < 0) {
-		return 0;
+		return PKS_V_FALSE;
 	}
 	while (pszMode && *pszMode) {
 		char c = *pszMode++;
@@ -438,22 +457,22 @@ int macroc_fileTest(const char* pszFile, const char* pszMode) {
 		}
 		int nMode = file_getFileMode(pszFile);
 		if (c == 'd' && (nMode & _A_SUBDIR) == 0) {
-			return 0;
+			return PKS_V_FALSE;
 		}
 		if (c == 'r' && (nMode & _A_RDONLY) == 0) {
-			return 0;
+			return PKS_V_FALSE;
 		}
 		if (c == 's' && (nMode & _A_SYSTEM) == 0) {
-			return 0;
+			return PKS_V_FALSE;
 		}
 		if (c == 'h' && (nMode & _A_HIDDEN) == 0) {
-			return 0;
+			return PKS_V_FALSE;
 		}
 		if (c == 'a' && (nMode & _A_ARCH) == 0) {
-			return 0;
+			return PKS_V_FALSE;
 		}
 	}
-	return 1;
+	return PKS_V_TRUE;
 }
 
 /*

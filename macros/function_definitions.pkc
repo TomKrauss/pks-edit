@@ -1709,7 +1709,7 @@ native FILE macroc_fileOpen(string filename, string mode);
  * -a - file is archive?
  */
 @Method(name="FileTest", signature="P")
-native string macroc_fileTest(string file, string? mode);
+native string macroc_fileTest(string file, string? mode = "-e");
 
 /*
  * Lists all files in a directory given a matching pattern.
@@ -1825,10 +1825,10 @@ native int edit_setCaret(EDITOR? editor, int lineNumber, int offset);
 
 /*
  * Returns the string representing the contents of the specified line.
- * If you pass -1 as a line number, the current line is used.
+ * If you do not pass a line number, the current line is used.
  */
 @Method(name="EditorGetLineText")
-native string edit_getLineText(EDITOR? editor, int lineNumber);
+native string edit_getLineText(EDITOR? editor, int? lineNumber);
 
 /*
  * Calculate an offset of character buffer positions to the corresponding number

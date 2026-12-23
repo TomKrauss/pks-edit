@@ -620,6 +620,17 @@ static void Test-Strings() {
 	AssertEquals("j..o..i..n", join(joinString, ".."));
 }
 
+static void Test-Literals() {
+	int n1 = 0x10;
+	int n2 = 16;
+	float f = 1.2;
+	string x = "xxx";
+
+	AssertEquals(n1, n2);
+	AssertEquals("xxx", x);
+	AssertEquals(f, 1.2);
+
+}
 
 static void Test-StringCoercion() {
 	string x = "x";

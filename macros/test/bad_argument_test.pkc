@@ -1,0 +1,46 @@
+/*
+ * bad_argument_test.pkc
+ *
+ * Contains, where illegal arguments are passed into primitives and the attempt is being made to crash
+ * the macroC engine.
+ *
+ * author: Tom
+ * created: 2026
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ */
+
+
+namespace bad_argument_test;
+
+void TestCrash() {
+	FILE fp;
+	string result;
+	int idx;
+
+	fp = FileOpen(22, "+r");
+	clear();
+	println(fp);
+
+	fp = FileOpen("pks.c", 22);
+	clear();
+	println(fp);
+
+	result = PathCreateFromSegments("x", "y", 22);
+	clear();
+	println(result);
+
+	result = PathCreateFromSegments("x"*10000, "y"*10000, "xxxxx");
+	clear();
+	println(result);
+
+	idx = IndexOf("hello world", 22);
+	clear();
+	println(idx);
+
+	idx = IndexOf("hello world", 'z');
+	clear();
+	println(idx);
+}

@@ -292,7 +292,7 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*143*/macroc_fileClose, -1, 0, "FileClose", NULL, "P" },
 {/*144*/macroc_fileReadLine, -1, 0, "FileReadLine", NULL, "P" },
 {/*145*/macroc_fileWriteLine, -1, 0, "FileWriteLine", NULL, "P" },
-{/*146*/macroc_fileTest, -1, 0, "FileTest", NULL, "iss" },
+{/*146*/macroc_fileTest, -1, 0, "FileTest", NULL, "P" },
 {/*147*/macroc_fileListFiles, -1, 0, "FileListFiles", NULL, "ass" },
 {/*148*/(long long (*)())memory_mapKeys, -1, 0, "MapKeys", NULL, "P" },
 {/*149*/(long long (*)())memory_mapValues, -1, 0, "MapValues", NULL, "P" },

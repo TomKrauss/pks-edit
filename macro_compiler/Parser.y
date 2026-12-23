@@ -763,7 +763,7 @@ type_name_optional: type_name {
 				$$.ident.isOptional = 1;
 			}
 
-argument_declaration: type_name_optional variable_identifier {
+argument_declaration: type_name_optional variable_identifier optional_default_arg_value {
 				if (_bInNativeDefinition) {
 					parser_nativeMethodAddParam($1.ident.type, $2.ident.s, $1.ident.isOptional);
 				} else {
@@ -777,6 +777,10 @@ argument_declaration: type_name_optional variable_identifier {
 					parser_nativeMethodAddParam($1.ident.type, "...",  1);
 				}
 			}
+
+optional_default_arg_value:
+			|
+			T_ASSIGN constant_literal 
 
 annotations:
 			| annotation annotations
