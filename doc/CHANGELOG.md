@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with a modified file name - derived from the matched pattern (e.g. `%s.pkc` will add an extension to the matched pattern).
 - Limitations regarding the maximum length of a comment or name of a PKSMacroC method when saving and reading macros
   have been eliminated.
+- Changed tag indexes (tag file has been changed) are now detected and the tag file is being reloaded.
 - Several expression types in PKSMacroC are allowed now, which were not supported before:
   - return range (e.g. return 1..3;)
   - switch epxression (e.g. switch(x+1))
@@ -40,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     variables.
 - We added some initial type checking in the PKSMacroC compiler. It will warn for now about
   assignments of values incompatible with the type of the assigned variable (very simplistic).
+- A default tag file for PKSMacroC functions and type definitions has been provided.
 - PKSMacroC supports now the definition of optional function arguments using the `?` modifier (e.g. `void ShowMessage(string message, auto`**?**` color)`).
 - PKSMacroC supports now constant number expressions, when defining enum values such as `((OTHER_ENUM + 12) << 8)`.
 - PKSMacroC supports now ternary operators (e.g. `a ? b : c`) in expressions.

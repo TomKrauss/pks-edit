@@ -21,6 +21,7 @@
 #include "pksmacro.h"
 #include "funcdef.h"
 #include "winterf.h"
+#include "trace.h"
 #include "edctype.h"
 #include "fileselector.h"
 #include "caretmovement.h"
@@ -89,6 +90,8 @@ typedef struct tagTAG_TABLE {
 	EDTIME tt_updated;
 	// The base directory for this tag index.
 	char* tt_directory;
+	// The file name of the tag file.
+	char* tt_filename;
 } TAG_TABLE;
 
 static TAG_TABLE *_tagTables;
@@ -129,6 +132,10 @@ static int xref_destroyTable(TAG_TABLE* pTable) {
 	pTable->tt_map = NULL;
 	free(pTable->tt_directory);
 	pTable->tt_directory = NULL;
+	if (pTable->tt_filename) {
+		free(pTable->tt_filename);
+		pTable->tt_filename = NULL;
+	}
 	return 1;
 }
 
@@ -282,13 +289,6 @@ static int xref_readTagFile(char* fn, FTABLE* fp) {
 static TAG_TABLE* xref_findTagIndex(char* pSourceFile, char* pFullTagFile, char* pTagFilename) {
 	char   dirname[1024];
 	TAG_TABLE* pTable = _tagTables;
-	while (pTable) {
-		size_t len = PathCommonPrefix(pSourceFile, pTable->tt_directory, NULL);
-		if (len == strlen(pTable->tt_directory)) {
-			return pTable;
-		}
-		pTable = pTable->tt_next;
-	}
 	if (pFullTagFile == NULL) {
 		return NULL;
 	}
@@ -300,13 +300,20 @@ static TAG_TABLE* xref_findTagIndex(char* pSourceFile, char* pFullTagFile, char*
 		if (dirname[len - 1] == '\\' || dirname[len - 1] == '/') {
 			dirname[len - 1] = 0;
 		}
-		char *fn = file_searchFileInDirectory(pTagFilename, dirname);
+		char* fn = file_searchFileInDirectory(pTagFilename, dirname);
 		if (fn) {
 			strcpy(pFullTagFile, fn);
 			break;
 		}
 		string_splitFilename(dirname, dirname, NULL, 0);
 	}
+	while (pTable) {
+		if (strcmp(pFullTagFile, pTable->tt_filename) == 0) {
+			return pTable;
+		}
+		pTable = pTable->tt_next;
+	}
+
 	return NULL;
 }
 
@@ -317,6 +324,12 @@ static TAG_TABLE* xref_findTagIndex(char* pSourceFile, char* pFullTagFile, char*
 
 /*
  * Parse a tag definition from the tag file. If successful, return the tag definition, if not, return 0.
+ * The format of each line is expected to be:
+ * 
+ * tagname \TAB tagfile \TAB tagaddress \TAB metadata
+ *    where tagaddress is either /regular expression/ or a line number.
+ *    where metadata may contain roles:def for definitions rather than references
+ *    where metadata may contain typeref:struct|union|enum|typename to specify a reference description.
  */
 static TAG* xref_parseTagDefinition(TAG_TABLE* pTable, LINE* lp) {
 	TAG_REFERENCE* pReference;
@@ -393,7 +406,7 @@ static TAG* xref_parseTagDefinition(TAG_TABLE* pTable, LINE* lp) {
 		if (strstr(pszRef, "roles:") == pszRef) {
 			pReference->isDefinition = strcmp(pszRef+5,"def") == 0;
 		}
-		if (strstr(pszRef, "struct:") == pszRef || strstr(pszRef, "object:") == pszRef) {
+		if (strstr(pszRef, "struct:") == pszRef || strstr(pszRef, "object:") == pszRef || strstr(pszRef, "typename:") == pszRef || strstr(pszRef, "union:") == pszRef) {
 			pReference->referenceDescription = _strdup(pszRef);
 			break;
 		}
@@ -426,15 +439,17 @@ static TAG_TABLE* xref_buildTagTable(char* sourceFilename, char* pszTagFilename)
 		return NULL;
 	}
 	pTable->tt_map = hashmap_create(997, NULL, NULL);
+	pTable->tt_updated = ftable.ti_modified;
 	string_splitFilename(pszTagFilename, szDirectory, NULL, 0);
 	size_t nLen = strlen(szDirectory);
 	if (nLen > 0 && szDirectory[nLen - 1] == '\\') {
 		szDirectory[nLen - 1] = 0;
 	}
 	pTable->tt_directory = _strdup(szDirectory);
+	pTable->tt_filename = _strdup(ftable.fname);
 	BOOL bUptoDate = TRUE;
 	szDirectory[0] = 0;
-	HASHMAP* pDirectoryCache = hashmap_create(11, NULL, NULL);
+	HASHMAP* pFilenameCache = hashmap_create(11, NULL, NULL);
 	for (lp = ftable.firstl; lp; lp = lp->next) {
 		if (lp->len > 0 && lp->lbuf[0] == '!') {
 			// Metatag lines in tag file format.
@@ -446,20 +461,17 @@ static TAG_TABLE* xref_buildTagTable(char* sourceFilename, char* pszTagFilename)
 			while (pRef && pRef->next) {
 				pRef = pRef->next;
 			}
-			if (pRef && pRef->filename) {
+			if (pRef && pRef->filename && bUptoDate && hashmap_get(pFilenameCache, pRef->filename) == 0) {
+				hashmap_put(pFilenameCache, _strdup(pRef->filename), (intptr_t)1);
 				string_splitFilename(pRef->filename, szDirectory, NULL, 0);
-				if (hashmap_get(pDirectoryCache, szDirectory) == 0) {
-					char* pszCompleteFile = file_searchFileInDirectory(pRef->filename, pTable->tt_directory);
-					if (!pszCompleteFile) {
-						bUptoDate = FALSE;
-					} else {
-						hashmap_put(pDirectoryCache, _strdup(szDirectory), (intptr_t)1);
-					}
+				char* pszCompleteFile = file_searchFileInDirectory(pRef->filename, pTable->tt_directory);
+				if (!pszCompleteFile && !file_searchFileInDirectory(pRef->filename, ".")) {
+					bUptoDate = FALSE;
 				}
 			}
 		}
 	}
-	hashmap_destroySet(pDirectoryCache);
+	hashmap_destroySet(pFilenameCache);
 	if (!bUptoDate) {
 		error_showErrorById(IDS_TAG_FILE_OUT_OF_DATE, ftable.fname);
 	}
@@ -485,7 +497,14 @@ static TAG_TABLE* xref_lookupTagIndex(FTABLE* fp) {
 	}
 	TAG_TABLE* pFound = xref_findTagIndex(fp->fname, szFullTagFile, pTags);
 	if (pFound != NULL) {
-		return pFound;
+		EDTIME modified;
+		if (file_getFileAttributes(pTags, NULL, &modified, NULL) && pFound->tt_updated < modified) {
+			EdTRACE(log_message(DEBUG_TRACE, "Refresh tag index for file %s", pTags));
+			xref_destroyTable(pFound);
+			ll_delete(&_tagTables, pFound);
+		} else {
+			return pFound;
+		}
 	}
 	if (!szFullTagFile[0]) {
 		return 0;
@@ -634,6 +653,7 @@ static void xref_initTagListView(HWND hwndListView) {
 static void xref_getColumnParameters(NMLVDISPINFO* plvdi) {
 	TAG_REFERENCE* pRef = (TAG_REFERENCE * )plvdi->item.lParam;
 	char* pszComment;
+	static char lineBuf[32];
 
 	switch (plvdi->item.iSubItem) {
 	case 1:
@@ -646,6 +666,10 @@ static void xref_getColumnParameters(NMLVDISPINFO* plvdi) {
 		pszComment = pRef->referenceDescription;
 		if (!pszComment) {
 			pszComment = pRef->searchCommand;
+			if (!pszComment) {
+				sprintf(lineBuf, "Line: %ld", pRef->ln);
+				pszComment = lineBuf;
+			}
 		}
 		plvdi->item.pszText = pszComment;
 		break;

@@ -15,6 +15,12 @@
       "analyzer": "pks-macros",
       "evaluator": "pks-macros",
       "wordCharacterClass": "a-zäöü=A-ZÄÖÜß_0-9@-",
+      "tagSources": [
+        {
+          "filename": "macros\\macroc.tag",
+          "type": "tags"
+        }
+      ],
       "navigation": [
         {
           "name": "include-link",
