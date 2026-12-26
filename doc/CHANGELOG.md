@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with a modified file name - derived from the matched pattern (e.g. `%s.pkc` will add an extension to the matched pattern).
 - Limitations regarding the maximum length of a comment or name of a PKSMacroC method when saving and reading macros
   have been eliminated.
+- CTAG index out of date detection was improved and changes in the CTAG files are reloaded, while PKS-Edit is open.
 - Changed tag indexes (tag file has been changed) are now detected and the tag file is being reloaded.
 - Several expression types in PKSMacroC are allowed now, which were not supported before:
   - return range (e.g. return 1..3;)
@@ -88,6 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redefining enum types in PKSMacroC did not properly invalidate the previous enum constant, but left them in
   a bad state.
 - Adding a *very long wrong* JSON key to a PKS Edit JSON configuration file made PKS Edit crash on startup. This is fixed.
+- If the CTAG file contained `\t` characters in the search pattern, the corresponding CTAG entry was parsed the wrong way.
 
 ## [2.10.1] - 2025-03-30
 

@@ -18,6 +18,21 @@
 #include "publicapi.h"
 #endif
 
+typedef enum TAG_KIND {
+	TK_FUNCTION = 'f', TK_MEMBER = 'm', TK_VARIABLE = 'v', TK_STRUCT = 's', TK_NUMBER_VALUE = 'n', TK_BOOLEAN_VALUE = 'b', TK_STRING_VALUE = 's', TK_OTHER
+} TAG_KIND;
+
+typedef struct tagTAG_REFERENCE TAG_REFERENCE;
+
+typedef struct tagTAG_TABLE TAG_TABLE;
+
+/*
+ * Add a tag reference definition to the tag table. If a reference describes a tag definition and it is already defined, it is updated rather than
+ * inserted.
+ */
+TAG_REFERENCE* xref_addTagDefinition(TAG_TABLE* pTable, const char* pTagname, const char* pTagfile, const char* pSearchExpression, long nLineNumber,
+	TAG_KIND kind, int bIsDefinition, const char* pDescription);
+
 /*--------------------------------------------------------------------------
  * xref_restoreFromConfigFile()
  * init all compiler types

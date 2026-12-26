@@ -49,10 +49,6 @@
 #include "dpisupport.h"
 #include "pksrc.h"
 
-typedef enum TAG_KIND {
-	TK_FUNCTION = 'f', TK_MEMBER = 'm', TK_VARIABLE = 'v', TK_STRUCT = 's', TK_NUMBER_VALUE = 'n', TK_BOOLEAN_VALUE = 'b', TK_STRING_VALUE = 's', TK_OTHER
-} TAG_KIND;
-
 /*
  * Describes a xross-reference navigation request.
  */
@@ -114,8 +110,12 @@ static int xref_destroyNavigationPattern(NAVIGATION_PATTERN* ct) {
 
 static int xref_destroyTagReference(TAG_REFERENCE* pRef) {
 	free(pRef->filename);
+	pRef->filename = 0;
 	free(pRef->searchCommand);
+	pRef->searchCommand = 0;
 	free(pRef->referenceDescription);
+	pRef->referenceDescription = 0;
+	pRef->ln = -1;
 	return 1;
 }
 
@@ -323,6 +323,56 @@ static TAG_TABLE* xref_findTagIndex(char* pSourceFile, char* pFullTagFile, char*
 #define TAGLIST_COL_WIDTH_DESCRIPTION	150
 
 /*
+ * Add a tag reference definition to the tag table. If a reference describes a tag definition and it is already defined, it is updated rather than
+ * inserted.
+ */
+TAG_REFERENCE* xref_addTagDefinition(TAG_TABLE* pTable, const char* pTagname, const char* pTagfile, const char* pSearchExpression, long nLineNumber, 
+		TAG_KIND kind, int bIsDefinition, const char* pDescription) {
+	TAG_REFERENCE* pReference;
+	TAG* pTag = (TAG*)hashmap_get(pTable->tt_map, pTagname);
+	if (pTag == NULL) {
+		pTag = calloc(1, sizeof * pTag);
+		if (pTag == NULL) {
+			return NULL;
+		}
+		pTag->tagname = _strdup(pTagname);
+		hashmap_put(pTable->tt_map, pTag->tagname, (intptr_t)pTag);
+	} else {
+		pReference = pTag->tagReferences;
+		while (pReference) {
+			if (bIsDefinition && pReference->isDefinition == bIsDefinition && kind == pReference->kind) {
+				xref_destroyTagReference(pReference);
+				goto fill_reference;
+			}
+			pReference = pReference->next;
+		}
+	}
+	pReference = ll_insert((void**)&pTag->tagReferences, sizeof * pReference);
+	if (pReference == NULL) {
+		return NULL;
+	}
+	pReference->pTag = pTag;
+fill_reference:
+	pReference->filename = _strdup(pTagfile);
+	if (pReference->filename == NULL) {
+		return 0;
+	}
+	if (pSearchExpression) {
+		pReference->ln = -1;
+		pReference->searchCommand = _strdup(pSearchExpression);
+	} else {
+		// lines are 0-based
+		pReference->ln = nLineNumber;
+	}
+	pReference->kind = kind;
+	pReference->isDefinition = bIsDefinition;
+	if (pDescription) {
+		pReference->referenceDescription = _strdup(pDescription);
+	}
+	return pReference;
+}
+
+/*
  * Parse a tag definition from the tag file. If successful, return the tag definition, if not, return 0.
  * The format of each line is expected to be:
  * 
@@ -342,77 +392,65 @@ static TAG* xref_parseTagDefinition(TAG_TABLE* pTable, LINE* lp) {
 	if (pszRef == NULL) {
 		return NULL;
 	}
-	TAG* pTag = (TAG*)hashmap_get(pTable->tt_map, pszRef);
-	if (pTag == NULL) {
-		pTag = calloc(1, sizeof * pTag);
-		if (pTag == NULL) {
-			return NULL;
-		}
-		pTag->tagname = _strdup(pszRef);
-		hashmap_put(pTable->tt_map, pTag->tagname, (intptr_t)pTag);
-	}
+	const char* pTagname = pszRef;
 	pszRef = strtok(NULL, "\t");
 	if (pszRef == NULL) {
-		return pTag;
-	}
-	pReference = ll_insert((void**)&pTag->tagReferences, sizeof * pReference);
-	if (pReference == NULL) {
-		return NULL;
-	}
-	pReference->pTag = pTag;
-	char* filename = pszRef;
-	pReference->filename = _strdup(filename);
-	if (pReference->filename == NULL) {
-		free(filename);
 		return 0;
 	}
-	pszRef = strtok(NULL, "\t");
-	if (pszRef == NULL) {
-		return pTag;
+	const char* pFilename= pszRef;
+	pszRef += strlen(pszRef) + 1;
+	if (pszRef > lp->lbuf + lp->len) {
+		return 0;
 	}
-	if ((pszRef[0] == '/') || (pszRef[0] == '?')) {
-		char szCopy[256];
-		char* pszSource = pszRef + 1;
+	char szCopy[256];
+	const char* pSearchCommand = 0;
+	long nLineNumber = -1;
+	char initial = pszRef[0];
+	// do not use strtok here - the search pattern may contain a '\t' character.
+	if (initial == '/' || initial == '?') {
+		pszRef++;
 		char* pszDest = szCopy;
-		while (*pszSource && pszDest < szCopy + sizeof szCopy - 2) {
-			char c = *pszSource++;
-			if (c == '/') {
+		while (*pszRef && pszDest < szCopy + sizeof szCopy - 2) {
+			char c = *pszRef++;
+			if (c == initial) {
 				*pszDest = 0;
 				break;
 			}
 			if (c == '\\') {
-				c = *pszSource++;
-			}
-			else if (c == '*' || c == '+' || c == '?' || c == '(' || c == ')' || c == '{' || c == '}' || c == '[' || c == ']') {
+				c = *pszRef++;
+			} else if (c == '*' || c == '+' || c == '?' || c == '(' || c == ')' || c == '{' || c == '}' || c == '[' || c == ']') {
 				*pszDest++ = '\\';
 			}
 			*pszDest++ = c;
 		}
 		*pszDest = 0;
-		pReference->ln = -1;
-		pReference->searchCommand = _strdup(szCopy);
-	}
-	else {
+		pSearchCommand = szCopy;
+	} else {
 		// lines are 0-based
-		pReference->ln = (long)string_convertToLong(pszRef) - 1l;
+		nLineNumber = (long)string_convertToLong(pszRef) - 1l;
 	}
-	pszRef = strtok(NULL, "\t");
-	if (pszRef == NULL) {
-		return pTag;
+	pszRef = strtok(pszRef, "\t");
+	TAG_KIND kind;
+	int isDefinition = TRUE;
+	const char* pDescription = 0;
+	if (pszRef != NULL) {
+		kind = pszRef[0];
 	}
-	pReference->kind = pszRef[0];
-	pReference->isDefinition = TRUE;
 	while (pszRef) {
 		if (strstr(pszRef, "roles:") == pszRef) {
-			pReference->isDefinition = strcmp(pszRef+5,"def") == 0;
+			isDefinition = strcmp(pszRef+5,"def") == 0;
 		}
 		if (strstr(pszRef, "struct:") == pszRef || strstr(pszRef, "object:") == pszRef || strstr(pszRef, "typename:") == pszRef || strstr(pszRef, "union:") == pszRef) {
-			pReference->referenceDescription = _strdup(pszRef);
+			pDescription = pszRef;
 			break;
 		}
 		pszRef = strtok(NULL, "\t");
 	}
-	return pTag;
+	pReference = xref_addTagDefinition(pTable, pTagname, pFilename, pSearchCommand, nLineNumber, kind, isDefinition, pDescription);
+	if (pReference == NULL) {
+		return NULL;
+	}
+	return pReference->pTag;
 }
 
 /*
@@ -465,8 +503,17 @@ static TAG_TABLE* xref_buildTagTable(char* sourceFilename, char* pszTagFilename)
 				hashmap_put(pFilenameCache, _strdup(pRef->filename), (intptr_t)1);
 				string_splitFilename(pRef->filename, szDirectory, NULL, 0);
 				char* pszCompleteFile = file_searchFileInDirectory(pRef->filename, pTable->tt_directory);
-				if (!pszCompleteFile && !file_searchFileInDirectory(pRef->filename, ".")) {
+				if (pszCompleteFile == 0) {
+					pszCompleteFile = file_searchFileInDirectory(pRef->filename, ".");
+				}
+				if (!pszCompleteFile) {
 					bUptoDate = FALSE;
+				} else {
+					EDTIME modified;
+					file_getFileAttributes(pszCompleteFile, 0, &modified, 0);
+					if (modified > pTable->tt_updated) {
+						bUptoDate = FALSE;
+					}
 				}
 			}
 		}
@@ -958,7 +1005,7 @@ static int xref_navigateCrossReferenceForceDialog(WINFO* wp, char *s, BOOL bForc
 				if (tp->searchCommand && ww_getCurrentEditorWindow()) {
 					RE_PATTERN* pPattern;
 					if ((pPattern = find_regexCompile(&pattern, buffer, tp->searchCommand, (int)RE_DOREX)) != NULL) {
-						find_expressionInCurrentFile(ww_getCurrentEditorWindow(), 1, tp->searchCommand, pPattern, RE_WRAPSCAN);
+						find_expressionInCurrentFile(ww_getCurrentEditorWindow(), 1, tp->searchCommand, pPattern, RE_WRAPSCAN|RE_SUPPRESS_WARNING);
 					}
 				}
 				ret = 1;

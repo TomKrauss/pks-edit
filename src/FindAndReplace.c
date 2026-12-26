@@ -356,8 +356,9 @@ int find_expressionInCurrentFile(WINFO* wp, int dir, char* pszString, RE_PATTERN
 
 	if (ret == 1) {
 		find_updateSelectionToShowMatch(wp,ln,col, &match);
-		if (wrapped)
+		if (wrapped && !(options & RE_SUPPRESS_WARNING)) {
 			error_showErrorById(IDS_MSGWRAPPED);
+		}
 	}
 	else {
 		if (wrap)

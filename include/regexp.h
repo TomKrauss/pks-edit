@@ -35,6 +35,7 @@
 #define RE_DEBUG					0x800	// whether debug information should be printed to the console, when matching a pattern.
 #define RE_KEEP_CARET				0x1000	// do not move caret during find&replace.
 #define	RE_WRAPSCAN 				0x2000	// wrap around to search from the beginning if not found 
+#define	RE_SUPPRESS_WARNING			0x4000	// Whether a warning, that a search has wrapped should be suppressed.
 
 
 

@@ -1407,7 +1407,7 @@ BEGIN
                             "!The file %s contains unsupported characters and cannot be saved without loss."
     IDS_NO_MATCHES_FOUND    "!The entered pattern could not be found in any of the affected files."
     IDS_TAG_FILE_OUT_OF_DATE 
-                            "The tag definition file %s is out of date and has to be recreated."
+                            "The tag index file %s is out of date and should be recreated."
 END
 
 STRINGTABLE
