@@ -18,6 +18,22 @@ require "function_definitions";
 !
 
 /*
+ * Simply compile the current file without prompting.
+ */
+@ActionFlags(needsCurrentEditor)
+static void CompileCurrentFile() {
+	CompileMacros(cf_generateByteCode);
+}
+
+/*
+ * Generate the cross reference tags for the current file without prompting.
+ */
+@ActionFlags(needsCurrentEditor)
+static void GenerateMacroTags() {
+	CompileMacros(cf_generateTags);
+}
+
+/*
  * Macro, which can be used to format the current selection or the text of the while file
  * assuming JSON contents.
  * Here is an example:

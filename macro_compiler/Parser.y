@@ -57,6 +57,7 @@
 #include "symbols.h"
 #include "linkedlist.h"
 #include "arraylist.h"
+#include "crossreferencelinks.h"
 
 # define	YYPTRDIFF_T ptrdiff_t
 # define	YYPTRDIFF_MAXIMUM SIZE_MAX
@@ -102,7 +103,7 @@ static 		char *lstartid  = "%ls%",
 extern 			int	_bInNativeDefinition;
 extern 			int	_bDefiningConst;
 extern 			int	_bInHeader;
-
+extern			int yylineno;
 extern STRING_BUF*    _yyCurrentComment;
 extern void		yyerror(const char* s, ...);
 extern void		yywarning(char* s, ...);
@@ -116,6 +117,7 @@ extern unsigned char* bytecode_emitIncrementExpression(BYTECODE_BUFFER* pBuffer,
 extern unsigned char* bytecode_emitAssignment(BYTECODE_BUFFER* pBuffer, const char *name);
 extern unsigned char* bytecode_emitLocalAssignment(BYTECODE_BUFFER* pBuffer, int nHeapIndex);
 extern unsigned char* bytecode_emitFunctionCall(BYTECODE_BUFFER* pBuffer, unsigned char typ, GENERIC_DATA data, int nArgs);
+extern int compiler_addCrossReference(COMPILER_CONFIGURATION* pConfig, const char* pEntry, long nLineNumber, TAG_KIND kind);
 
 /*
  * Eliminate unneccessary instructions from the byte codes generated.
@@ -146,7 +148,7 @@ extern void bytecode_destroyArraylistWithPointers(ARRAY_LIST* pList);
  */
 extern unsigned char* bytecode_emitMultiplyWithLiteralExpression(BYTECODE_BUFFER* pBuffer, TYPEDVAL* v1, int nNumber);
 
-#define		YY_EMIT(opCode, param)		_currentBytecodeBuffer->bb_current = bytecode_emitInstruction(_currentBytecodeBuffer, opCode, param);
+#define		YY_EMIT(opCode, param)		if (_compilerConfiguration->cb_generateByteCode) _currentBytecodeBuffer->bb_current = bytecode_emitInstruction(_currentBytecodeBuffer, opCode, param);
 
 extern int yylex(void );
 extern void bytecode_defineVariable(BYTECODE_BUFFER* pBuffer, const char *name, int nBytecode, int typ, unsigned short arraySizeOrParamIndex, int nHeapIndex);
@@ -245,6 +247,7 @@ static void parser_finalizeTypeDescriptor(char* pszTypename) {
 	if (_currentTypeDescriptor == 0) {
 		return;
 	}
+	compiler_addCrossReference(_compilerConfiguration, pszTypename, yylineno, _currentTypeDescriptor->ptd_isUnionType ? TK_UNION : TK_TYPEDEF);
 	_currentTypeDescriptor->ptd_name = pszTypename;
 	BOOL bUnionType = _currentTypeDescriptor->ptd_isUnionType;
 	types_register(-1, _currentTypeDescriptor);
@@ -292,6 +295,7 @@ static void parser_addTypeElementSpecification(char* pszName, long nValue, PKS_V
 		yyerror("Type too complex - to many struct elements / enum values.");
 		return;
 	}
+	compiler_addCrossReference(_compilerConfiguration, pszName, yylineno, _currentTypeDescriptor->ptd_isEnumType ? TK_ENUM : TK_STRUCT);
 	int i = _currentTypeDescriptor->ptd_numberOfProperties++;
 	TYPE_PROPERTY_DESCRIPTOR* pDescriptor = &_currentTypeDescriptor->ptd_elements.ptd_properties[i];
 	pDescriptor->tpd_name = pszName;
@@ -411,26 +415,28 @@ static void parser_finalizeMacroDefinition(YYSTYPE *pYyval) {
 	char* pszMacroName = pYyval->ident.s;
 	bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lreturnid,0);
 	bytecode_destroyAutoLabelNamePrefix(lreturnid,0);
-	macro_validateMacroName(pszMacroName, -1, 1);
-	parser_processMethodAnnotations(pszMacroName);
-	YY_EMIT(C_STOP, (GENERIC_DATA){1});
-	_compilerConfiguration->cb_showStatus("Defining macro %.200s",pszMacroName);
-	bytecode_optimizeInstructions(_currentBytecodeBuffer);
-	macro_processAnnotations(&_macroParam, _currentMethodAnnotations);
-	_macroParam.mp_name = pszMacroName;
-	if (_yyCurrentComment == NULL) {
-		_yyCurrentComment = stringbuf_create(512);
+	if (_compilerConfiguration->cb_insertNewMacro) {
+		macro_validateMacroName(pszMacroName, -1, 1);
+		parser_processMethodAnnotations(pszMacroName);
+		YY_EMIT(C_STOP, (GENERIC_DATA){1});
+		_compilerConfiguration->cb_showStatus("Defining macro %.200s",pszMacroName);
+		bytecode_optimizeInstructions(_currentBytecodeBuffer);
+		macro_processAnnotations(&_macroParam, _currentMethodAnnotations);
+		_macroParam.mp_name = pszMacroName;
+		if (_yyCurrentComment == NULL) {
+			_yyCurrentComment = stringbuf_create(512);
+		}
+		_macroParam.mp_comment = stringbuf_getString(_yyCurrentComment);
+		_macroParam.mp_returnType = pYyval->ident.type;
+		_macroParam.mp_numberOfLocalVariables = _localVariableIndex;
+		_macroParam.mp_bytecodeLength = _currentBytecodeBuffer->bb_current - _currentBytecodeBuffer->bb_start;
+		_macroParam.mp_buffer = _currentBytecodeBuffer->bb_start;
+		_macroParam.mp_scope = pYyval->ident.scope;
+		_macroParam.mp_sourceFile = yy_getCurrentInputFilename();
+		_macroParam.mp_namespaceIdx = _currentNamespaceIndex;
+		_compilerConfiguration->cb_insertNewMacro(&_macroParam);
+		memset(&_macroParam, 0, sizeof _macroParam);
 	}
-	_macroParam.mp_comment = stringbuf_getString(_yyCurrentComment);
-	_macroParam.mp_returnType = pYyval->ident.type;
-	_macroParam.mp_numberOfLocalVariables = _localVariableIndex;
-	_macroParam.mp_bytecodeLength = _currentBytecodeBuffer->bb_current - _currentBytecodeBuffer->bb_start;
-	_macroParam.mp_buffer = _currentBytecodeBuffer->bb_start;
-	_macroParam.mp_scope = pYyval->ident.scope;
-	_macroParam.mp_sourceFile = yy_getCurrentInputFilename();
-	_macroParam.mp_namespaceIdx = _currentNamespaceIndex;
-	_compilerConfiguration->cb_insertNewMacro(&_macroParam);
-	memset(&_macroParam, 0, sizeof _macroParam);
 	freeident(&pYyval->ident);
 	stringbuf_reset(_yyCurrentComment);
 	bytecode_closeOpenLabels();
@@ -627,6 +633,7 @@ constant_list:
 constdef:	{ _bDefiningConst = 1; } variable_identifier T_ASSIGN constant_literal { _bDefiningConst = 0; } 
 			{
 				if ($2.ident.s != 0) {
+					compiler_addCrossReference(_compilerConfiguration, $2.ident.s, yylineno, TK_CONSTANT);
 					sym_createSymbol(_currentIdentifierContext, $2.ident.s,
 						S_CONSTANT, $4.payload.v.type, $4.payload.v.data, 0);
 					freeident(&$2.ident);
@@ -713,6 +720,7 @@ macrostart: macro_type macro_declaration '(' argument_list ')' optional_descript
 			{	$$.ident = $2.ident;
 				$$.ident.scope = $1.ident.scope;
 				$$.ident.type = $1.ident.type;
+				compiler_addCrossReference(_compilerConfiguration, $2.ident.s, yylineno, TK_FUNCTION);
 				YY_EMIT(C_SET_STACKFRAME,(GENERIC_DATA){0});
 			}
 			
@@ -828,6 +836,7 @@ native_function_definition:
 						_currentBytecodeBuffer->bb_current = bytecode_emitFunctionCall(_currentBytecodeBuffer, 
 								C_0FUNC, (GENERIC_DATA){ FUNC_RegisterNative}, 6);
 					}
+					compiler_addCrossReference(_compilerConfiguration, pszMacroCName, yylineno, TK_FUNCTION);
 					freeident(&$3.ident);
 					finalize_native();
 				} | error {
@@ -1622,7 +1631,9 @@ static void finalize_native() {
 
 static void finalize_header() {
 	parser_switchToBuffer(-1);
-	macro_defineNamespaceInitializer(_currentNamespaceIndex, _currentBytecodeBuffer->bb_start, _currentBytecodeBuffer->bb_current - _currentBytecodeBuffer->bb_start);
+	if (_compilerConfiguration->cb_generateByteCode) {
+		macro_defineNamespaceInitializer(_currentNamespaceIndex, _currentBytecodeBuffer->bb_start, _currentBytecodeBuffer->bb_current - _currentBytecodeBuffer->bb_start);
+	}
 	destroy_bytecodeBuffer(0);
 	if (_typeNames != NULL) {
 		hashmap_destroySet(_typeNames);

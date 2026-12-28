@@ -595,7 +595,7 @@ CMD_KEYCODE_INSERT, C_0FUNC, 16 /* EdKeycodeInsert */, 		1, 0 , "keycode-insert"
 214, C_1FUNC, 111 /* EdListBindings */,  					1, LISTB_MACROS, "macro-list",
 215, C_1FUNC, 111 /* EdListBindings */,  					1, LISTB_KEYS , "key-list",
 216, C_1FUNC, 111 /* EdListBindings */,  					1, LISTB_MICE , "mouse-list",
-217, C_1FUNC, 112 /* EdCompileMacros */, 					1, 1, "compile-macros",
+217, C_1FUNC, 112 /* EdCompileMacros */, 					1, cf_prompt|cf_generateByteCode, "compile-macros",
 218, C_1FUNC, 17 /* EdCharInsert */, 	 					1, 10, "split-line-soft",
 219, C_1FUNC, 117 /* EdShowClipboard */, 					1, 0 , "show-main-clipboard",
 220, C_1FUNC, 3 /* EdBlockDelete */, 						1, 0, "erase-selection",

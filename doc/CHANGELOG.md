@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   but gave wrong results. Note, that in this case the internal precision, which can be used is C float
   rather than C double for now.
 - The new PKSMacroC method `ShowInfoMessage` allows showing a message in the PKS Edit toast bar.
+- A PKSMacroC tag index was added allowing to navigate PKSMacroC symbols. One can re-generate the index
+  using the new menu - item `Generate PKSMacroC Index`.
 
 ### Improved
 - HTML Rendering improved: block level tags with style annotation are now correctly rendered with 

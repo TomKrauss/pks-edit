@@ -19,12 +19,25 @@
 #endif
 
 typedef enum TAG_KIND {
-	TK_FUNCTION = 'f', TK_MEMBER = 'm', TK_VARIABLE = 'v', TK_STRUCT = 's', TK_NUMBER_VALUE = 'n', TK_BOOLEAN_VALUE = 'b', TK_STRING_VALUE = 's', TK_OTHER
+	TK_FUNCTION = 'f', TK_MEMBER = 'm', TK_VARIABLE = 'v', TK_STRUCT = 's', TK_NUMBER_VALUE = 'n', TK_BOOLEAN_VALUE = 'b', TK_STRING_VALUE = 's', 
+	TK_TYPEDEF = 't', TK_ENUM = 'g', TK_UNION = 'u', TK_CONSTANT = 'c', TK_OTHER
 } TAG_KIND;
 
 typedef struct tagTAG_REFERENCE TAG_REFERENCE;
 
 typedef struct tagTAG_TABLE TAG_TABLE;
+
+typedef struct tagTAG_WRITE_OPTIONS {
+	// If a difference output file name, than the file name of the TAG_TABLE structure should be used as output file.
+	const char* two_fileName;
+	// The language in which the tag 
+	const char* two_language;
+} TAG_WRITE_OPTIONS;
+
+/*
+ * Write out one tag index into a tag file given some option for writing.
+ */
+int xref_writeTagFile(TAG_TABLE* pIndex, TAG_WRITE_OPTIONS* pOptions);
 
 /*
  * Add a tag reference definition to the tag table. If a reference describes a tag definition and it is already defined, it is updated rather than
@@ -39,8 +52,6 @@ TAG_REFERENCE* xref_addTagDefinition(TAG_TABLE* pTable, const char* pTagname, co
  */
 extern int xref_restoreFromConfigFile(void);
 
-extern int xref_openFile(const char* name, long line, FT_OPEN_OPTIONS* pOptions);
-
 /*
  * Free all memory occupied by the cross reference lists.
  */
@@ -52,13 +63,6 @@ extern void xref_destroyAllCrossReferenceLists();
  * selection of multiple matches yet.
  *---------------------------------*/
 extern int xref_navigateCrossReference(char* s);
-
-/*---------------------------------
- * xref_openWindowHistory()
- * Parse the search list result in the current line and try to navigate to
- * the file and line number which are obtained by parsing the line contents.
- *---------------------------------*/
-extern void xref_openWindowHistory(LINE* lp);
 
 /*---------------------------------*/
 /* xref_navigateSearchErrorList()				*/
@@ -91,15 +95,37 @@ extern int EdFindFileCursor(WINFO* wp);
  * the expression in pszExpressionBegin and return the end of the found expression in pszExpressionEnd if not NULL.
  **/
 typedef enum { FI_BEGIN_WORD_TO_CURSOR, FI_CURSOR_TO_END_WORD, FI_COMPLETE_WORD} FIND_IDENTIFIER_OPTIONS;
-extern char* xref_findIdentifierCloseToCaret(WINFO* wp, CARET* pCaret, unsigned char* pszTargetBuffer, unsigned char* pszTargetBufferEnd,
-	unsigned char** pszExpressionBegin, unsigned char** pszExpressionEnd, FIND_IDENTIFIER_OPTIONS fiOptions);
 
+/*
+ * Lookup the tag index for a file described by fp. If the file has an associated grammar defining a tag
+ * file, try to load that (if not yet loaded) and return the pointer to the index for subsequent lookup
+ * or adding of entries.
+ */
+#ifdef EDITAB_H
+extern TAG_TABLE* xref_lookupTagIndex(FTABLE* fp, int bCreateIfNotExists);
+
+extern int xref_openFile(const char* name, long line, FT_OPEN_OPTIONS* pOptions);
+
+/*---------------------------------
+ * xref_openWindowHistory()
+ * Parse the search list result in the current line and try to navigate to
+ * the file and line number which are obtained by parsing the line contents.
+ *---------------------------------*/
+extern void xref_openWindowHistory(LINE* lp);
+
+#endif
+
+#ifdef _WINFO_H
 /**
  * xref_findMatchingCloseToCaret
  * Find an word matching matchFunction close to the caret in the current editor window.
  **/
 char* xref_findMatchingCloseToCaret(WINFO* wp, CARET* pCaret, unsigned char* pszTargetBuffer, unsigned char* pszTargetBufferEnd,
 	unsigned char** pszExpressionBegin, unsigned char** pszExpressionEnd, int (*matchFunction)(unsigned char c), FIND_IDENTIFIER_OPTIONS fiOptions);
+
+extern char* xref_findIdentifierCloseToCaret(WINFO* wp, CARET* pCaret, unsigned char* pszTargetBuffer, unsigned char* pszTargetBufferEnd,
+	unsigned char** pszExpressionBegin, unsigned char** pszExpressionEnd, FIND_IDENTIFIER_OPTIONS fiOptions);
+#endif
 
 /*
  * Iterate over all cross references defined for the grammar of the given editor window and

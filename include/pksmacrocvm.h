@@ -512,9 +512,19 @@ typedef struct tagCOMPILER_INPUT_STREAM {
 	void (*cis_close)(struct tagCOMPILER_INPUT_STREAM* pStream);	// Close the input stream
 } COMPILER_INPUT_STREAM;
 
+// The flags to pass when compile a PKSMacroC file
+typedef enum COMPILER_FLAGS {
+	// Should byte code be generated during compile
+	cf_generateByteCode = 0x1,
+	// Should a tag index be generated during compile
+	cf_generateTags = 0x2,
+	// should be the potential list of files to compile being opened before compilation.
+	cf_prompt = 0x4
+} COMPILER_FLAGS;
+
 typedef struct tagCOMPILER_CONFIGURATION {
 	COMPILER_INPUT_STREAM* cb_stream;
-	int (*cb_insertNewMacro)(MACRO_PARAM *pParam);
+	int (*cb_insertNewMacro)(MACRO_PARAM *pParam);					// The callback to insert macros after compilation. Set to NULL to not add macros at all.
 	void  (*cb_showStatus)(char* s, ...);
 	int  cb_numberOfFilesCompiled;									// Book keeping of the number of files compiled.
 	int  cb_numberOfErrors;											// Book keeping of the total number of errors during the compilation
@@ -526,7 +536,10 @@ typedef struct tagCOMPILER_CONFIGURATION {
 	void* cb_dependencies;											// Dependencies / required files also to load detected during analysis
 	char* cb_runOnCompile;											// Output parameter - result of compilation. Optional name of a method to execute after running
 	int   cb_numberOfDependencies;									// Used as a marked to find out, whether additional dependencies must be loaded first.
-	int   cb_postponed;												// Set to TRUE, if compilation was postponed as required files needed to be compiled first.
+	int   cb_postponed : 1;											// Set to TRUE, if compilation was postponed as required files needed to be compiled first.
+	int   cb_generateByteCode : 1;									// Set to TRUE, if compilation should generate byte codes.
+	int   cb_generateTagIndex : 1;									// Set to TRUE, if compilation should generate a tag index.
+	void* cb_tagIndex;												// If a tag index is being generated, this is the pointer to it.
 } COMPILER_CONFIGURATION;
 
 extern COMPILER_CONFIGURATION* _compilerConfiguration;

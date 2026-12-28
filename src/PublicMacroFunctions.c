@@ -66,7 +66,7 @@ extern int 		EdExecute(long flags, LPSTR cmdline, LPSTR lpWorkingDirectory, LPST
 extern int 		clp_getdata(void);
 extern long long EdCharInsert(WINFO* wp, int c);
 extern int 		undo_lastModification(FTABLE *fp);
-extern int 		compiler_compileCurrentDocument(void);
+extern int 		compiler_compileCurrentDocument(COMPILER_FLAGS flags);
 extern int		doctypes_addDocumentTypesToListView(HWND hwnd, const void* pSelected);
 /*
  * Return a list of all defined editor configuration names sorted. Note, that the returned list must be freed,
@@ -1883,10 +1883,12 @@ int EdPromptForCharacter(int ids_num)
 /*--------------------------------------------------------------------------
  * EdCompileMacros()
  */
-int EdCompileMacros(int bShowList)
-{
-	if (!bShowList || showWindowList(IDS_SELECTCOMPILEWINDOW)) {
-		return compiler_compileCurrentDocument();
+int EdCompileMacros(COMPILER_FLAGS flags) {
+	if (!(flags & cf_prompt) || showWindowList(IDS_SELECTCOMPILEWINDOW)) {
+		if ((flags & ~cf_prompt) == 0) {
+			flags = cf_generateByteCode;
+		}
+		return compiler_compileCurrentDocument(flags);
 	}
 	return 0;
 }

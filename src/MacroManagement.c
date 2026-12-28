@@ -66,7 +66,10 @@ static MACROREF	currentSelectedMacro;
 static FSELINFO _seqfsel = {	"","pksedit.mac", "*.mac" };
 
 static void macro_destroyMacro(MACRO* mp) {
-	free(mp->mc_bytecodes);
+	if (!mp->mc_running) {
+		// TODO - memory leak if macro is running.
+		free(mp->mc_bytecodes);
+	}
 	free(mp->mc_comment);
 	free(mp->mc_name);
 	free(mp);
@@ -526,7 +529,8 @@ int macro_insertNewMacro(MACRO_PARAM *mpParam)
 		_macroTable = arraylist_create(32);
 	}
 	if ((i = macro_getInternalIndexByName(mpParam->mp_name)) >= 0) {
-		macro_destroyMacro(arraylist_get(_macroTable, i));
+		mp = arraylist_get(_macroTable, i);
+		macro_destroyMacro(mp);
 		arraylist_removeAt(_macroTable, i);
 	}
 

@@ -133,7 +133,9 @@ static void compile_showSummary(COMPILER_CONFIGURATION* pConfig, int nErr, int n
 	if (nErr || nWarn) {
 		xref_openBuildOutputFile((const char*)pConfig->cb_errorFile, TRUE, -1);
 	} else {
-		macro_showStatus("Compilation of %d file(s) successful. No errors and no warnings found.", pConfig->cb_numberOfFilesCompiled);
+		macro_showStatus("%s of %d file(s) successful. No errors and no warnings found.",
+			pConfig->cb_generateByteCode ? "Compilation" : "Cross Reference List Creation",
+			pConfig->cb_numberOfFilesCompiled);
 	}
 }
 
@@ -200,17 +202,32 @@ static int compiler_compileWithParams(COMPILER_CONFIGURATION* pConfig) {
 	return nRet;
 }
 
+/*
+ * Add a tag index entry - an identifier for a program language element (function name, type name etc...).
+ */
+int compiler_addCrossReference(COMPILER_CONFIGURATION* pConfig, const char* pEntry, long nLineNumber, TAG_KIND kind) {
+	if (pConfig->cb_tagIndex) {
+		xref_addTagDefinition(pConfig->cb_tagIndex, pEntry, pConfig->cb_source, 0, nLineNumber, kind, 1, NULL);
+		return 1;
+	}
+	return 0;
+}
+
 /*---------------------------------*/
-/* compiler_compileCurrentDocument()				*/
+/* compiler_compileCurrentDocument() */
 /*---------------------------------*/
-int compiler_compileCurrentDocument() {
+int compiler_compileCurrentDocument(COMPILER_FLAGS flags) {
 	FTABLE *		fp;
 	if ((fp = ft_getCurrentDocument()) != 0) {
+		BOOL generateByteCode = (flags & cf_generateByteCode) != 0;
+		BOOL generateTagIndex = (flags & cf_generateTags) != 0;
 		COMPILER_CONFIGURATION config = {
-			.cb_insertNewMacro = macro_insertNewMacro,
+			.cb_insertNewMacro = generateByteCode ? macro_insertNewMacro: NULL,
 			.cb_showStatus = macro_showStatus,
 			.cb_topLevelFile = TRUE,
-			.cb_source = fp->fname
+			.cb_source = fp->fname,
+			.cb_generateByteCode = generateByteCode,
+			.cb_generateTagIndex = generateTagIndex,
 		};
 		LINE_INPUT lineInput = { .li_firstLine = fp->firstl, .li_lastLine = fp->lastl };
 		COMPILER_INPUT_STREAM cis = {
@@ -218,7 +235,20 @@ int compiler_compileCurrentDocument() {
 			.cis_pointer = &lineInput
 		};
 		config.cb_stream = &cis;
+		if (generateTagIndex) {
+			config.cb_tagIndex = xref_lookupTagIndex(fp, 1);
+			if (config.cb_tagIndex == NULL) {
+				error_displayAlertDialog("Cannot locate tag index file to generate for %s", fp->fname);
+				return 0;
+			}
+		}
 		int nRet = compiler_compileWithParams(&config);
+		if (nRet && config.cb_tagIndex) {
+			TAG_WRITE_OPTIONS options = {
+				.two_language = "PKSMacroC"
+			};
+			xref_writeTagFile(config.cb_tagIndex, &options);
+		}
 		return nRet;
 	}
 

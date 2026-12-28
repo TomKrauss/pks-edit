@@ -26,6 +26,7 @@
 #include "arraylist.h"
 #include "fontawesome.h"
 #include "xdialog.h"
+#include "trace.h"
 
 #define MAX_CONTEXT_NAME_LEN		32
 #define MAX_ID_LEN					10
@@ -259,6 +260,7 @@ static int bindings_parseCommandMP(MACROREF* mp, const char* pszCommand) {
 	if (index < 0) {
 		mp->index = 0;
 		mp->typ = CMD_NONE;
+		EdTRACE(log_message(DEBUG_ERR, "Cannot find macro named %s to connect with menu item", pszCommand));
 	} else {
 		mp->index = index;
 		mp->typ = bCommand ? CMD_CMDSEQ : CMD_MACRO;

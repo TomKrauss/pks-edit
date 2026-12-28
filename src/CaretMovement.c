@@ -21,12 +21,12 @@
 #include "edierror.h"
 #include "errordialogs.h"
 #include "editorconfiguration.h"
-#include "crossreferencelinks.h"
 
 #include "caretmovement.h"
 #include "linkedlist.h"
 #include "textblocks.h"
 #include "winfo.h"
+#include "crossreferencelinks.h"
 #include "winterf.h"
 #include "mouseutil.h"
 #include "stringutil.h"

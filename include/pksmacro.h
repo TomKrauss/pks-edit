@@ -48,12 +48,13 @@ typedef struct tagMACRO {
 	unsigned char  mc_isNamespace;			// 1 for namespace macros.
 	unsigned char  mc_isInitialized;		// book keeping of namespace initialization (had the namespace code be executed yet?).
 	MACRO_SCOPE    mc_scope;				// The scope of a macro
-	int			   mc_actionFlags;		// The flags defining, when the macro is "enabled"
+	int			   mc_actionFlags;			// The flags defining, when the macro is "enabled"
 	unsigned char  mc_namespaceIdx;			// Index of the corresponding name space (or 0 for default namespace).
 	unsigned char  mc_returnType;			// The PKS_VALUE_TYPE return type.
 	unsigned char* mc_name;					// the macro name
 	unsigned char* mc_comment;				// the macro comment
-	int			   mc_numberOfLocalVars;			// # of local variables - used to allocate local variable heap.
+	int			   mc_numberOfLocalVars;	// # of local variables - used to allocate local variable heap.
+	int			   mc_running : 1;			// If this macro is currently being executed.
 	unsigned int mc_bytecodeLength;			// total size of the macro byte code in bytes.
 	unsigned char* mc_bytecodes;			// the actual bytecode of the macro
 } MACRO;

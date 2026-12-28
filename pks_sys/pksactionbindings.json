@@ -97,8 +97,12 @@
       "command": "@reload-themes"
     },
     {
-      "key": "F10",
+      "key": "Ctrl+Alt+F10",
       "command": "@compile-macros"
+    },
+    {
+      "key": "F10",
+      "command": "CompileCurrentFile"
     },
     {
       "key": "F11",
@@ -1050,6 +1054,8 @@
         { "command": "@record-macro" },
         { "command": "@dialog-macros" },
         { "command": "@compile-macros" },
+        { "command": "CompileCurrentFile", "label": "Compile Current File" },
+        { "command": "GenerateMacroTags", "label": "Generate PKSMacroC Tags" },
         { "command": "@keycode-insert" },
         {
           "label-id": 1911,

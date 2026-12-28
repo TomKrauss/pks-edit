@@ -178,6 +178,17 @@ typedef enum {
     MOT_EXTEND_SELECTION = 0x100
 } CARET_MOVEMENT_OPTTION;
 
+// The flags to pass when compile a PKSMacroC file
+typedef enum {
+	// Should byte code be generated during compile
+	cf_generateByteCode = 0x1,
+	// Should a tag index be generated during compile
+	cf_generateTags = 0x2,
+	// should be the potential list of files to compile being opened before compilation.
+	cf_prompt = 0x4
+} COMPILER_FLAGS;
+
+
 /* Describes the types of macros to return from FunctionNamesMatching */
 typedef enum {
 	// return the names of matching native functions
@@ -1429,10 +1440,10 @@ native int EdListBindings();
  * Compile the macros either edited in  the currently active editor or
  * by opening a dialog allowing to select the editor displaying the macros
  * to compile.
- * @param bShowList whether the list should be displayed - by default true.
+ * @param flags - the optional flags to be used for compilation.
  */
 @Method(name="CompileMacros")
-native int EdCompileMacros(boolean? bShowList);
+native int EdCompileMacros(COMPILER_FLAGS? flags);
 
 /*
  * Opens the dialog to define the document types.

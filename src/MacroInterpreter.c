@@ -801,7 +801,7 @@ static int interpreter_executeMacroByName(char* name) {
 }
 
 /*---------------------------------*/
-/* interpreter_doMacroFunctions()				*/
+/* interpreter_doMacroFunctions()  */
 /*---------------------------------*/
 static intptr_t interpreter_doMacroFunctions(EXECUTION_CONTEXT* pContext, COM_1FUNC *pInstructionPointer, int nArgumentDelta) {
 	intptr_t	nativeStack[8];
@@ -1244,10 +1244,13 @@ static int macro_interpretByteCodes(MACRO* mp) {
 			_playing = 0;
 			_currentExecutionContext = 0;
 			progress_closeMonitor(0);
+			mp->mc_running = FALSE;
 			return -1;
 		}
 		level++;
+		mp->mc_running = TRUE;
 		macro_interpretByteCodesContext(pContext, mp);
+		mp->mc_running = FALSE;
 		level--;
 		if (level == 0) {
 			error_setShowMessages(TRUE);
