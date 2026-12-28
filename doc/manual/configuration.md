@@ -228,12 +228,18 @@ Toolbar button definitions support the following properties:
 - _command_ the command to execute (either a built-in command or the name of a macro)
 - _context_ the optional action context in which the binding is active
 - _label_ an optional label (tooltip) to display in the button
+- _label.de_ an optional German label (tooltip) to display in the button
+- _label.en_ an optional English label (tooltip) to display in the button
 - _label-id_ internal integer value for referring to a PKS Edit string resource to define the label  (tooltip) 
 - _separator_ may be set to `true` to define a separator button in the toolbar
 - _icon_ name of the Awesome Font icon to use
 - _anchor_ string defining an anchor allowing to modify default toolbar in extension files
 - _insert-at_ string value referring to an anchor defined using `id` to be used when extending toolbars. The corresponding button will be added after
   the button specified using the anchor name.
+
+### Internationalization
+When specifying labels or messages for an action, one can use language postfixes (`.de`, `.en`, `.fr`) to define labels / messages
+for different languages.
 
 ## Advanced configuration
 Not all configuration options in PKS Edit can be changed yet in the PKS Edit Configuration Dialog. 

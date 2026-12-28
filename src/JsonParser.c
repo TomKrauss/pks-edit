@@ -31,6 +31,7 @@
 #include "documentmodel.h"
 #include "pathname.h"
 #include "trace.h"
+#include "pkslocale.h"
 
 static char* _nl = "\n";
 
@@ -80,11 +81,21 @@ void json_tokenContents(const char* json, jsmntok_t* tok, char* pDest, size_t ma
  * Checks, whether a JSON mapping rule matches a token. 
  */
 static int json_matches(const char* json, jsmntok_t* tok, JSON_MAPPING_RULE* pRule) {
-	jsmntype_t tokenType = JSMN_STRING;
 	size_t tokenSize = (size_t) tok->end - tok->start;
-	if (tok->type == tokenType && (int)strlen(pRule->r_name) == tokenSize &&
-		strncmp(json + tok->start, pRule->r_name, tokenSize) == 0) {
+	if (tokenSize == 0) {
+		return 0;
+	}
+	const char* pszBegin = json + tok->start;
+	if ((int)strlen(pRule->r_name) == tokenSize &&
+		strncmp(pszBegin, pRule->r_name, tokenSize) == 0) {
 		return 1;
+	}
+	if (pRule->r_type == RT_I18N_MESSAGES && strstr(pszBegin, pRule->r_name) == pszBegin) {
+		char szToken[64];
+		json_tokenContents(json, tok, szToken, sizeof szToken);
+		if (strrchr(szToken, '.') != 0) {
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -306,6 +317,31 @@ static int json_getStringArray(char* pszBuf, jsmntok_t* tokens, int firstToken, 
 }
 
 /*
+ * Return the locale postfix from a JSON key (e.g. label.de -> de) or NULL if no locale prefix can be determined.
+ */
+static PKSLOCALE json_getLocaleFromKey(char* pszBuf, jsmntok_t* tokens, int idx) {
+	char tokenContents[MAX_TOKEN_SIZE];
+	if (idx < 0) {
+		return lc_default;
+	}
+	json_tokenContents(pszBuf, &tokens[idx], tokenContents, sizeof tokenContents);
+	const char* pszMatch = strchr(tokenContents, '.');
+	if (pszMatch != 0 && pszMatch[1]) {
+		pszMatch++;
+		if (strcmp("de", pszMatch) == 0) {
+			return lc_de;
+		}
+		if (strcmp("en", pszMatch) == 0) {
+			return lc_en;
+		}
+		if (strcmp("fr", pszMatch) == 0) {
+			return lc_fr;
+		}
+	}
+	return lc_default;
+}
+
+/*
  * Returns a String array_list. Returns the index to the token array containing all tokens "after the array definition".
  */
 static int json_getSet(char* pszBuf, jsmntok_t* tokens, int firstToken, int numberOfTokens, int bEnd, void** pTargetSlot, size_t maxElements) {
@@ -402,6 +438,13 @@ static int json_processTokens(JSON_MAPPING_RULE* pRules, void* pTargetObject, ch
 					}
 					strncpy(pTargetSlot, tokenContents, nLength);
 					((char*)pTargetSlot)[nLength] = 0;
+				}
+				break;
+			case RT_I18N_MESSAGES:
+				if (tokens[i].type == JSMN_STRING) {
+					PKSLOCALE locale = json_getLocaleFromKey(pszBuf, tokens, i - 1);
+					char** pArray = pTargetSlot;
+					pArray[locale] = _strdup(tokenContents);
 				}
 				break;
 			case RT_ALLOC_STRING:
@@ -515,9 +558,15 @@ static int json_parseFile(HFILE fd, void* pTargetObject, JSON_MAPPING_RULE* pRul
 	pszBuf = file_readFileAsString(fd);
 	if (pszBuf) {
 		size_t maxInputSize = strlen(pszBuf);
+		wchar_t* pszDest = malloc(maxInputSize * 2);
+		int nConv = MultiByteToWideChar(CP_UTF8, MB_PRECOMPOSED, pszBuf, (int)maxInputSize, pszDest, (int)maxInputSize);
+		char cDefault = '?';
+		BOOL bUnsupported;
+		WideCharToMultiByte(CP_ACP, 0, pszDest, nConv, pszBuf, nConv, &cDefault, &bUnsupported);
+		free(pszDest);
 		int numberOfTokens = 0;
-		jsmntok_t* tokens = json_parseMemory(pszBuf, maxInputSize, &numberOfTokens);
-		json_processTokens(pRules, pTargetObject, pszBuf, 0, maxInputSize, tokens, 0, numberOfTokens);
+		jsmntok_t* tokens = json_parseMemory(pszBuf, nConv, &numberOfTokens);
+		json_processTokens(pRules, pTargetObject, pszBuf, 0, nConv, tokens, 0, numberOfTokens);
 		free(tokens);
 		free(pszBuf);
 		return 1;

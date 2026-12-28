@@ -1622,6 +1622,7 @@
     <ClInclude Include="include\menu.h" />
     <ClInclude Include="include\mouseutil.h" />
     <ClInclude Include="include\funcdef.h" />
+    <ClInclude Include="include\pkslocale.h" />
     <ClInclude Include="include\propertychange.h" />
     <ClInclude Include="include\publicapi.h" />
     <ClInclude Include="include\streams.h" />

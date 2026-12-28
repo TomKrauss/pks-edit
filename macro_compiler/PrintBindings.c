@@ -186,9 +186,10 @@ static void print_mousebinding(FILE *fp, MOUSE_EVENT_BINDING *mp)
 
 	print_getNameAndComment(mp->macref, comment, command);
 	print_buttonEvent(button,mp->button,mp->shift,mp->nclicks);
+	const char* pText = mp->msg.bt_text[0];
  	fprintf(fp,"<tr><td><code>%s</code></td><td>%s</td><td>%s</td></tr>\n",
 		button, 
-		command, mp->msg.bt_text ? mp->msg.bt_text : comment);
+		command, pText ? pText : comment);
 }
 
 /*

@@ -66,13 +66,21 @@ static void tb_propertyChanged(ACTION_BINDING* pActionBinding, PROPERTY_CHANGE_T
 /*
  * Register a toolbar action binding. 
  */
-static void tb_registerBinding(int nCommand, int nType, TBBUTTON *pButton) {
+static void tb_registerBinding(TOOLBAR_BUTTON_BINDING* pButtons, TBBUTTON *pButton) {
+    int nCmd = pButtons->tbb_macref.index;
+    int nType = pButtons->tbb_macref.typ;
+    pButton->idCommand = M(nType, nCmd);
     char szComment[MAC_COMMENTLEN+32];
     char szKtext[128];
-    MACROREF command = (MACROREF){ .index = nCommand, .typ = nType};
-    ACTION_BINDING binding = { .ab_propertyChanged = tb_propertyChanged, .ab_hwnd = hwndToolbar, .ab_item = nCommand, .ab_type = nType };
-    action_registerAction(nCommand, nType, binding, FALSE);
-    command_getTooltipAndLabel(command, szComment, szKtext);
+    MACROREF command = (MACROREF){ .index = nCmd, .typ = nType};
+    ACTION_BINDING binding = { .ab_propertyChanged = tb_propertyChanged, .ab_hwnd = hwndToolbar, .ab_item = nCmd, .ab_type = nType };
+    action_registerAction(nCmd, nType, binding, FALSE);
+    const char* pszText = bindings_getBoundText(&pButtons->tbb_label);
+    if (pszText != 0) {
+        strncpy(szComment, pszText, sizeof szComment);
+    } else {
+        command_getTooltipAndLabel(command, szComment, szKtext);
+    }
     if (szComment[0]) {
         KEYCODE k;
         if ((k = bindings_findBoundKey(NULL, command)) != K_DELETED) {
@@ -254,16 +262,8 @@ static HWND tb_initToolbar(HWND hwndOwner) {
         if (pButtons->tbb_isSeparator) {
             tbb[nButton].fsStyle = BTNS_SEP;
         } else {
-            int nCmd = pButtons->tbb_macref.index;
-            int nType = pButtons->tbb_macref.typ;
-            tbb[nButton].idCommand = M(nType, nCmd);
-            tb_registerBinding(nCmd, nType, &tbb[nButton]);
+            tb_registerBinding(pButtons, &tbb[nButton]);
             tbb[nButton].fsStyle = BTNS_BUTTON;
-            const char* pszBoundLabel = bindings_getBoundText(&pButtons->tbb_label);
-            if (pszBoundLabel) {
-                // do not do this here: tbb[nButton].iString = (INT_PTR)pszBoundLabel; 
-                tbb[nButton].fsStyle = BTNS_SHOWTEXT;
-            }
         }
         tbb[nButton].fsState = TBSTATE_ENABLED;
         pButtons = pButtons->tbb_next;

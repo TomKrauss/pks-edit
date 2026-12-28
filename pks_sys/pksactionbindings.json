@@ -1054,8 +1054,16 @@
         { "command": "@record-macro" },
         { "command": "@dialog-macros" },
         { "command": "@compile-macros" },
-        { "command": "CompileCurrentFile", "label": "Compile Current File" },
-        { "command": "GenerateMacroTags", "label": "Generate PKSMacroC Tags" },
+        {
+          "command": "CompileCurrentFile",
+          "label.en": "Compile Current File",
+          "label.de": "Aktuelle Datei kompilieren"
+        },
+        {
+          "command": "GenerateMacroTags",
+          "label.en": "Generate PKSMacroC Tags",
+          "label.de": "PKSMacroC Index generieren"
+        },
         { "command": "@keycode-insert" },
         {
           "label-id": 1911,
@@ -1143,7 +1151,6 @@
   "toolbar": [
     {
       "command": "@open-new-file",
-      "label": "Open...",
       "icon": "fa-file-o"
     },
     {

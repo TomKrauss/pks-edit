@@ -175,7 +175,8 @@ static BOOL menu_appendMenuItems(WINFO* wp, HMENU hMenu, MENU_ITEM_DEFINITION* p
 		if (pMenu->mid_isHistoryMenu) {
 			wItem += menu_appendHistoryEntries(hMenu, pMenu->mid_isSeparator) - 1;
 		} else if (pMenu->mid_isMacroMenu) {
-			wItem += menu_appendMacroEntries(wp, hMenu, wItem, pMenu->mid_label.bt_text, pMenu->mid_isSeparator) - 1;
+			const char* pText = bindings_getBoundText(&pMenu->mid_label);
+			wItem += menu_appendMacroEntries(wp, hMenu, wItem, pText, pMenu->mid_isSeparator) - 1;
 		}  else if (pMenu->mid_isSeparator) {
 			AppendMenu(hMenu, MF_SEPARATOR, 0, 0);
 		} else if (pMenu->mid_children) {

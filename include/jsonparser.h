@@ -51,6 +51,7 @@ typedef enum {
 							// returns 0, the calling is aborted.
 	RT_NESTED_OBJECT,		// a nested single object. Mapped to sub-structure of the object created. The r_descriptor contains a pointer to the mapping rules.
 	RT_STRING_ARRAY,		// we expect an array of String values in the JSON input and will assume the target object to be an ARRAY_LIST holding the Strings.
+	RT_I18N_MESSAGES,		// String type entries in the form  "label.de" "label" "label.fr" to be filled into an array of allocated strings.
 	RT_END					// the last rule in a list of rules must have this type.
 } JSON_RULE_TYPE;
 

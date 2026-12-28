@@ -27,6 +27,7 @@
 #include "fontawesome.h"
 #include "xdialog.h"
 #include "trace.h"
+#include "editorconfiguration.h"
 
 #define MAX_CONTEXT_NAME_LEN		32
 #define MAX_ID_LEN					10
@@ -331,7 +332,7 @@ static JSON_MAPPING_RULE _keybindRules[] = {
 
 static JSON_MAPPING_RULE _mousebindRules[] = {
 	{	RT_CHAR_ARRAY, "context", offsetof(LOCAL_ACTION_BINDING, ab_context), sizeof(((LOCAL_ACTION_BINDING*)NULL)->ab_context)},
-	{	RT_ALLOC_STRING, "message", offsetof(LOCAL_ACTION_BINDING, ab_binding.mousebind.msg.bt_text), 0},
+	{	RT_I18N_MESSAGES, "message", offsetof(LOCAL_ACTION_BINDING, ab_binding.mousebind.msg.bt_text), 0},
 	{	RT_INTEGER, "message-id", offsetof(LOCAL_ACTION_BINDING, ab_binding.mousebind.msg.bt_resourceId), 0},
 	{	RT_STRING_CALLBACK, "command", 0, .r_descriptor = {.r_t_callback = bindings_parseMouseCommand}},
 	{	RT_STRING_CALLBACK, "mouse", 0, .r_descriptor = {.r_t_callback = bindings_parseMouse}},
@@ -349,7 +350,7 @@ static JSON_MAPPING_RULE _menuRules[] = {
 	{	RT_CHAR_ARRAY, "context", offsetof(LOCAL_ACTION_BINDING, ab_context), sizeof(((LOCAL_ACTION_BINDING*)NULL)->ab_context)},
 	{	RT_CHAR_ARRAY, "anchor", offsetof(LOCAL_ACTION_BINDING, ab_anchor), sizeof(((LOCAL_ACTION_BINDING*)NULL)->ab_anchor)},
 	{	RT_CHAR_ARRAY, "insert-at", offsetof(LOCAL_ACTION_BINDING, ab_reference), sizeof(((LOCAL_ACTION_BINDING*)NULL)->ab_reference)},
-	{	RT_ALLOC_STRING, "label", offsetof(LOCAL_ACTION_BINDING, ab_binding.subMenu.mid_label.bt_text), 0},
+	{	RT_I18N_MESSAGES, "label", offsetof(LOCAL_ACTION_BINDING, ab_binding.subMenu.mid_label.bt_text), 0},
 	{	RT_INTEGER, "label-id", offsetof(LOCAL_ACTION_BINDING, ab_binding.subMenu.mid_label.bt_resourceId), 0},
 	{	RT_STRING_CALLBACK, "command", 0, .r_descriptor = {.r_t_callback = bindings_parseContextmenuCommand}},
 	{	RT_STRING_CALLBACK, "icon", 0, .r_descriptor = {.r_t_callback = bindings_parseMenuIconName}, .r_valueProvider = faicon_getIcons},
@@ -373,7 +374,7 @@ static JSON_MAPPING_RULE _tbbRules[] = {
 	{	RT_CHAR_ARRAY, "context", offsetof(LOCAL_ACTION_BINDING, ab_context), sizeof(((LOCAL_ACTION_BINDING*)NULL)->ab_context)},
 	{	RT_CHAR_ARRAY, "anchor", offsetof(LOCAL_ACTION_BINDING, ab_anchor), sizeof(((LOCAL_ACTION_BINDING*)NULL)->ab_anchor)},
 	{	RT_CHAR_ARRAY, "insert-at", offsetof(LOCAL_ACTION_BINDING, ab_reference), sizeof(((LOCAL_ACTION_BINDING*)NULL)->ab_reference)},
-	{	RT_ALLOC_STRING, "label", offsetof(LOCAL_ACTION_BINDING, ab_binding.toolbarButtonBinding.tbb_label.bt_text), 0},
+	{	RT_I18N_MESSAGES, "label", offsetof(LOCAL_ACTION_BINDING, ab_binding.toolbarButtonBinding.tbb_label.bt_text), 0},
 	{	RT_INTEGER, "label-id", offsetof(LOCAL_ACTION_BINDING, ab_binding.toolbarButtonBinding.tbb_label.bt_resourceId), 0},
 	{	RT_STRING_CALLBACK, "command", 0, .r_descriptor = {.r_t_callback = bindings_parseToolbarCommand}},
 	{	RT_FLAG, "separator", offsetof(LOCAL_ACTION_BINDING, ab_binding.toolbarButtonBinding.tbb_isSeparator), 1},
@@ -429,19 +430,25 @@ static ACTION_BINDINGS* bindings_lookupByContext(const char* pCtx) {
 	return pBindings;
 }
 
+static void bindings_destroyMessage(BOUND_TEXT* pText) {
+	for (int i = 0; i < DIM(pText->bt_text); i++) {
+		free(pText->bt_text[i]);
+	}
+}
+
 static int bindings_destroyMouseBinding(LOCAL_ACTION_BINDING* pBind) {
-	free((char*)pBind->ab_binding.mousebind.msg.bt_text);
+	bindings_destroyMessage(&pBind->ab_binding.mousebind.msg);
 	return 1;
 }
 
 static int bindings_destroyMenu(LOCAL_ACTION_BINDING* pBind) {
-	free((char*)pBind->ab_binding.subMenu.mid_label.bt_text);
+	bindings_destroyMessage(&pBind->ab_binding.subMenu.mid_label);
 	ll_destroy((LINKED_LIST**)&pBind->ab_children, bindings_destroyMenu);
 	return 1;
 }
 
 static int bindings_destroyTBB(LOCAL_ACTION_BINDING* pBind) {
-	free((char*)pBind->ab_binding.toolbarButtonBinding.tbb_label.bt_text);
+	bindings_destroyMessage(&pBind->ab_binding.toolbarButtonBinding.tbb_label);
 	return 1;
 }
 
@@ -805,8 +812,12 @@ int bindings_deleteKeyBindingsForMacroRef(MACROREF aMacroRef) {
  * display in an action trigger.
  */
 const char* bindings_getBoundText(BOUND_TEXT* pText) {
-	if (pText->bt_text) {
-		return pText->bt_text;
+	char* pszText = strcmp(config_getLocale(), "en") == 0 ? pText->bt_text[lc_en] : pText->bt_text[lc_de];
+	if (pszText != 0) {
+		return pszText;
+	}
+	if (pText->bt_text[lc_default]) {
+		return pText->bt_text[lc_default];
 	}
 	if (pText->bt_resourceId) {
 		return dlg_getResourceString(pText->bt_resourceId);

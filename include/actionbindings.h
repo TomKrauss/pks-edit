@@ -17,14 +17,18 @@
 
 #ifndef ACTION_BINDINGS_H
 
-// forward declaration
+#ifndef _PKSLOCALE_H
+#include "pkslocale.h"
+#endif
+
+ // forward declaration
 typedef struct tagMACROREF MACROREF;
 
  // To be used, whenever text is defined in an action binding. Allows to define the text either plain
  // as text or alternatively as a resource given a resource index into PKS Edits internal resource table.
 typedef struct tagBOUND_TEXT {
-	const char* bt_text;
-	int			bt_resourceId;
+	char* bt_text[SUPPORTED_LANGUAGES_COUNT];
+	int	  bt_resourceId;
 } BOUND_TEXT;
 
 typedef unsigned short KEYCODE;

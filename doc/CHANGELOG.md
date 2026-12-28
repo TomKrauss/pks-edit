@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The new keyword `null` was added to PKSMacroC to allow for checking for null values.
 - PKSMacroC coercion of MAP_ENTRY and null values to `string` (toString of the named values) will
   now show expected results.
+- Action Bindings support now the definition of messages in multiple languages (de, en, fr, ...) via
+  specification of the corresponding property and a postfix for the desired language (e.g. `label.de`).
 - `float[]` arrays are now partially supported in PKSMacroC. Before, defining a float array worked
   but gave wrong results. Note, that in this case the internal precision, which can be used is C float
   rather than C double for now.
