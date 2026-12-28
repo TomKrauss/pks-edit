@@ -16,6 +16,7 @@
 #include <CommCtrl.h>
 #include <string.h>
 #include <stdio.h>
+#include <direct.h>
 #include <Shlwapi.h>
 #include "alloc.h"
 #include "pksmacro.h"
@@ -418,7 +419,7 @@ int xref_writeTagFile(TAG_TABLE* pIndex, TAG_WRITE_OPTIONS* pOptions) {
 	fprintf(fp, "!_TAG_PROGRAM_NAME\tPKS-Edit\n");
 	fprintf(fp, "!_TAG_PROGRAM_AUTHOR\tPKS-Edit Team\n");
 	fprintf(fp, "!_TAG_PROGRAM_VERSION\t%s\n", _pksVersion);
-	if (getcwd(szPath, sizeof szPath) != NULL) {
+	if (_getcwd(szPath, sizeof szPath) != NULL) {
 		fprintf(fp, "!_TAG_PROC_CWD\t%s\n", szPath);
 	}
 	fprintf(fp, "!_TAG_PATTERN_LENGTH_LIMIT\t256\n");
