@@ -94,6 +94,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a bad state.
 - Adding a *very long wrong* JSON key to a PKS Edit JSON configuration file made PKS Edit crash on startup. This is fixed.
 - If the CTAG file contained `\t` characters in the search pattern, the corresponding CTAG entry was parsed the wrong way.
+- A potential crash was fixed, which occurred, when `require` a very long name space or file name in PKSMacroC files.
+- A potential crash was fixed, which occurred, when trying to use code completion on a very long word under the cursor (> 256 characters).
 
 ## [2.10.1] - 2025-03-30
 

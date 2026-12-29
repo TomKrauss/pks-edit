@@ -382,9 +382,10 @@ static void analyzer_extractXmlElements(WINFO* wp, ANALYZER_MATCH fMatch, ANALYZ
 	analyzer_extractTokens(wp, fMatch, fCallback, pContext, analyzer_calculateXmlSuggestion, analyzer_parseXml);
 }
 
-static void analyzer_getToken(char* pszDest, LINE* lp, int nStart, int nLen) {
+static void analyzer_getToken(char* pszDest, char* pszDestEnd, LINE* lp, int nStart, int nLen) {
 	int nEnd = nLen + nStart;
-	while (nStart < nEnd && nStart < lp->len) {
+	pszDestEnd--;
+	while (pszDest < pszDestEnd && nStart < nEnd && nStart < lp->len) {
 		*pszDest++ = lp->lbuf[nStart++];
 	}
 	*pszDest = 0;
@@ -415,7 +416,7 @@ static void analyzer_getMacrocCompletions(WINFO* wp, ANALYZER_MATCH fMatch, ANAL
 		const char* pState = grammar_getPatternName(pGrammar, lexicalElements[i].le_state);
 		if (pState) {
 			bInIdent = 0;
-			analyzer_getToken(szBuf, lp, nOffset, lexicalElements[i].le_length);
+			analyzer_getToken(szBuf, szBuf+sizeof szBuf, lp, nOffset, lexicalElements[i].le_length);
 			int bIsIdent;
 			if ((bIsIdent = (strcmp(pState, "pksmacroc.identifier") == 0)) || strcmp(pState, "constant.identifier") == 0 || strcmp(pState, "keyword.pksedit") == 0) {
 				bInIdent = 1;
