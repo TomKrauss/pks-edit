@@ -855,6 +855,23 @@
       "command": "@search-on-internet"
     },
     {
+      "label.en": "Search using Search Engine"
+      "label.de": "Suchen mit Suchmaschine"
+      "anchor": "internet",
+      "sub-menu": [
+        {
+          "command": "SearchOnGithub",
+          "label.de": "Auf Github suchen",
+          "label.en": "Search on Github"
+        },
+        {
+          "command": "SearchWithPerplexity",
+          "label.de": "Mit Perplexity suchen",
+          "label.en": "Search with Perplexity"
+        }
+      ]
+    },
+    {
       "separator": true
     },
     {

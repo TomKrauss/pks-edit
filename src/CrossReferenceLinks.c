@@ -168,12 +168,14 @@ static NAVIGATION_PATTERN* xref_detectNavigationPattern(FTABLE* fp) {
 	int count = 2000;
 	RE_MATCH match;
 
-	LINE* lp2 = lp->next;
-	if (lp2 && (lp2 = lp2->next) != NULL) {
-		NAVIGATION_PATTERN* pPattern = xref_getSearchListFormat();
-		find_regexCompile(&pPattern->rePattern, pPattern->ebuf, pPattern->pattern, RE_DOREX);
-		if (regex_match(&pPattern->rePattern, lp2->lbuf, &lp2->lbuf[lp2->len], &match)) {
-			return pPattern;
+	if (lp != 0) {
+		LINE* lp2 = lp->next;
+		if (lp2 && (lp2 = lp2->next) != NULL) {
+			NAVIGATION_PATTERN* pPattern = xref_getSearchListFormat();
+			find_regexCompile(&pPattern->rePattern, pPattern->ebuf, pPattern->pattern, RE_DOREX);
+			if (regex_match(&pPattern->rePattern, lp2->lbuf, &lp2->lbuf[lp2->len], &match)) {
+				return pPattern;
+			}
 		}
 	}
 	while (lp) {
@@ -1168,6 +1170,7 @@ static BOOL xref_parseNavigationSpec(NAVIGATION_PATTERN* pNavigationPattern, NAV
 	char lineNumber[20];
 	char columnSpec[20];
 
+	memset(pSpec, 0, sizeof * pSpec);
 	if (regex_match(pPattern, lp->lbuf, &lp->lbuf[lp->len], &match)) {
 		regex_getCapturingGroup(&match, pNavigationPattern->filenameCapture - 1, pSpec->filename, sizeof pSpec->filename);
 		if (regex_getCapturingGroup(&match, pNavigationPattern->commentCapture - 1, pSpec->comment, sizeof pSpec->comment) != SUCCESS) {
@@ -1376,7 +1379,7 @@ int xref_navigateSearchErrorList(LIST_OPERATION_FLAGS nNavigationType) {
 			long lineno = ln_indexOf(fp, lp);
 			caret_placeCursorForFile(wp, lineno, 0, 0, 0);
 		}
-		if (fp->lpReadPointer != lp) {
+		if (fp->lpReadPointer && fp->lpReadPointer != lp) {
 			fp->lpReadPointer->lflg &= ~LNXMARKED;
 			render_repaintLine(fp, fp->lpReadPointer);
 			lp->lflg |= LNXMARKED;
@@ -1548,7 +1551,7 @@ static int xref_determineNavigationInfo(WINFO* wp, NAVIGATION_INFO_PARSE_RESULT*
  * Execute the given command line with shell execute. Display an error of failure and
  * return 0 in that case.
  */
-static int xref_shellExecute(char* pszCommand) {
+int xref_shellExecute(char* pszCommand) {
 	HINSTANCE hInstance = ShellExecute(hwndMain, "open", pszCommand, "", ".", SW_SHOWNORMAL);
 	if ((intptr_t)hInstance < 0 || (intptr_t)hInstance > 32) {
 		return 1;
@@ -1622,34 +1625,6 @@ int EdFindFileCursor(WINFO* wp)
 }
 
 /*
- * Simple URL encoding mechanism to encode searched text as URL parameter.
- */
-static void xref_urlEncode(char* pszDest, char* pszSource) {
-	unsigned char c;
-
-	while ((c = *pszSource++) != 0) {
-		if (c == ' ' || c == '\t') {
-			*pszDest++ = '+';
-		} else if (c == '+') {
-			*pszDest++ = '%';
-			*pszDest++ = '2';
-			*pszDest++ = 'B';
-		} else if (c == '%') {
-			*pszDest++ = '%';
-			*pszDest++ = '2';
-			*pszDest++ = '5';
-		} else if (c > 128) {
-			*pszDest++ = '%';
-			sprintf(pszDest, "%02x", (int)c);
-			pszDest += 2;
-		} else {
-			*pszDest++ = c;
-		}
-	}
-	*pszDest = 0;
-}
-
-/*
  * Opens the Windows Explorer in the current directory (the directory in which the edited file is located).
  */
 long long EdOpenExplorerInCurrentDirectory() {
@@ -1662,30 +1637,6 @@ long long EdOpenExplorerInCurrentDirectory() {
 	string_splitFilename(fp->fname, dirname, NULL, 0);
 	xref_shellExecute(dirname);
 	return 1;
-}
-/*
- * Perform a google / bing / duckduck go / ... search for the current word or selection.
- */
-int EdFindOnInternet(WINFO* wp) {
-	char buf[128];
-	char command[512];
-
-	xref_getSelectedIdentifier(wp, buf, sizeof buf, NULL);
-	if (!*buf) {
-		return 0;
-	}
-	char* pszCommand = config_getInternetSearchCommand();
-	char* pszParam = strstr(pszCommand, "$1");
-	if (pszParam == NULL) {
-		// configuration error
-		return 0;
-	}
-	int nOffs = (int)(pszParam - pszCommand);
-	strncpy(command, pszCommand, nOffs);
-	command[nOffs] = 0;
-	xref_urlEncode(command + nOffs, buf);
-	strcat(command, pszParam + 2);
-	return xref_shellExecute(command);
 }
 
 /*---------------------------------*/

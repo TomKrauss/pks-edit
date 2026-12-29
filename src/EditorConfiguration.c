@@ -3,17 +3,17 @@
  *
  * Project: PKS Edit for Windows 95
  *
- * Configuration of global options of PKS edit. These are for now 
+ * Configuration of global options of PKS edit. These are for now
  * saved in a file pkseditini.json by default located in the PKS_SYS folder.
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
- * 
- * created: 
+ *
+ * created:
  * last modified:
  * author: Tom
- * 
+ *
  */
 
 #include "alloc.h"
@@ -55,6 +55,11 @@ static SEARCH_ENGINE _searchEngines[] = {
 	{"Yahoo", "https://search.yahoo.com/search?q=$1"},
 	{"DuckDuckGo", "https://duckduckgo.com/?q=$1" },
 	{"Ecosia", "https://www.ecosia.org/search?q=$1"},
+	{"Brave", "https://brave.com/?q=$1"},
+	{"Perplexity", "https://perplexity.ai/?q=$1"},
+	{"Github Code", "https://github.com/search?type=code&q=$1"},
+	{"Github Repositories", "https://github.com/search?type=repository&q=$1"},
+	{"Reddit", "https://www.reddit.com/search?q=$1"},
 	{"Ask", "https://www.ask.com/web?q=$1"},
 	{"Startpage", "https://www.startpage.com/sp/search?q=$1"},
 	{"Infinity Search", "https://infinitysearch.co/results?q=$1"},
@@ -66,6 +71,7 @@ static SEARCH_ENGINE _searchEngines[] = {
 	{"Infospace", "https://infospace.com/serp?q=$1"},
 	{"WebCrawler", "https://www.webcrawler.com/serp?q=$1"},
 	{"Babylon", "http://search.babylon.com/?q=$1"},
+	{"Baidu", "https://www.baidu.com/?q=$1"},
 	{"Kiddle", "https://www.kiddle.co/s.php?q=$1"},
 	{"Yandex", "https://yandex.com/search/?text=$1"},
 	{"Wolfram|Alpha", "https://www.wolframalpha.com/input/?i=$1"},
@@ -150,9 +156,9 @@ static JSON_MAPPING_RULE _prtparamRules[] = {
 
 static JSON_MAPPING_RULE _copRules[] = {
 	{	RT_CHAR_ARRAY, "name", offsetof(BUILD_OUTPUT_PATTERN, cop_name), sizeof(((BUILD_OUTPUT_PATTERN*)NULL)->cop_name)},
-	{	RT_CHAR_ARRAY, "pattern", offsetof(BUILD_OUTPUT_PATTERN, cop_pattern), 
+	{	RT_CHAR_ARRAY, "pattern", offsetof(BUILD_OUTPUT_PATTERN, cop_pattern),
 			sizeof(((BUILD_OUTPUT_PATTERN*)NULL)->cop_pattern)},
-	{	RT_CHAR_ARRAY, "filename-pattern", offsetof(BUILD_OUTPUT_PATTERN, cop_filenamePattern), 
+	{	RT_CHAR_ARRAY, "filename-pattern", offsetof(BUILD_OUTPUT_PATTERN, cop_filenamePattern),
 			sizeof(((BUILD_OUTPUT_PATTERN*)NULL)->cop_filenamePattern)},
 	{	RT_INTEGER, "filename-capture", offsetof(BUILD_OUTPUT_PATTERN, cop_filenameCapture)},
 	{	RT_INTEGER, "linenumber-capture", offsetof(BUILD_OUTPUT_PATTERN, cop_lineNumberCapture)},
@@ -221,7 +227,7 @@ int config_save(const char* pszFilename) {
 		.ac_editorConfiguration = _configuration
 	};
 	if (config_tempPathIsDefault()) {
-		// Do not store the default config path to pkseditini.json. 
+		// Do not store the default config path to pkseditini.json.
 		config.ac_editorConfiguration.pksEditTempPath[0] = 0;
 	}
 	if (!json_marshal(pszFilename, &config, _allconfigRules)) {
@@ -279,7 +285,7 @@ int config_read(const char* pszfilename) {
 }
 
 /*
- * The default configuration.  
+ * The default configuration.
  */
 static EDITOR_CONFIGURATION _configuration = {
 	.options = (O_UNDOENABLED | O_AUTOSAVE_TO_TEMP | O_ERROR_TONE | O_HIDE_BLOCK_ON_CARET_MOVE | O_AUTO_OPEN_HISTORY | O_DELETE_AUTOSAVE_FILES),
@@ -459,14 +465,14 @@ static DIALOG_DESCRIPTOR _paramsPerPage[] = {
 static const char* _tempPathSettingName = "AutosavePath";
 
 /**
- * Returns a pointer to the current editor configuration. If not yet initialized it will be initialized on the fly. 
+ * Returns a pointer to the current editor configuration. If not yet initialized it will be initialized on the fly.
  */
 EDITOR_CONFIGURATION* GetConfiguration() {
 	return &_configuration;
 }
 
 /*
- * Calculates the default temp path used by PKS Edit. 
+ * Calculates the default temp path used by PKS Edit.
  */
 static void config_getDefaultTempPath(char* pszPath) {
 	string_concatPathAndFilename(pszPath, file_getTempDirectory(), "pksedit");
@@ -480,7 +486,7 @@ PRTPARAM* config_getPrintConfiguration() {
 }
 
 /*
- * Returns the temp path into which PKS edit saves autosave and optionally backup files. 
+ * Returns the temp path into which PKS edit saves autosave and optionally backup files.
  */
 char* config_getPKSEditTempPath() {
 	if (!_configuration.pksEditTempPath[0]) {
@@ -509,10 +515,11 @@ char* config_getLocale() {
  * Returns the command to be used to search for something on the internet
  * with the currently configured search engine.
  */
-char* config_getInternetSearchCommand() {
-	char* pszSelectedEngine = GetConfiguration()->searchEngine;
+char* config_getInternetSearchCommand(const char* pszSelectedEngine) {
+	if (pszSelectedEngine == 0) {
+		pszSelectedEngine = GetConfiguration()->searchEngine;
+	} 
 	SEARCH_ENGINE* pEngine = _searchEngines;
-
 	while (pEngine->se_name[0]) {
 		if (strcmp(pEngine->se_name, pszSelectedEngine) == 0) {
 			return pEngine->se_command;
@@ -592,7 +599,7 @@ void EdOptionSet(void) {
 		ui_switchToLanguage(pConfig->language);
 		config_saveConfiguration(FALSE);
 		fkey_visibilitychanged();
-		mainframe_tabLayoutChanged(); 
+		mainframe_tabLayoutChanged();
 	}
 }
 

@@ -18,6 +18,22 @@ require "function_definitions";
 !
 
 /*
+ * Search the word under the cursor using the perplexity AI search engine.
+ */
+@ActionFlags(needsCurrentEditor)
+static void SearchWithPerplexity() {
+	FindOnInternet("Perplexity");
+}
+
+/*
+ * Search the word under the cursor on Github.
+ */
+@ActionFlags(needsCurrentEditor)
+static void SearchOnGithub() {
+	FindOnInternet("Github Code");
+}
+
+/*
  * Simply compile the current file without prompting.
  */
 @ActionFlags(needsCurrentEditor)

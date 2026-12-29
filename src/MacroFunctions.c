@@ -30,6 +30,7 @@
 #include "findandreplace.h"
 #include "editorconfiguration.h"
 #include "editoperations.h"
+#include "edierror.h"
 #include "caretmovement.h"
 #include "stringutil.h"
 #include "edctype.h"
@@ -37,6 +38,7 @@
 #include "fileutil.h"
 #include "customcontrols.h"
 #include "grammar.h"
+#include "crossreferencelinks.h"
 
 typedef struct tag_JSON_ENCODE_OPTION {
 	// whether the output should contain indents and newlines
@@ -1088,6 +1090,76 @@ PKS_VALUE macro_getTextForRange(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues,
 	PKS_VALUE nRet = memory_createObject(pContext, PKS_VT_STRING, 0, pszString);
 	free(pszString);
 	return nRet;
+}
+
+/*
+ * Simple URL encoding mechanism to encode searched text as URL parameter.
+ */
+static void xref_urlEncode(char* pszDest, char* pszSource) {
+	unsigned char c;
+
+	while ((c = *pszSource++) != 0) {
+		if (c == ' ' || c == '\t') {
+			*pszDest++ = '+';
+		}
+		else if (c == '+') {
+			*pszDest++ = '%';
+			*pszDest++ = '2';
+			*pszDest++ = 'B';
+		}
+		else if (c == '%') {
+			*pszDest++ = '%';
+			*pszDest++ = '2';
+			*pszDest++ = '5';
+		}
+		else if (c > 128) {
+			*pszDest++ = '%';
+			sprintf(pszDest, "%02x", (int)c);
+			pszDest += 2;
+		}
+		else {
+			*pszDest++ = c;
+		}
+	}
+	*pszDest = 0;
+}
+
+/*
+ * Perform a google / bing / duckduck go / ... search for the current word or selection.
+ */
+PKS_VALUE macroc_findOnInternet(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	char buf[128];
+	char command[512];
+
+	int nArg = 0;
+	WINFO* wp = macroc_getEditorParameter(pValues, nArgs, &nArg);
+	if (wp == 0) {
+		return PKS_V_NIL;
+	}
+	xref_getSelectedIdentifier(wp, buf, sizeof buf, NULL);
+	if (!*buf) {
+		return PKS_V_NIL;
+	}
+	const char* pszEngine = 0;
+	if (nArg < nArgs && pValues[nArg].pkv_type == PKS_VT_STRING) {
+		pszEngine = memory_accessString(pValues[nArg]);
+	}
+	char* pszCommand = config_getInternetSearchCommand(pszEngine);
+	char* pszParam = strstr(pszCommand, "$1");
+	if (pszParam == NULL) {
+		error_showMessage("Configured internet search command has no placeholder $1.");
+		return PKS_V_NIL;
+	}
+	if (strlen(pszCommand) + strlen(buf) > sizeof(command)) {
+		error_showMessage("Configured internet search command to long.");
+		return PKS_V_NIL;
+	}
+	int nOffs = (int)(pszParam - pszCommand);
+	strncpy(command, pszCommand, nOffs);
+	command[nOffs] = 0;
+	xref_urlEncode(command + nOffs, buf);
+	strcat(command, pszParam + 2);
+	return xref_shellExecute(command) ? PKS_V_TRUE : PKS_V_FALSE;
 }
 
 /*

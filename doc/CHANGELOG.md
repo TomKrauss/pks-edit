@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   using the new menu - item `Generate PKSMacroC Index`.
 
 ### Improved
+- We improved the support for searching the current word under the caret on the Internet using various search engines.
+  New options for searching were added (e.g. Github Code Search etc...), the editor context menu contains now some predefined
+  wellknown options for performing a search.
 - HTML Rendering improved: block level tags with style annotation are now correctly rendered with 
   the given style. Also `line-decoration: underline` and `line-decoration: strike-through` work now
   correctly.

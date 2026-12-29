@@ -1236,9 +1236,13 @@ native int mainframe_toggleFullScreen();
 /*
  * Use the word under the caret in the passed editor and perform
  * a lookup using the currently configured search engine.
+ * @param editor, the editor for which the current word under the cursor is used to
+ * perform te internet search.
+ * @param engine the optional name of the search engine to use. If no passed, the configured
+ * default search engine is used.
  */
-@Method(name="FindOnInternet", signature="iWbFORM_siii")
-native int EdFindOnInternet(EDITOR? editor);
+@Method(name="FindOnInternet", signature="P")
+native int macroc_findOnInternet(EDITOR? editor, string? engine);
 
 /*
  * Toggle the specified option.

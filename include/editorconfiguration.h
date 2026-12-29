@@ -135,9 +135,9 @@ extern char* config_getPKSEditTempPath();
 
 /*
  * Returns the command to be used to search for something on the internet
- * with the currently configured search engine.
+ * with the named engine or (if 0) with the currently configured default search engine.
  */
-extern char* config_getInternetSearchCommand();
+extern char* config_getInternetSearchCommand(const char* pEngineName);
 
 /*
  * Returns the configured language with a locale identifier (e.g. "de" or "en").
