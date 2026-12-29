@@ -60,6 +60,10 @@ typedef struct {
 	 * Whether the keys of the generated output should be sorted alphabetically.
 	 */
 	boolean sortKeys;
+	/*
+	 * Whether lists of JSON values should be sorted in the generated output.
+	 */
+	boolean sortLists;
 } JSON_ENCODING_OPTIONS;
 
 

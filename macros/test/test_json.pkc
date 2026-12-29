@@ -19,6 +19,38 @@ require "unittest";
 !
 
 /*
+ * Tests the JSON Encoding of Arrays and Maps in a sorted way.
+ */
+static void Test-JsonEncodingSorted() {
+	map testMap = {
+		"z": "xx",
+		"abc": "dd",
+		"hello": true,
+		"hello2": 1,
+		"hello3": 2.4
+	};
+	string result;
+	string[] lines;
+	JSON_ENCODING_OPTIONS options;
+
+	testMap["nestedArray"] = [3,6,1];
+	options = new JSON_ENCODING_OPTIONS();
+	options.prettyPrint = true;
+	options.indentSize = 5;
+	options.sortKeys = true;
+	result = JsonEncode(testMap, options);
+	lines = StringTokenize(result, '\n');
+	AssertEquals(12, size(lines));
+	AssertTrue(IndexOf(lines[1], "\"abc\":") > 0);
+	AssertTrue(IndexOf(lines[10], "\"z\":") > 0);
+	AssertTrue(IndexOf(lines[7], "6,") > 0);
+	options.sortLists = true;
+	result = JsonEncode(testMap, options);
+	lines = StringTokenize(result, '\n');
+	AssertTrue(IndexOf(lines[6], "1,") > 0);
+}
+
+/*
  * Tests JSON Decoding of Strings into Maps and Arrays.
  */
 static void Test-JsonDecoding() {

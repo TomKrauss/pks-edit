@@ -39,7 +39,12 @@
 #include "grammar.h"
 
 typedef struct tag_JSON_ENCODE_OPTION {
-	int jeo_prettyPrint;
+	// whether the output should contain indents and newlines
+	int jeo_prettyPrint : 1;
+	// whether keys should be sorted alphabetically in the output
+	int jeo_sortKeys : 1;
+	// whether arrays should be sorted in the output
+	int jeo_sortLists : 1;
 	int jeo_indentSize;
 	int jeo_indentLevel;
 	int jeo_elementCount;
@@ -772,6 +777,14 @@ static void json_printIndent(JSON_ENCODE_OPTION* pOption) {
 	}
 }
 
+static int json_comparePKSValueKeys(const void* k1, const void* k2) {
+	TYPED_OBJECT_POINTER p1 = *(TYPED_OBJECT_POINTER*)k1;
+	TYPED_OBJECT_POINTER p2 = *(TYPED_OBJECT_POINTER*)k2;
+	const char* pszK1 = memory_accessString(memory_asValue(p1));
+	const char* pszK2 = memory_accessString(memory_asValue(p2));
+	return strcmp(pszK1, pszK2);
+}
+
 static void json_encodeMap(HASHMAP* map, JSON_ENCODE_OPTION* pOption) {
 	STRING_BUF* pOutput = pOption->jeo_outputBuffer;
 
@@ -782,11 +795,40 @@ static void json_encodeMap(HASHMAP* map, JSON_ENCODE_OPTION* pOption) {
 	pOption->jeo_indentLevel++;
 	int elementCount = pOption->jeo_elementCount;
 	pOption->jeo_elementCount = hashmap_size(map);
-	hashmap_forEachEntry(map, json_encodeEntry, pOption);
+	int (*compareFunction)(const void* k1, const void* k2) = 0;
+	if (pOption->jeo_sortKeys) {
+		compareFunction = json_comparePKSValueKeys;
+	}
+	hashmap_forEachEntryOrdered(map, compareFunction, json_encodeEntry, pOption);
 	pOption->jeo_indentLevel--;
 	pOption->jeo_elementCount = elementCount;
 	json_printIndent(pOption);
 	stringbuf_appendChar(pOutput, '}');
+}
+
+static int json_compareArrayElements(const void* p1, const void* p2) {
+	TYPED_OBJECT_POINTER top1 = *(TYPED_OBJECT_POINTER*)p1;
+	PKS_VALUE v1 = memory_asValue(top1);
+	TYPED_OBJECT_POINTER top2 = *(TYPED_OBJECT_POINTER*)p2;
+	PKS_VALUE v2 = memory_asValue(top2);
+	if (v1.pkv_type == v2.pkv_type) {
+		if (v1.pkv_type == PKS_VT_STRING) {
+			return strcmp(memory_accessString(v1), memory_accessString(v2));
+		}
+		if (v1.pkv_type == PKS_VT_NUMBER) {
+			long long r = v1.pkv_data.longValue - v2.pkv_data.longValue;
+			if (r > 0) {
+				return 1;
+			}
+			if (r < 0) {
+				return -1;
+			}
+		}
+		if (v1.pkv_type == PKS_VT_BOOLEAN) {
+			return v1.pkv_data.booleanValue - v2.pkv_data.booleanValue;
+		}
+	}
+	return 0;
 }
 
 static void json_encodeArrayList(ARRAY_LIST* list, JSON_ENCODE_OPTION* pOption) {
@@ -797,7 +839,16 @@ static void json_encodeArrayList(ARRAY_LIST* list, JSON_ENCODE_OPTION* pOption) 
 		stringbuf_appendChar(pOutput, '\n');
 	}
 	pOption->jeo_indentLevel++;
+	ARRAY_LIST* pCopy = 0;
 	size_t size = arraylist_size(list);
+	if (pOption->jeo_sortLists) {
+		pCopy = arraylist_create(size);
+		for (int i = 0; i < size; i++) {
+			arraylist_add(pCopy, arraylist_get(list, i));
+		}
+		arraylist_sort(pCopy, json_compareArrayElements);
+		list = pCopy;
+	}
 	ARRAY_ITERATOR iterator = arraylist_iterator(list);
 	while (iterator.i_buffer < iterator.i_bufferEnd) {
 		json_printIndent(pOption);
@@ -809,6 +860,9 @@ static void json_encodeArrayList(ARRAY_LIST* list, JSON_ENCODE_OPTION* pOption) 
 		if (pOption->jeo_prettyPrint) {
 			stringbuf_appendChar(pOutput, '\n');
 		}
+	}
+	if (pCopy) {
+		arraylist_destroy(pCopy);
 	}
 	pOption->jeo_indentLevel--;
 	json_printIndent(pOption);
@@ -848,15 +902,25 @@ PKS_VALUE macroc_jsonEncode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int
 		.jeo_prettyPrint = 1,
 		.jeo_indentSize = 2,
 		.jeo_indentLevel = 0,
+		.jeo_sortKeys = 0,
 		.jeo_outputBuffer = stringbuf_create(1024)
 	};
 	if (nArgs > 1) {
 		PKS_TYPE_DESCRIPTOR *pd = types_getTypeDescriptorForType(pValues[1].pkv_type);
 		if (pd != 0 && pd->ptd_numberOfProperties >= 2) {
-			PKS_VALUE pPretty = memory_getNestedObject(pValues[1], 0);
-			PKS_VALUE pIndentSize = memory_getNestedObject(pValues[1], 1);
+			PKS_VALUE vOptions = pValues[1];
+			PKS_VALUE pPretty = memory_getNestedObject(vOptions, 0);
+			PKS_VALUE pIndentSize = memory_getNestedObject(vOptions, 1);
+			PKS_VALUE pSortKeys = memory_getNestedObject(vOptions, 2);
+			PKS_VALUE pSortLists = memory_getNestedObject(vOptions, 3);
 			if (pPretty.pkv_type == PKS_VT_BOOLEAN) {
 				option.jeo_prettyPrint = pPretty.pkv_data.booleanValue;
+			}
+			if (pSortKeys.pkv_type == PKS_VT_BOOLEAN) {
+				option.jeo_sortKeys = pSortKeys.pkv_data.booleanValue;
+			}
+			if (pSortLists.pkv_type == PKS_VT_BOOLEAN) {
+				option.jeo_sortLists = pSortLists.pkv_data.booleanValue;
 			}
 			if (pIndentSize.pkv_type == PKS_VT_NUMBER) {
 				option.jeo_indentSize = pIndentSize.pkv_data.intValue;

@@ -118,6 +118,16 @@ extern void hashmap_makeCaseIgnore(HASHMAP* pTable);
 extern void hashmap_forKeysMatching(HASHMAP* pTable, void (*function)(intptr_t k, intptr_t v), int (*filter)(intptr_t k));
 
 /*
+ * Can be used to execute a callback for each key / value pair defined in a hashmap with all keys ordered using
+ * the compareKeyFunction passed.
+ * The callback is invoked with each key, the value and the additional param passed as an argument.
+ * If the callback returns 0, the iteration is stopped and the function returns also
+ * 0. Otherwise forEachKey returns 1.
+ */
+extern int hashmap_forEachEntryOrdered(HASHMAP* pTable, int (*compareKeyFunction)(const void* k1, const void* k2),
+	int (*function)(intptr_t k, intptr_t v, void* pParam), void* pParam);
+
+/*
  * Return the values contained in a hashmap converted to an array list.
  */
 extern ARRAY_LIST* hashmap_values(HASHMAP* pTable);

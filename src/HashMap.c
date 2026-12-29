@@ -289,6 +289,46 @@ int hashmap_forEachEntry(HASHMAP* pTable, int (*function)(intptr_t k, intptr_t v
 }
 
 /*
+ * Can be used to execute a callback for each key / value pair defined in a hashmap with all keys ordered using
+ * the compareKeyFunction passed.
+ * The callback is invoked with each key, the value and the additional param passed as an argument.
+ * If the callback returns 0, the iteration is stopped and the function returns also
+ * 0. Otherwise forEachKey returns 1.
+ */
+int hashmap_forEachEntryOrdered(HASHMAP* pTable, int (*compareKeyFunction)(const void* k1, const void* k2), 
+		int (*function)(intptr_t k, intptr_t v, void* pParam), void* pParam) {
+	HASH_ENTRY* pEntries = pTable->ht_entries;
+	intptr_t* pKeys = 0;
+	if (compareKeyFunction == 0) {
+		return hashmap_forEachEntry(pTable, function, pParam);
+	}
+	size_t size = pTable->ht_size;
+	pKeys = calloc(size+1, sizeof * pKeys);
+	if (pKeys == 0) {
+		return 0;
+	}
+	intptr_t* pKeyCurrent = pKeys;
+	for (int i = 0; i < pTable->ht_capacity; pEntries++, i++) {
+		intptr_t k = pEntries->he_key;
+		if (k) {
+			*pKeyCurrent++ = k;
+		}
+	}
+	qsort(pKeys, size, sizeof *pKeys, (int (*)(const void* k1, const void* k2)) compareKeyFunction);
+	pKeyCurrent = pKeys;
+	while (*pKeyCurrent) {
+		intptr_t k = *pKeyCurrent++;
+		intptr_t v = hashmap_get(pTable, (void*)k);
+		if (!function(k, v, pParam)) {
+			free(pKeys);
+			return 0;
+		}
+	}
+	free(pKeys);
+	return 1;
+}
+
+/*
  * Can be used to execute a callback for each key defined in a hashmap matching a filter function.
  * The callback is invoked with each key and the corresponding value from the hashmap.
  */
