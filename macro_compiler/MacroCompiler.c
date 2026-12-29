@@ -371,7 +371,7 @@ int compiler_requireNamespaceOrFilename(ARRAY_LIST* pDependentFiles, int nIndex,
 			return 1;
 		}
 		if (pszExt) {
-			strcpy(szFilename, szNamespacename);
+			strmaxcpy(szFilename, szNamespacename, sizeof szNamespacename);
 			*pszExt++ = 0;
 		} else {
 			snprintf(szFilename, sizeof(szFilename), "%s.pkc", pszRequired);
