@@ -95,7 +95,7 @@ static int arguments_parsePhase2(char *arg) {
 		switch(arg[-1]) {
 		case '/':
 			if (wp != 0) {
-				lstrcpy(_currentSearchAndReplaceParams.searchPattern,arg);
+				strmaxcpy(_currentSearchAndReplaceParams.searchPattern, arg, sizeof _currentSearchAndReplaceParams.searchPattern);
 				find_expressionAgainInCurrentFile(wp, 1);
 			}
 			break;

@@ -453,9 +453,9 @@ BEGIN
     CONTROL         "&Klammerprüfung",IDD_OPT8,"Button",BS_AUTOCHECKBOX | BS_LEFTTEXT,165,44,138,10
     GROUPBOX        "Auszuführende Lebenszyklus-Aktionen",-1,9,112,311,42
     LTEXT           "Beim Anlegen",-1,22,126,48,8
-    EDITTEXT        IDD_STRING2,82,122,118,12
+    EDITTEXT        IDD_STRING2,82,122,220,12
     LTEXT           "Beim S&peichern",-1,22,140,52,8
-    EDITTEXT        IDD_STRING3,82,138,118,12
+    EDITTEXT        IDD_STRING3,82,138,220,12
     LTEXT           "&Tabs expandieren zu",114,13,161,70,10,NOT WS_GROUP
     EDITTEXT        IDD_CHAR,88,160,32,12,ES_AUTOHSCROLL
     CONTROL         "Mehrere Spaces löschen",IDD_OPT10,"Button",BS_AUTOCHECKBOX | BS_LEFTTEXT,165,55,138,10
@@ -1440,7 +1440,6 @@ BEGIN
     IDS_MSGNOUNDOBLOCK      "Der Undoblock existiert nicht"
     IDS_MSGOPEN             "!Kann Datei %s nicht öffnen. Fehler: %s."
     IDS_MSGNOHELP           "!Keine Hilfe für\ndiese Situation verfügbar"
-    IDS_MSGMACROS_TOO_BIG   "!Makros zu groß für den verfügbaren Speicher"
 END
 
 STRINGTABLE
@@ -1454,6 +1453,7 @@ BEGIN
     IDS_NO_MATCHES_FOUND    "!Das angegebene Muster konnte nirgendwo gefunden werden."
     IDS_TAG_FILE_OUT_OF_DATE 
                             "Die Ctags Definitionsdatei %s ist veraltet und muss neu erzeugt werden."
+    IDS_MSGMACROS_TOO_BIG   "!Makros zu groß für den verfügbaren Speicher"
 END
 
 STRINGTABLE

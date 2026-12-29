@@ -180,8 +180,8 @@ typedef struct tagEDIT_CONFIGURATION {
 	int				tabulatorSizes[32];		// arbitrary tab stops - allowing us to have have tabs at positions 2, 5, 9, 15, ...
 	STATUS_LINE_SEGMENT* statuslineSegments; // A status line defined for this configuration.
 	char			backupExtension[10];	// Backup extension
-	unsigned char	createActionName[24];	// action (command / macro) to execute on document creation
-	unsigned char	saveActionName[24];		// action to execute before saving
+	unsigned char	createActionName[64];	// action (command / macro) to execute on document creation
+	unsigned char	saveActionName[64];		// action to execute before saving
 	int				scrollflags;			// thumbtrack.. 
 	int				cursaftersearch;		// CURSOR_SEARCH_PLACEMENT: CP_POSTOP, CP_POSLOW, ...
 	int				hscroll;				// scroll n columns

@@ -254,8 +254,8 @@ static int function_parseArgumentDeclaration(PARAMETER_TYPE_DESCRIPTOR* pdt, cha
 			pdt->pt_arrayDimension++;
 		}
 	}
-	if (c != 0 && strlen(pszRun) <= MAX_PARAM_IDENTIFIER_SIZE) {
-		strcpy(pdt->pt_identifier, pszRun);
+	if (c != 0) {
+		strmaxcpy(pdt->pt_identifier, pszRun, sizeof pdt->pt_identifier);
 	}
 	return 0;
 }

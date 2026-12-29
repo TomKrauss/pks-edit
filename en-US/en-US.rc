@@ -542,9 +542,9 @@ BEGIN
     CONTROL         "&Check balanced bracket",IDD_OPT8,"Button",BS_AUTOCHECKBOX | BS_LEFTTEXT,193,58,152,10
     GROUPBOX        "Lifecycle Actions to Execute",-1,10,114,344,42
     LTEXT           "On creation",-1,20,128,40,8
-    EDITTEXT        IDD_STRING2,161,124,118,13
+    EDITTEXT        IDD_STRING2,161,124,187,13
     LTEXT           "On save",-1,20,142,43,8
-    EDITTEXT        IDD_STRING3,161,140,118,12
+    EDITTEXT        IDD_STRING3,161,140,187,12
     LTEXT           "&Expand tabs using character",114,20,163,95,10,NOT WS_GROUP
     EDITTEXT        IDD_CHAR,162,162,118,12,ES_AUTOHSCROLL
     CONTROL         "Delete multiple spaces",IDD_OPT10,"Button",BS_AUTOCHECKBOX | BS_LEFTTEXT,193,47,152,10
@@ -1390,7 +1390,6 @@ BEGIN
     IDS_MSGNORANGESELECTED  "No text selection"
     IDS_MSGREADERROR        "!Error during read"
     IDS_MSGWRAPPEDLINES     "File %s: Long Lines have been wrapped"
-    IDS_MSGMACROS_TOO_BIG   "!Macros too big for the available memory"
     IDS_MSGCLEARBUFFERS     "Do you want to empty all clipboard-\nand undo-buffers"
     IDS_MSGNOUNDOBLOCK      "The undo-buffer is not defined"
     IDS_MSGOPEN             "!Cannot open %s. Error: %s"
@@ -1408,6 +1407,7 @@ BEGIN
     IDS_NO_MATCHES_FOUND    "!The entered pattern could not be found in any of the affected files."
     IDS_TAG_FILE_OUT_OF_DATE 
                             "The tag index file %s is out of date and should be recreated."
+    IDS_MSGMACROS_TOO_BIG   "!Macros too big for the available memory"
 END
 
 STRINGTABLE

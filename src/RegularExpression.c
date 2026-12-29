@@ -24,6 +24,7 @@
 #include "pksedit.h"
 #include "edctype.h"
 #include "trace.h"
+#include "stringutil.h"
 
 #define	REGEX_ERROR(c)	{ err = c; goto endcompile; }
 
@@ -1625,7 +1626,7 @@ int regex_initializeReplaceByExpressionOptions(REPLACEMENT_OPTIONS* pOptions, RE
 	pPattern->errorCode = 0;
 	char* replaceByExpression = pOptions->replacementPattern;
 	if (!(pOptions->flags & (RE_DOREX | RE_PRESERVE_CASE))) {
-		strcpy(_replacedResultBuffer, replaceByExpression);
+		strmaxcpy(_replacedResultBuffer, replaceByExpression, sizeof _replacedResultBuffer);
 		return 1;
 	}
 
