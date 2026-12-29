@@ -581,15 +581,18 @@ int memory_indexOf(PKS_VALUE vArray, PKS_VALUE vOther) {
 	if (vArray.pkv_managed && vArray.pkv_type == PKS_VT_OBJECT_ARRAY) {
 		ARRAY_LIST* pList = memory_accessArray(((OBJECT_DATA*)vArray.pkv_data.objectPointer));
 		size_t nSize = arraylist_size(pList);
+		PKS_VALUE_TYPE tOther = vOther.pkv_type;
+		const char* pszOther = tOther == PKS_VT_STRING ? memory_accessString(vOther) : 0;
 		for (int i = 0; i < nSize; i++) {
 			TYPED_OBJECT_POINTER top = (TYPED_OBJECT_POINTER)arraylist_get(pList, i);
-			if (TOP_TYPE(top) == vOther.pkv_type) {
-				if (vOther.pkv_type == PKS_VT_STRING) {
-					if (strcmp(memory_accessString(vOther), (char*)TOP_DATA_POINTER(top)) == 0) {
+			PKS_VALUE pksThis = memory_asValue(top);
+			if (TOP_TYPE(top) == tOther) {
+				if (tOther == PKS_VT_STRING) {
+					const char* pszThis = memory_accessString(pksThis);
+					if (strcmp(pszOther, pszThis) == 0) {
 						return i;
 					}
-				}
-				else if (vOther.pkv_data.longValue == (long long)TOP_DATA_POINTER(top)) {
+				} else if (vOther.pkv_data.longValue == (long long)TOP_DATA_POINTER(top)) {
 					return i;
 				}
 			}

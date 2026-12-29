@@ -366,17 +366,15 @@ int compiler_requireNamespaceOrFilename(ARRAY_LIST* pDependentFiles, int nIndex,
 	char* pszExt = strrchr(szNamespacename, '.');
 	if (strcmp(pszSourcefile, pszRequired) == 0) {
 		strcpy(szBuf, pszRequired);
-	}
-	else {
+	} else {
+		if (macro_hasNamespace(szNamespacename)) {
+			return 1;
+		}
 		if (pszExt) {
 			strcpy(szFilename, szNamespacename);
 			*pszExt++ = 0;
-		}
-		else {
-			sprintf(szFilename, "%s.pkc", pszRequired);
-		}
-		if (macro_hasNamespace(szNamespacename)) {
-			return 1;
+		} else {
+			snprintf(szFilename, sizeof(szFilename), "%s.pkc", pszRequired);
 		}
 		string_splitFilename(pszSourcefile, szPath, 0, 0);
 		string_concatPathAndFilename(szBuf, szPath, szFilename);

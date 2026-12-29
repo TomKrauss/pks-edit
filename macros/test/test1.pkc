@@ -472,7 +472,11 @@ static void Test-Maps() {
 	AssertEquals("mars", demoMap["world"]);
 	AssertEquals(42, demoMap["mars"]);
 	AssertEquals(5, size(demoMap));
-	AssertTrue(IndexOf(MapKeys(demoMap), "fritz") >= 0);
+	string[] array = MapKeys(demoMap);
+	string message = (string)MapKeys(demoMap) + " did not contain 'fritz'.";
+	AssertTrue(IndexOf(array, "fritz") >= 0, message);
+	string key = array[4];
+	println(key);
 
 	for (int i : 1..999) {
 		s = "key"+i;
