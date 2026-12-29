@@ -334,7 +334,10 @@ EXPORT void file_clearTempFiles(void)
  * Can be used to check, whether a given filename describes an absolute path.
  */
 EXPORT int file_isAbsolutePathName(const char* pszFilename) {
-	return strlen(pszFilename) > 2 && (pszFilename[1] == ':' || (pszFilename[0] == '\\' && pszFilename[1] == '\\'));
+	if (pszFilename[0] == '/') {
+		return 1;
+	}
+	return (pszFilename[1] == ':' || (pszFilename[0] == '\\' && pszFilename[1] == '\\')) && strlen(pszFilename) > 2;
 }
 
 /*

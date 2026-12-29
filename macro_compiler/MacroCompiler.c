@@ -219,6 +219,11 @@ int compiler_addCrossReference(COMPILER_CONFIGURATION* pConfig, const char* pEnt
 int compiler_compileCurrentDocument(COMPILER_FLAGS flags) {
 	FTABLE *		fp;
 	if ((fp = ft_getCurrentDocument()) != 0) {
+		if (ft_isFileModified(fp)) {
+			// TODO: I18N
+			error_displayAlertDialog("Please save file before compiling.");
+			return 0;
+		}
 		BOOL generateByteCode = (flags & cf_generateByteCode) != 0;
 		BOOL generateTagIndex = (flags & cf_generateTags) != 0;
 		COMPILER_CONFIGURATION config = {

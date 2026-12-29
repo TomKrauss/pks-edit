@@ -1384,10 +1384,9 @@ int xref_navigateSearchErrorList(LIST_OPERATION_FLAGS nNavigationType) {
 			fp->lpReadPointer = lp;
 		}
 		/* make file name relativ to list file */
-		if (navigationSpec.filename[0] == '/' || navigationSpec.filename[1] == ':') {
-			lstrcpy(fullname, navigationSpec.filename);
-		}
-		else {
+		if (file_isAbsolutePathName(navigationSpec.filename)) {
+			strmaxcpy(fullname, navigationSpec.filename, sizeof fullname);
+		} else {
 			string_splitFilename(fp->fname, fullname, NULL, 0);
 			string_concatPathAndFilename(fullname, fullname, navigationSpec.filename);
 		}
