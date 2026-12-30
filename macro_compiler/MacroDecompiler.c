@@ -242,7 +242,7 @@ void decompile_printValue(char* pszBuf, size_t nMaxChars, PKS_VALUE v) {
 			char szTemp2[200];
 			PKS_VALUE vNested = memory_getNestedObject(v, i);
 			decompile_printValue(szTemp, sizeof szTemp, vNested);
-			sprintf(szTemp2, "%d: %s", i, szTemp);
+			snprintf(szTemp2, sizeof szTemp2, "%d: %s", i, szTemp);
 			if (strlen(szTemp2) + strlen(pszBuf) >= nMaxChars) {
 				break;
 			}
@@ -262,7 +262,7 @@ void decompile_printValue(char* pszBuf, size_t nMaxChars, PKS_VALUE v) {
 			char szTemp2[200];
 			PKS_VALUE vNested = memory_getNestedObject(v, i);
 			decompile_printValue(szTemp, sizeof szTemp, vNested);
-			sprintf(szTemp2, "%s: %s", types_getPropertyName(v.pkv_type, i), szTemp);
+			snprintf(szTemp2, sizeof szTemp2, "%s: %s", types_getPropertyName(v.pkv_type, i), szTemp);
 			if (strlen(szTemp2) + strlen(pszBuf) >= nMaxChars) {
 				break;
 			}
@@ -453,11 +453,11 @@ static DECOMPILATION_STACK_ELEMENT* decompile_function(COM_1FUNC* sp, DECOMPILAT
 		char* pszFunction = ((COM_MAC*)sp)->name;
 		char szFunctionPrinted[256];
 		if (sp->typ == C_MACRO_REF) {
-			sprintf(szFunctionPrinted, "*%s", pszFunction);
+			snprintf(szFunctionPrinted, sizeof szFunctionPrinted, "*%s", pszFunction);
 			pszFunction = szFunctionPrinted;
 		}
 		else if (sp->typ == C_MACRO_REF_LOCAL) {
-			sprintf(szFunctionPrinted, "*%s", decompile_getLocalVarname(((COM_MAC*)sp)->heapIndex));
+			snprintf(szFunctionPrinted, sizeof szFunctionPrinted, "*%s", decompile_getLocalVarname(((COM_MAC*)sp)->heapIndex));
 			pszFunction = szFunctionPrinted;
 		}
 		stringbuf_appendString(pBuf, pszFunction);
@@ -588,11 +588,11 @@ static DECOMPILATION_STACK_ELEMENT* decompile_printTestExpression(COM_0FUNC* pFu
 	szBuf[0] = 0;
 	switch (nOperation) {
 	default:
-		sprintf(szBuf, "%s %s %s", pLeft, decompile_stringForTestOperator(nOperation), pRight);
+		snprintf(szBuf, sizeof szBuf, "%s %s %s", pLeft, decompile_stringForTestOperator(nOperation), pRight);
 		pStackCurrent = decompile_popStack(pStackCurrent, pStack);
 		break;
 	case CT_NOT:
-		sprintf(szBuf, "!%s", pRight);
+		snprintf(szBuf, sizeof szBuf, "!%s", pRight);
 		break;
 	}
 	pStackCurrent = decompile_popStack(pStackCurrent, pStack);
@@ -615,7 +615,7 @@ static DECOMPILATION_STACK_ELEMENT* decompile_printBinaryExpression(COM_BINOP *c
 	char* pszShift = "<<";
 	BOOL bNeedsBrackets = decompile_expressionNeedsBrackets(cp, pStackCurrent, pStack);
 	if (bNeedsBrackets) {
-		sprintf(szBrackets, "(%s)", pRight);
+		snprintf(szBrackets, sizeof szBuf, "(%s)", pRight);
 		pRight = szBrackets;
 	}
 	switch(cp->op) {
@@ -627,7 +627,7 @@ static DECOMPILATION_STACK_ELEMENT* decompile_printBinaryExpression(COM_BINOP *c
 	case BIN_XOR:
 	case BIN_AND:
 	case BIN_OR:
-		sprintf(szBuf,"%s %c %s",pLeft, cp->op, pRight);
+		snprintf(szBuf, sizeof szBuf, "%s %c %s",pLeft, cp->op, pRight);
 		pStackCurrent = decompile_popStack(pStackCurrent, pStack);
 		break;
 	case BIN_AT:
@@ -635,22 +635,22 @@ static DECOMPILATION_STACK_ELEMENT* decompile_printBinaryExpression(COM_BINOP *c
 		pStackCurrent = decompile_popStack(pStackCurrent, pStack);
 		break;
 	case BIN_RANGE:
-		sprintf(szBuf, "%s .. %s", pLeft, pRight);
+		snprintf(szBuf, sizeof szBuf, "%s .. %s", pLeft, pRight);
 		pStackCurrent = decompile_popStack(pStackCurrent, pStack);
 		break;
 	case BIN_POWER:
-		sprintf(szBuf, "%s ** %s", pLeft, pRight);
+		snprintf(szBuf, sizeof szBuf, "%s ** %s", pLeft, pRight);
 		pStackCurrent = decompile_popStack(pStackCurrent, pStack);
 		break;
 	case BIN_SHIFT_RIGHT:
 		pszShift = ">>";
 		// drop through
 	case BIN_SHIFT_LEFT:
-		sprintf(szBuf, "%s %s %s", pLeft, pszShift, pRight);
+		snprintf(szBuf, sizeof szBuf, "%s %s %s", pLeft, pszShift, pRight);
 		pStackCurrent = decompile_popStack(pStackCurrent, pStack);
 		break;
 	case BIN_CAST:
-		sprintf(szBuf,"(%s) %s", types_nameFor(cp->targetType), pRight);
+		snprintf(szBuf, sizeof szBuf, "(%s) %s", types_nameFor(cp->targetType), pRight);
 		break;
 	}
 	pStackCurrent = decompile_popStack(pStackCurrent, pStack);
