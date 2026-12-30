@@ -54,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PKSMacroC supports now constant number expressions, when defining enum values such as `((OTHER_ENUM + 12) << 8)`.
 - PKSMacroC supports now ternary operators (e.g. `a ? b : c`) in expressions.
 - PKSMacroC namespaces support the specification of a comment now.
+- PKSMacroC supports namespace initialization code now by using `static { my_code... ; _}`. This will allow to initialize
+  global variables of type struct etc...
 - PKSMacroC compiler treats now a wrong number of parameters passed to a function as an error rather than silently ignoring the wrong call.
 - PKSMacroC does now warn, when assigning an incompatible value to a struct member.
 - PKSMacroC supports now union types to express alternate type options for a value to be passed to a method etc...

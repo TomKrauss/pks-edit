@@ -1,7 +1,22 @@
 
 namespace test_float_array;
 
+typedef struct {
+	int ds_field1;
+	string ds_field2;
+} DEMO_STRUCT;
 
+static DEMO_STRUCT _demoVar = new DEMO_STRUCT();
+
+static {
+	_demoVar.ds_field1 = 42;
+	_demoVar.ds_field2 = "Hello";
+}
+
+void SampleGlobals() {
+	println(_demoVar.ds_field1);
+	println(_demoVar.ds_field2);
+}
 
 range TestFloatArray() {
 	int bigValue = 5000050000;

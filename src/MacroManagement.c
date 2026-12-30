@@ -822,15 +822,17 @@ static void command_copyMacroComment(char* pszDest, const char* pszSource, size_
 	char* pszEnd = pszDest + nMaxLen - 1;
 	char* pszLastNoSpace = NULL;
 
-	while (*pszSource == ' ') {
-		pszSource++;
-	}
-	while (*pszSource && pszDest < pszEnd) {
-		char c = *pszSource++;
-		if (c == '\n' || c == '\r') {
-			continue;
+	if (pszSource) {
+		while (*pszSource == ' ') {
+			pszSource++;
 		}
-		*pszDest++ = c;
+		while (*pszSource && pszDest < pszEnd) {
+			char c = *pszSource++;
+			if (c == '\n' || c == '\r') {
+				continue;
+			}
+			*pszDest++ = c;
+		}
 	}
 	*pszDest = 0;
 }

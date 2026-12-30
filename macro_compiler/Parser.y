@@ -103,6 +103,7 @@ static 		char *lstartid  = "%ls%",
 extern 			int	_bInNativeDefinition;
 extern 			int	_bDefiningConst;
 extern 			int	_bInHeader;
+extern 			int	_bInHeaderDeclaration;
 extern			int yylineno;
 extern STRING_BUF*    _yyCurrentComment;
 extern void		yyerror(const char* s, ...);
@@ -188,6 +189,7 @@ static void parser_nativeMethodAddParam(PKS_VALUE_TYPE type, char* pszParamName,
 
 static void parser_switchToBuffer(int aLevel) {
 	_bInHeader = aLevel < 0;
+	_bInHeaderDeclaration = _bInHeader;
 	aLevel++;
 	if (aLevel >= DIM(_buffers)) {
 		yyerror("Nesting level of pushbacks exceeded. (maybe to many nested loops)");
@@ -536,6 +538,7 @@ global_declarations:
 			| global_declarations constants ';'
 			| global_declarations global_var ';' 
 			| global_declarations T_TYPEDEF typedef ';'
+			| global_declarations T_STATIC { _bInHeaderDeclaration = FALSE; } block { _bInHeaderDeclaration = TRUE; } 
 
 typedef:	enum_definition
 			| struct_definition

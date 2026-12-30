@@ -58,6 +58,7 @@ typedef struct yyerrstruct {
 static YYERRSTRUCT	yyerr;
 int				_bDefiningConst;
 int				_bInHeader;
+int				_bInHeaderDeclaration;
 int				_bInNativeDefinition;
 
 typedef void EDFUNCDEF;
@@ -598,7 +599,7 @@ retIdent:			yystralloc(&yylval, yytext);
 				}
 	
 				if (t == S_VARIABLE || t == S_LOCAL_VARIABLE) {
-					if (_bInHeader) {
+					if (_bInHeaderDeclaration) {
 						goto retIdent;
 					}
 					yylval.ident.stringIsAlloced = 0;
