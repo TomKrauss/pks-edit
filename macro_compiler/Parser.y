@@ -418,7 +418,6 @@ static void parser_finalizeMacroDefinition(YYSTYPE *pYyval) {
 	bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lreturnid,0);
 	bytecode_destroyAutoLabelNamePrefix(lreturnid,0);
 	if (_compilerConfiguration->cb_insertNewMacro) {
-		macro_validateMacroName(pszMacroName, -1, 1);
 		parser_processMethodAnnotations(pszMacroName);
 		YY_EMIT(C_STOP, (GENERIC_DATA){1});
 		_compilerConfiguration->cb_showStatus("Defining macro %.200s",pszMacroName);

@@ -331,7 +331,8 @@ void bytecode_defineVariable(BYTECODE_BUFFER* pBuffer, const char *name, int nBy
 	ap->value = nArraySizeOrParamIndex;
 	ap->heapIndex = nHeapIndex;
 	p1 = ap->name;
-	while(*name) {
+	const char* pend = pBuffer->bb_end - 1;
+	while(*name && p1 < pend) {
 		*p1++ = *name++;
 	}
 	*p1++ = 0;

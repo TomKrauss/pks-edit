@@ -519,7 +519,8 @@ void macro_destroy() {
 /*------------------------------------------------------------
  * macro_insertNewMacro()
  * Insert a macro with a given name, comment and byte codes. If the named
- * macro already exists, it is deleted.
+ * macro already exists, it is replaced and the old macro index is preserved
+ * as that is used internally by the actions.
  */
 int macro_insertNewMacro(MACRO_PARAM *mpParam)
 {	MACRO  *mp;
@@ -531,15 +532,21 @@ int macro_insertNewMacro(MACRO_PARAM *mpParam)
 	if ((i = macro_getInternalIndexByName(mpParam->mp_name)) >= 0) {
 		mp = arraylist_get(_macroTable, i);
 		macro_destroyMacro(mp);
-		arraylist_removeAt(_macroTable, i);
 	}
 
 	if ((mp = macro_createWithParams(mpParam)) == 0) {
+		if (i >= 0) {
+			arraylist_removeAt(_macroTable, i);
+		}
 		return -1;
 	}
-
-	arraylist_add(_macroTable, mp);
-	i = (int)arraylist_size(_macroTable)-1;
+	if (i >= 0) {
+		// replace using same macro index.
+		arraylist_set(_macroTable, i, mp);
+	} else {
+		arraylist_add(_macroTable, mp);
+		i = (int)arraylist_size(_macroTable) - 1;
+	}
 	_macrosWereChanged = 1;
 	return i;
 }
