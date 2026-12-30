@@ -1,0 +1,136 @@
+/*
+ * test_compiler_decompiler_overflows.pkc
+ *
+ * This file contains code, which exists to check, whether it is possible to cause an overflow
+ * in the PKSMacroC compiler and decompilation code. Compile and try to decompile to see, whether
+ * you can produce a crash.
+ *
+ * author: Tom
+ * created: 2026
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ */
+
+
+namespace test_compiler_decompiler_overflows;
+
+typedef struct {
+	int long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_fieldName;
+	string s1;
+} LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_STRUCT;
+
+static int _localVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongName;
+
+!
+
+/*
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ * This is a huge comment with a lot of text in it.
+ */
+void veryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodName() {
+	LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_STRUCT v1;
+	int longlonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableName;
+
+	_localVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongName = 1;
+	v1 = new LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_STRUCT();
+	v1.long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_fieldName = 637428642;
+	v1.s1 = "long long long text long long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long textlong long long text";
+	longlonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableName = 123718371932;
+	println(longlonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableName);
+}
+
+

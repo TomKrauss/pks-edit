@@ -500,11 +500,7 @@ file_structure: {
 			macro_definitions
 
 header_delimiter:
-			| '!' header_delimiter {
-				if (_yyCurrentComment) {
-					stringbuf_reset(_yyCurrentComment);
-				}
-			}
+			| '!' header_delimiter 
 
 macro_definitions: 
 			| macro_definitions annotations macro_definition

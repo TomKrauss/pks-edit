@@ -875,7 +875,7 @@ static int quotedchar(int c) {
 /* unquotealloc()				*/
 /*---------------------------------*/
 static char *unquotealloc(char *name, int len)
-{	char qbuf[512],*d,*dend,*send;
+{	char qbuf[2048],*d,*dend,*send;
 	int  cnt,i;
 
 	for (d = qbuf, dend= &qbuf[sizeof qbuf-2], send = &name[len]; 	

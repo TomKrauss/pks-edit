@@ -76,7 +76,7 @@ static void decompile_print(STRING_BUF* pBuf, const char* fmt, ...) {
 	char szBuffer[1024];
 	va_list ap;
 	va_start(ap, fmt);
-	vsprintf(szBuffer, fmt, ap);
+	vsnprintf(szBuffer, sizeof(szBuffer), fmt, ap);
 	va_end(ap);
 	stringbuf_appendString(pBuf, szBuffer);
 }
@@ -103,7 +103,7 @@ static char *decompile_stringForTestOperator(unsigned char op)
 	}
 }
 
-static void decompile_printArrayAccess(char* pBuf, DECOMPILATION_STACK_ELEMENT* pStackCurrent, int nIndex1, int nIndex2) {
+static void decompile_printArrayAccess(char* pBuf, size_t maxSize, DECOMPILATION_STACK_ELEMENT* pStackCurrent, int nIndex1, int nIndex2) {
 	const char* pszProp = 0;
 	if ((pStackCurrent[nIndex1].dse_instruction)->typ == C_PUSH_LOCAL_VARIABLE && (pStackCurrent[nIndex2].dse_instruction)->typ == C_PUSH_SMALL_INT_LITERAL) {
 		PKS_VALUE_TYPE t = _propertyDescriptors[((COM_CHAR1*)pStackCurrent[nIndex1].dse_instruction)->val].tpd_type;
@@ -112,10 +112,10 @@ static void decompile_printArrayAccess(char* pBuf, DECOMPILATION_STACK_ELEMENT* 
 		}
 	}
 	if (pszProp) {
-		sprintf(pBuf, "%s.%s", pStackCurrent[nIndex1].dse_printed, pszProp);
+		snprintf(pBuf, maxSize, "%s.%s", pStackCurrent[nIndex1].dse_printed, pszProp);
 	}
 	else {
-		sprintf(pBuf, "%s[%s]", pStackCurrent[nIndex1].dse_printed, pStackCurrent[nIndex2].dse_printed);
+		snprintf(pBuf, maxSize, "%s[%s]", pStackCurrent[nIndex1].dse_printed, pStackCurrent[nIndex2].dse_printed);
 	}
 }
 
@@ -313,7 +313,7 @@ static char* decompile_skip(char* szBuf) {
 static int decompile_printParameter(STRING_BUF* pBuf, unsigned char *sp, PARAMETER_TYPE_DESCRIPTOR partyp) {
 	unsigned char typ;
 	long long val;
-	char szTemp[128];
+	char szTemp[1024];
 
 	typ = ((COM_CHAR1 *)sp)->typ;
 	switch(typ) {
@@ -347,8 +347,9 @@ static int decompile_printParameter(STRING_BUF* pBuf, unsigned char *sp, PARAMET
 			stringbuf_appendString(pBuf, "null");
 			return 1;
 		case C_PUSH_NEW_INSTANCE:
-			sprintf(szTemp, "new %s()", types_nameFor(((COM_INT1*)sp)->c_valueType));
-			stringbuf_appendString(pBuf, szTemp);
+			stringbuf_appendString(pBuf, "new ");
+			stringbuf_appendString(pBuf, types_nameFor(((COM_INT1*)sp)->c_valueType));
+			stringbuf_appendString(pBuf, "()");
 			return 1;
 		case C_PUSH_INTEGER_LITERAL:
 			val = ((COM_INT1 *)sp)->val;
@@ -630,7 +631,7 @@ static DECOMPILATION_STACK_ELEMENT* decompile_printBinaryExpression(COM_BINOP *c
 		pStackCurrent = decompile_popStack(pStackCurrent, pStack);
 		break;
 	case BIN_AT:
-		decompile_printArrayAccess(szBuf, pStackCurrent, -2, -1);
+		decompile_printArrayAccess(szBuf, sizeof szBuf, pStackCurrent, -2, -1);
 		pStackCurrent = decompile_popStack(pStackCurrent, pStack);
 		break;
 	case BIN_RANGE:
@@ -1195,9 +1196,9 @@ static void decompile_macroCode(STRING_BUF* pBuf, DECOMPILE_OPTIONS *pOptions)
 			decompile_print(pBuf, ";\n");
 		}
 		else if (opCode == C_ASSIGN_SLOT) {
-			char szBuf[128];
+			char szBuf[512];
 			decompile_indent(pBuf, nIndent);
-			decompile_printArrayAccess(szBuf, pStackCurrent, -3, -2);
+			decompile_printArrayAccess(szBuf, sizeof szBuf, pStackCurrent, -3, -2);
 			decompile_print(pBuf, szBuf);
 			decompile_print(pBuf, " = ");
 			pStackCurrent = decompile_flushStack(pBuf, pStackCurrent, pStack);
