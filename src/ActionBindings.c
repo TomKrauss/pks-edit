@@ -732,6 +732,7 @@ MENU_ITEM_DEFINITION* bindings_getContextMenuFor(const char* pszActionContext) {
 	if (!pszActionContext) {
 		pszActionContext = DEFAULT_ACTION_CONTEXT;
 	}
+	EdTRACE(log_message(DEBUG_INFO, "Getting menu definitions for action context %s.", pszActionContext));
 	return bindings_getSubmenuFrom(pszActionContext, pBinding);
 }
 

@@ -1334,6 +1334,9 @@ static void tabcontrol_openContextMenu(HWND hwnd, int x, int y) {
 	ScreenToClient(hwnd, &pt);
 	TAB_CONTROL* pControl = (TAB_CONTROL*)GetWindowLongPtr(hwnd, GWLP_TAB_CONTROL);
 	int i;
+	if (pt.y > pControl->tc_stripHeight) {
+		return;
+	}
 	TAB_PAGE* pPage = tabcontrol_getPageFor(pControl, pt.x, &i);
 	if (pPage) {
 		WINFO* wp = ww_getWinfoForHwnd(pPage->tp_hwnd);

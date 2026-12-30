@@ -69,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with a new PKS Edit version you will see an error popping up `A corrupted macro file was detected.`.
 
 ### Fixed
+- When opening a context menu on an editor page, sometimes the context menu of the tab strip was displayed. This is fixed.
 - A crash was fixed, which occurred when opening a compiler error with message containing a `%` character such as
   `Label %if% is missing`. The `%` character is used in the compiler error message to indicate a variable name 
   and was not correctly escaped.
