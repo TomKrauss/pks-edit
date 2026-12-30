@@ -330,7 +330,7 @@ void ft_saveWindowStates(void ) {
 /*---------------------------------*/
 int ft_restorePreviouslyOpenedWindows(void) {
 
-	if (GetConfiguration()->options & O_AUTO_OPEN_HISTORY) {
+	if (GetConfiguration()->options & O_AUTO_OPEN_FILE_FROM_HISTORY) {
 		return hist_readSession(HISTORY_FILE_NAME);
 	}
 	return 0;
@@ -869,11 +869,11 @@ static int ft_openMultipleFiles(const char* pszMultiFiles, int codepage) {
 long long EdEditFile(OPEN_WINDOW_FLAGS editflags, char *filename) {
 	int		nEntry;
 
-	if ((editflags & OPEN_DIRGIVEN) && filename) {
+	if ((editflags & OPEN_IN_DIRECTORY) && filename) {
 		string_splitFilename(filename,_txtfninfo.path,_txtfninfo.search, sizeof _txtfninfo.search);
 		filename = 0;
 	}
-	if (editflags & OPEN_HISTORY) {
+	if (editflags & OPEN_FILE_FROM_HISTORY) {
 		nEntry = (editflags & 0xF000) >> 12;
 		if ((filename = hist_getString(OPEN_FILES, nEntry)) == 0) {
 			return 0;
@@ -893,7 +893,7 @@ long long EdEditFile(OPEN_WINDOW_FLAGS editflags, char *filename) {
 			return 0;
 		}
 		filename = _fseltarget;
-	} else if ((editflags & OPEN_FILE_NO_FILE_SELECTION) == 0) {
+	} else if ((editflags & OPEN_WITHOUT_FILE_SELECTION) == 0) {
 		FILE_SELECT_PARAMS fsp = {
 			.fsp_saveAs = FALSE,
 			.fsp_codepage = -1,
@@ -1181,7 +1181,7 @@ void EditDroppedFiles(HDROP hDrop)
 		nFileLength  = DragQueryFile( hDrop , i , NULL, 0 );
 		pszFileName = malloc((size_t)nFileLength + 1);
 		DragQueryFile( hDrop , i, pszFileName, nFileLength + 1 );
-		long long nSuccess = EdEditFile(OPEN_FILE_NO_FILE_SELECTION, pszFileName);
+		long long nSuccess = EdEditFile(OPEN_WITHOUT_FILE_SELECTION, pszFileName);
 		free(pszFileName);
 		if (!nSuccess) {
 			break;

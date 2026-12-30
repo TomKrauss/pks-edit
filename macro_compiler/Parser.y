@@ -774,11 +774,18 @@ type_name_optional: type_name {
 argument_declaration: type_name_optional variable_identifier optional_default_arg_value {
 				if (_bInNativeDefinition) {
 					parser_nativeMethodAddParam($1.ident.type, $2.ident.s, $1.ident.isOptional);
+					if (typesAreAssignmentIncompatible($1.ident.type, $3.ident.type)) {
+						yywarning("Incompatible default value of type %s for argument of type %s", types_nameFor($3.ident.type), types_nameFor($1.ident.type));
+					}
 				} else {
 					sym_createSymbol(_currentIdentifierContext, $2.ident.s, S_METHOD_ARGUMENT, $1.ident.type, (GENERIC_DATA) {_nparam}, _localVariableIndex);
 					bytecode_defineVariable(_currentBytecodeBuffer, $2.ident.s,C_DEFINE_PARAMETER, $1.ident.type,_nparam, _localVariableIndex++);
 				}
 				freeident(&$2.ident);
+				BOOL bString = ($3.payload.v.type == PKS_VT_STRING);
+				if (bString) {
+					freeitem(&$3.payload.v.data.string);
+				}
 				_nparam++;
 			} | T_ELLIPSIS { 
 				if (_bInNativeDefinition) {
@@ -786,9 +793,16 @@ argument_declaration: type_name_optional variable_identifier optional_default_ar
 				}
 			}
 
-optional_default_arg_value:
+optional_default_arg_value: {
+				$$.payload.v.type = PKS_VT_AUTO;
+				$$.ident.stringIsAlloced = 0;
+				$$.ident.type = PKS_VT_AUTO;
+			}
 			|
-			T_ASSIGN constant_literal 
+			T_ASSIGN constant_literal {
+				$$.payload = $2.payload;
+				$$.ident = $2.ident;
+			}
 
 annotations:
 			| annotation annotations

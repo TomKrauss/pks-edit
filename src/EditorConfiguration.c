@@ -170,7 +170,7 @@ static JSON_MAPPING_RULE _copRules[] = {
 static JSON_MAPPING_RULE _editConfigurationRules[] = {
 	{	RT_FLAG, "autosave-to-temp", offsetof(EDITOR_CONFIGURATION, options), O_AUTOSAVE_TO_TEMP},
 	{	RT_FLAG, "autosave-on-exit", offsetof(EDITOR_CONFIGURATION, options), O_AUTOSAVE_FILES_ON_EXIT},
-	{	RT_FLAG, "preserve-history", offsetof(EDITOR_CONFIGURATION, options), O_AUTO_OPEN_HISTORY},
+	{	RT_FLAG, "preserve-history", offsetof(EDITOR_CONFIGURATION, options), O_AUTO_OPEN_FILE_FROM_HISTORY},
 	{	RT_FLAG, "create-back-in-temp-path", offsetof(EDITOR_CONFIGURATION, options), O_CREATE_BACKUP_IN_TEMP_PATH},
 	{	RT_FLAG, "cleanup-autosave-files", offsetof(EDITOR_CONFIGURATION, options), O_DELETE_AUTOSAVE_FILES},
 	{	RT_FLAG, "flash-on-error", offsetof(EDITOR_CONFIGURATION, options), O_ERROR_FLASH_WINDOW},
@@ -288,7 +288,7 @@ int config_read(const char* pszfilename) {
  * The default configuration.
  */
 static EDITOR_CONFIGURATION _configuration = {
-	.options = (O_UNDOENABLED | O_AUTOSAVE_TO_TEMP | O_ERROR_TONE | O_HIDE_BLOCK_ON_CARET_MOVE | O_AUTO_OPEN_HISTORY | O_DELETE_AUTOSAVE_FILES),
+	.options = (O_UNDOENABLED | O_AUTOSAVE_TO_TEMP | O_ERROR_TONE | O_HIDE_BLOCK_ON_CARET_MOVE | O_AUTO_OPEN_FILE_FROM_HISTORY | O_DELETE_AUTOSAVE_FILES),
 	.layoutoptions = (OL_OPTIONBAR | OL_SHOWSTATUS | OL_TOOLBAR | OL_COMPACT_TABS),
 	.iconSize = ICS_SMALL,
 	.nundo = 100,
@@ -310,7 +310,7 @@ static DIALOG_ITEM_DESCRIPTOR _dAutoSave[] = {
 	{IDD_INT1,		sizeof _configuration.autosaveSeconds,		&_configuration.autosaveSeconds},
 	{IDD_OPT1,		O_DELETE_AUTOSAVE_FILES,				&_configuration.options},
 	{IDD_STRING1,	sizeof _configuration.pksEditTempPath,	_configuration.pksEditTempPath},
-	{IDD_OPT3,		O_AUTO_OPEN_HISTORY,					&_configuration.options},
+	{IDD_OPT3,		O_AUTO_OPEN_FILE_FROM_HISTORY,					&_configuration.options},
 	{IDD_OPT4,		O_SAVE_MACROS_ON_EXIT,					&_configuration.options},
 	{IDD_OPT5,		O_CREATE_BACKUP_IN_TEMP_PATH,			&_configuration.options},
 	{IDD_OPT6,		O_SAVE_CLIPBOARDS_ON_EXIT,				&_configuration.options},

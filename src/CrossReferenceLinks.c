@@ -1551,7 +1551,7 @@ static int xref_determineNavigationInfo(WINFO* wp, NAVIGATION_INFO_PARSE_RESULT*
  * Execute the given command line with shell execute. Display an error of failure and
  * return 0 in that case.
  */
-int xref_shellExecute(char* pszCommand) {
+long long xref_shellExecute(char* pszCommand) {
 	HINSTANCE hInstance = ShellExecute(hwndMain, "open", pszCommand, "", ".", SW_SHOWNORMAL);
 	if ((intptr_t)hInstance < 0 || (intptr_t)hInstance > 32) {
 		return 1;
@@ -1619,7 +1619,7 @@ int EdFindFileCursor(WINFO* wp)
 		return 1;
 	}
 	if (xref_isUrl(_fseltarget)) {
-		return xref_shellExecute(_fseltarget);
+		return xref_shellExecute(_fseltarget) != 0;
 	}
 	return 0;
 }
@@ -1627,16 +1627,14 @@ int EdFindFileCursor(WINFO* wp)
 /*
  * Opens the Windows Explorer in the current directory (the directory in which the edited file is located).
  */
-long long EdOpenExplorerInCurrentDirectory() {
+long long EdOpenExplorerInCurrentDirectory(WINFO* wp) {
 	char dirname[MAX_PATH];
-	FTABLE* fp = ft_getCurrentDocument();
-
-	if (fp == 0) {
+	if (wp == 0) {
 		return 0;
 	}
+	FTABLE* fp = FTPOI(wp);
 	string_splitFilename(fp->fname, dirname, NULL, 0);
-	xref_shellExecute(dirname);
-	return 1;
+	return xref_shellExecute(dirname);
 }
 
 /*---------------------------------*/

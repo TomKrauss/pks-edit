@@ -434,6 +434,11 @@ BOOL dlg_initFromParameters(HWND hDlg, DIALOG_ITEM_DESCRIPTOR *dp, int nParams)
 			continue;
 		}
 		switch(item) {
+			case IDD_SET_WINDOW_TEXT:
+				if (ip) {
+					SetWindowText(hDlg, (const char*)ip);
+				}
+				break;
 			case IDD_POSITIONTCURS:
 				moved = win_positionWindowRelativeToCaret(hDlg);
 				break;

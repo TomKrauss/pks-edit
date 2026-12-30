@@ -690,14 +690,14 @@ static long long cdecl interpreter_callFfi(NATIVE_FUNCTION* pFunc, intptr_t* pSt
 		pd1 = function_getParameterTypeDescriptor(pFunc, 1);
 	}
 	if (nParams == 1) {
-		if (pd1.pt_type == PARAM_TYPE_STRING) {
-			return (*pFunc->nf_execute)(((void**)pStack)[0]);
+		if (pd1.pt_type == PARAM_TYPE_STRING || pd1.pt_type == PARAM_TYPE_EDITOR_WINDOW) {
+			return (*pFunc->nf_execute)((void*)pStack[0]);
 		}
 	} else if (nParams == 2) {
 		PARAMETER_TYPE_DESCRIPTOR pd2 = function_getParameterTypeDescriptor(pFunc, 2);
-		if (pd1.pt_type == PARAM_TYPE_STRING) {
+		if (pd1.pt_type == PARAM_TYPE_STRING || pd1.pt_type == PARAM_TYPE_EDITOR_WINDOW) {
 			if (pd2.pt_type == PARAM_TYPE_STRING) {
-				return (*pFunc->nf_execute)((void*)pStack[0], (void*)pStack[1]);
+				return (*pFunc->nf_execute)((void*)pStack[0], (char*)pStack[1]);
 			}
 			return (*pFunc->nf_execute)((void*)pStack[0], (long)pStack[1]);
 		}
@@ -869,11 +869,6 @@ static intptr_t interpreter_doMacroFunctions(EXECUTION_CONTEXT* pContext, COM_1F
 	}
 
 	if (bNativeCall && !_currentFormInstruction) {
-		fup = interpreter_getFunctionByIndex(funcnum);
-		if (fup == NULL) {
-			interpreter_raiseError("Function not found: %d", funcnum);
-			return 0;
-		}
 		int i;
 		if (nParametersPassed > DIM(tempStack)) {
 			nParametersPassed = DIM(tempStack);
@@ -881,30 +876,28 @@ static intptr_t interpreter_doMacroFunctions(EXECUTION_CONTEXT* pContext, COM_1F
 		for (i = 0; i < nParametersPassed; i++) {
 			tempStack[i] = interpreter_popStackValue(pContext);
 		}
+		// param 0 == Return value
 		int idxParam = 1;
-		if (nParametersPassed == 0) {
-			if (function_getParameterTypeDescriptor(fup, idxParam).pt_type == PARAM_TYPE_EDITOR_WINDOW) {
-				WINFO* wp = interpreter_getCurrentEditorWindow();
-				if (wp == 0) {
-					interpreter_raiseError("Null editor handle passed to MacroC function");
-				}
-				*functionParameters++ = (intptr_t)wp;
-			}
+		int nParamsRequired = function_getParameterCount(fup);
+		if (nParamsRequired > DIM(nativeStack)) {
+			nParamsRequired = DIM(nativeStack);
 		}
-		for (i = 0; i < nParametersPassed; i++) {
-			PKS_VALUE v = tempStack[nParametersPassed-i-1];
+		int nPassedParamIdx = 0;
+		for (i = 0; i < nParamsRequired; i++) {
+			int offset = nParametersPassed - nPassedParamIdx - 1;
+			PKS_VALUE v = offset < 0 ? (PKS_VALUE){.pkv_type = PKS_VT_NIL} : tempStack[offset];
 			PARAMETER_TYPE_DESCRIPTOR pdt = function_getParameterTypeDescriptor(fup, idxParam++);
-			if (pdt.pt_type == PARAM_TYPE_STRING) {
+			if (offset >= 0 && pdt.pt_type == PARAM_TYPE_STRING) {
 				v = interpreter_coerce(pContext, v, PKS_VT_STRING);
-			}
+			} 
 			if (pdt.pt_type == PARAM_TYPE_EDITOR_WINDOW) {
 				WINFO* wp;
 				if (v.pkv_type == PKS_VT_EDITOR_HANDLE) {
 					wp = memory_handleForValue(v);
+					nPassedParamIdx++;
 				} else {
 					// assume, that no editor handle param had been passed - use the default editor.
 					wp = interpreter_getCurrentEditorWindow();
-					i--;
 				}
 				if (wp == 0) {
 					interpreter_raiseError("Null editor handle passed to MacroC function");
@@ -912,17 +905,14 @@ static intptr_t interpreter_doMacroFunctions(EXECUTION_CONTEXT* pContext, COM_1F
 				*functionParameters++ = (intptr_t)wp;
 			} else if (v.pkv_type == PKS_VT_STRING) {
 				*functionParameters++ = (intptr_t)memory_accessString(v);
+				nPassedParamIdx++;
 			} else {
 				*functionParameters++ = v.pkv_data.intValue;
+				nPassedParamIdx++;
 			}
 		}
 	}
 	if (bNativeCall) {
-		fup = interpreter_getFunctionByIndex(funcnum);
-		if (fup == NULL) {
-			interpreter_raiseError("Function not found: %d", funcnum);
-			return 0;
-		}
 		char* sp = (char*)pInstructionPointer;
 		char* sp2 = sp + interpreter_getParameterSize(typ, sp + 1);
 		if (*sp2 == C_FORM_START) {

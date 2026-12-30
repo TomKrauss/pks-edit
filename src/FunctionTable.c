@@ -58,6 +58,7 @@ EdReplace(long ), EdFindAgain(long ), EdReplaceAgain(long ), EdCharControlInsert
 EdGotoLine(long ), EdMarkSet(long ), EdMarkGoto(long ),
 EdLinesJoin(long ), EdOptionSet(long ),
 EdExitAndSave(long ), EdExit(long ), 
+xref_shellExecute(),
 EdCommandExecute(long ), EdExecute(long ),
 EdShiftBetweenBrackets(long ), EdSort(long ), EdLinesShift(long ), EdInfoFiles(long ),
 EdShowMatch(long ), dlg_configureEditorModes(long ),
@@ -70,7 +71,8 @@ EdAlert(long ), error_displayAlertBoxWithOptions(long ), EdPromptAssign(long ), 
 macro_getTextForRange(), edit_hideSelectedLines(long ), edit_makeHiddenLineVisible(long ), macroc_substituteStringWith(long ),
 edit_expandAbbreviation(long ), EdConfigureIcons(long ), EdHelpContext(long ), EdListBindings(long ),
 EdCompileMacros(long ), EdDocTypes(long ), EdIsDefined(long ), ft_cloneWindow(BOOL bLink),
-EdShowClipboard(long ), EdSaveAllFiles(), EdSetExtendSelectionMode(long ), macroc_findOnInternet(), 
+EdShowClipboard(long ), EdSaveAllFiles(), EdSetExtendSelectionMode(long ), macroc_findOnInternet(),
+macroc_getSelectedIdentifier(),
 macroc_print(const char*), macroc_println(const char*), macroc_clearConsole(),
 interpreter_typeOf(), interpreter_foreach(), interpreter_size(), interpreter_createArray(), interpreter_createMap(), interpreter_registerType(), macroc_toupper(), macroc_fileOpen(), macroc_fileClose(), macroc_fileReadLine(), macroc_fileWriteLine(), macroc_indexOf(), macroc_stringTokenize(), macroc_tolower(), macro_getFunctionNamesMatching(), macroc_fileTest(), macroc_jsonEncode(),
 macroc_jsonDecode(), macroc_editorHasSelection(), macroc_editorGetConfiguration(),
@@ -91,7 +93,7 @@ static const char* ww_getFilename(WINFO* wp) {
     return fp->fname;
 }
 
-static WINFO* ww_openFile(const char* pszFilename, int nOptions) {
+static WINFO* ww_openFile(const char* pszFilename) {
     FTABLE* fp = ft_openFileWithoutFileselector(pszFilename, 0, &(FT_OPEN_OPTIONS) {.fo_isNewFile = 0});
     if (!fp) {
         return 0;
@@ -224,7 +226,7 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*74*/  evaluator_evaluateCurrentSelection, -1, EW_NEEDSCURRF | EW_FINDCURS | EW_CUSTOM_ENABLEMENT,                      "EvaluateSelection",          func_supportsEvaluate,  "iW"                                        },
 {/*75*/  dlg_configureEditorModes, -1, EW_NEEDSCURRF,                                              "SetEditorSettings",                NULL, "ibFORM_siiiieSHOW_"                            },
 {/*76*/  mainframe_toggleFullScreen, -1, 0,                                                            "ToggleFullScreen",           NULL,  "i"                                           },
-{/*77*/  macroc_findOnInternet, -1, EW_NEEDSCURRF | EW_FINDCURS,                                        "FindOnInternet",             NULL,  "P"                                  },
+{/*77*/  macroc_findOnInternet, -1, EW_NEEDSCURRF | EW_FINDCURS,                                        "FindOnInternet",             NULL,  "iWs"                                  },
 {/*78*/  (long long (*)())EdOptionToggle, -1, EW_NEEDSCURRF|EW_CUSTOM_ENABLEMENT,   "ToggleEditorOption",             func_supportsEditorMode,  "iWeWM_"                                      },
 {/*79*/  EdGetMultiplier, -1, 0,                                                                       "GetMultiplier",              NULL,  "i"                                     },
 {/*80*/  xref_openCrossReferenceList, -1, EW_HASFORM | EW_CUSTOM_ENABLEMENT,        "FindTag",                    func_supportsCrossReferences,  "iWibFORM_s"                                    },
@@ -249,7 +251,7 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*99*/EdMousePositionUngrabbed, -1, EW_NEEDSCURRF,                                                "MousePosition",              NULL,  "iWi"                                          },
 {/*100*/EdAlert, -1, 0,                                                                                "Alert",                      NULL,  "is"                                          },
 {/*101*/error_displayAlertBoxWithOptions, -1, 0,                                                       "MessageBox",                 NULL,  "ieMB_s"                                        },
-{/*102*/EdPromptAssign, -1, 0,                                                                         "PromptAssign",               NULL,  "sss"                                         },
+{/*102*/EdPromptAssign, -1, 0,                                                                         "PromptAssign",               NULL,  "ssss"                                         },
 {/*103*/ interpreter_sprintf, -1, 0,                                                                   "sprintf",                    NULL,  "P"                                         },
 {/*104*/macro_getTextForRange, -1, 0,                                                                  "EditorGetTextForRange",      NULL,  "P"                          },
 {/*105*/edit_hideSelectedLines, -1, EW_MODIFY | EW_NEEDSCURRF | EW_UNDOFLSH,                            "HideLines",                 NULL, "iW"                                           },
@@ -303,7 +305,7 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*153*/(long long (*)())ww_selectWindow, -1, EW_NEEDSCURRF, "EditorSetCurrent", NULL, "iW" },
 {/*154*/(long long (*)())edit_getAllEditors, -1, 0, "EditorGetAll", NULL, "P" },
 {/*155*/(long long (*)())ww_getFilename, -1, EW_NEEDSCURRF, "EditorGetFilename", NULL, "sW" },
-{/*156*/(long long (*)())ww_openFile, -1, 0, "EditorOpenFile", NULL, "Wsi" },
+{/*156*/(long long (*)())ww_openFile, -1, 0, "EditorOpenFile", NULL, "Ws" },
 {/*157*/macroc_pathCreateFromSegments, -1, 0, "PathCreateFromSegments", NULL, "P"},
 {/*158*/(long long (*)())function_registerNativeFunction, -1, 0, "RegisterNative", NULL, "issssss" },
 {/*159*/(long long (*)())edit_getSelectedLineRange, -1, 0, "EditorSelectedLineRange", NULL, "P" },
@@ -321,7 +323,7 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*171*/(long long (*)())theme_reloadThemes, -1, 0, "ReloadThemes", NULL, "i" },
 {/*172*/(long long (*)())edit_setCaret, -1, 0, "EditorSetCaret", NULL, "iWii" },
 {/*173*/(long long (*)())edit_getCaretPosition, -1, 0, "EditorGetCaretPosition", NULL, "P" },
-{/*174*/  EdOpenExplorerInCurrentDirectory, -1, EW_NEEDSCURRF, "EdOpenExplorerInCurrentDirectory", NULL,  "i" },
+{/*174*/  EdOpenExplorerInCurrentDirectory, -1, EW_NEEDSCURRF, "OpenExplorerInCurrentDirectory", NULL,  "iW" },
 {/*175*/macroc_join, -1, 0, "join", NULL, "P" },
 {/*176*/macroc_fold, -1, 0, "fold", NULL, "P" },
 {/*177*/macroc_showInfoMessage, -1, 0, "ShowInfoMessage", NULL, "P" },
@@ -329,6 +331,8 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*179*/macroc_jsonDecode, -1, 0, "JsonDecode", NULL, "P" },
 {/*180*/macroc_editorGetConfiguration, -1, 0, "EditorGetConfiguration", NULL, "P" },
 {/*181*/macroc_editorHasSelection, -1, 0, "EditorHasSelection", NULL, "BW" },
+{/*182*/  macroc_getSelectedIdentifier, -1, EW_NEEDSCURRF | EW_FINDCURS, "EditorGetIdentifierNearCaret",  NULL,  "P" },
+{/*183*/  xref_shellExecute, -1, 0, "ShellExecute",  NULL,  "is" },
 0
 };
 
@@ -380,13 +384,13 @@ void function_destroy() {
 
 COMMAND _commandTable[] = {
 0, C_1FUNC, 58 /* EdEditFile */, 							1, 0 , "open-file",
-1, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_FILE_NO_FILE_SELECTION, "open-new-file",
-2, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_DIRGIVEN, "open-file-dir-given",
-3, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_FILE_NO_FILE_SELECTION|OPEN_NEW_WITH_FILE_SELECTION, "open-new-file-named",
-4, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_FILE_NO_FILE_SELECTION|OPEN_HISTORY|0x0000, "open-history",
-5, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_FILE_NO_FILE_SELECTION|OPEN_HISTORY|0x1000, "open-history1",
-6, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_FILE_NO_FILE_SELECTION|OPEN_HISTORY|0x2000, "open-history2",
-7, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_FILE_NO_FILE_SELECTION|OPEN_HISTORY|0x3000, "open-history3",
+1, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_WITHOUT_FILE_SELECTION, "open-new-file",
+2, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_IN_DIRECTORY, "open-file-dir-given",
+3, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_WITHOUT_FILE_SELECTION|OPEN_NEW_WITH_FILE_SELECTION, "open-new-file-named",
+4, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_HISTORY_FILE1, "open-history",
+5, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_HISTORY_FILE2, "open-history1",
+6, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_HISTORY_FILE3, "open-history2",
+7, C_1FUNC, 58 /* EdEditFile */, 							1, OPEN_HISTORY_FILE4, "open-history3",
 8, C_0FUNC, 174 /* EdSaveAllFiles*/, 						1, 0, "open-explorer-in-current-directory",
 9, C_1FUNC, 64 /* EdSaveFile */, 							1, SAV_QUIT , "quit-file",
 10, C_1FUNC, 64 /* EdSaveFile */, 							1, SAV_QUIT|SAV_SAVE, "save-file-and-close",

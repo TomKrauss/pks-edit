@@ -2,9 +2,6 @@
 namespace test_float_array;
 
 
-void testNatives() {
-	AbandonFile();
-}
 
 range TestFloatArray() {
 	int bigValue = 5000050000;

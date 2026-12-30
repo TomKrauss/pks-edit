@@ -152,7 +152,7 @@ extern int EdErrorListRead(long dummy1, long dummy2);
  * Execute the given command line with shell execute. Display an error of failure and
  * return 0 in that case.
  */
-extern int xref_shellExecute(char* pszCommand);
+extern long long xref_shellExecute(char* pszCommand);
 
 #define CROSSREFERENCELINKS_H
 #endif // !CROSSREFERENCELINKS_H

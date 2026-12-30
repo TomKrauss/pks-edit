@@ -528,15 +528,23 @@ typedef enum {
 	SAV_FORCED = 0x8
 } SAVE_WINDOW_FLAGS;
 
-/* Flags for EdFileEdit */
+/*
+* Flags for EdEditFile defining, how the passed arguments should be interpreted.
+*/
 typedef enum {
-	OPEN_LINEAL = 0x1,
-	OPEN_EXISTING = 3,
-	OPEN_ALWAYS = 4,
-	OPEN_NOLINFN = 0x20,
-	OPEN_DIRGIVEN = 0x40,
-	OPEN_NOFN = 0x80,
-	OPEN_HISTORY = 0x100
+	// Create a new file asking for a file name
+	OPEN_NEW_WITH_FILE_SELECTION = 0x1,
+	// Use the directory of the passed file name to show the file selector.
+	OPEN_IN_DIRECTORY = 0x40,
+	// Do not ask for a filename when opening existing files.
+	OPEN_WITHOUT_FILE_SELECTION = 0x80,
+	// Open a file from the history list. The flag will be shifted to the right by 12 in this case to retrieve the index of
+	// the file from the history list to open
+	OPEN_FILE_FROM_HISTORY = 0x100,
+	OPEN_HISTORY_FILE1 = OPEN_WITHOUT_FILE_SELECTION | OPEN_FILE_FROM_HISTORY | 0x0000,
+	OPEN_HISTORY_FILE2 = OPEN_WITHOUT_FILE_SELECTION | OPEN_FILE_FROM_HISTORY | 0x1000,
+	OPEN_HISTORY_FILE3 = OPEN_WITHOUT_FILE_SELECTION | OPEN_FILE_FROM_HISTORY | 0x2000,
+	OPEN_HISTORY_FILE4 = OPEN_WITHOUT_FILE_SELECTION | OPEN_FILE_FROM_HISTORY | 0x3000
 } OPEN_WINDOW_FLAGS;
 
 /* Flags for printing */
@@ -1122,11 +1130,13 @@ native int menu_openContextMenu();
  */
 @Method(name="JoinLines", signature="i")
 native int EdLinesJoin(EDITOR? editor);
+
 /*
- * Open a file selector to edit a file.
+ * Open a file. You may specify the name of the file or let the user select a file or open
+ * a file from the history list depending on editFlags.
  */
 @Method(name="EditFile", signature="ibOPEN_bFORM_s")
-native int EdEditFile();
+native int EdEditFile(OPEN_WINDOW_FLAGS editflags, string? filename);
 /*
  * Open the PKS Edit configuration dialog.
  */
@@ -1241,7 +1251,7 @@ native int mainframe_toggleFullScreen();
  * @param engine the optional name of the search engine to use. If no passed, the configured
  * default search engine is used.
  */
-@Method(name="FindOnInternet", signature="P")
+@Method(name="FindOnInternet", signature="iWs")
 native int macroc_findOnInternet(EDITOR? editor, string? engine);
 
 /*
@@ -1373,10 +1383,13 @@ native int error_displayAlertBoxWithOptions();
 
 /*
  * Open a prompt dialog asking the user to input a text. The initial string
- * will be shown on opening. If the user aborts the dialog, 0 is returned.
+ * will be shown on opening. If the user aborts the dialog, null is returned.
+ * @param the prompt message to display.
+ * @param initialString the initial string to pre-select.
+ * @param dialogTitle an optional text to display as the title of the dialog.
  */
-@Method(name="PromptAssign", signature="sss")
-native string EdPromptAssign(string message, string initialString);
+@Method(name="PromptAssign", signature="ssss")
+native string EdPromptAssign(string message, string initialString, string? dialogTitle);
 
 /*
  * Insert a string into the passed editor. If no editor is specified, use the
@@ -1756,7 +1769,7 @@ native EDITOR ww_getCurrentEditorWindow();
  * defined using the last argument.
  */
 @Method(name="EditorReplaceText", signature="iWssbRE_eRNG_eREP_")
-native int edit_replaceText(EDITOR? anEditor, string aSearch, string aReplace, int reOptions, int nRange, int nReplaceActions);
+native int edit_replaceText(EDITOR? anEditor, string aSearch, string aReplace, REGEX_OPTION reOptions, RANGE_TYPE nRange, REPLACE_TEXT_ACTION nReplaceActions);
 
 /*
  * Return the fully qualified file name of the file edited in the editor identified
@@ -1807,10 +1820,9 @@ native string ww_getFilename(EDITOR? anEditor);
 /*
  * Open the file with the given filename and return an editor handle for manipulating it.
  * @param aFilename the name of the file to open
- * @param nSomeFlags - currently unused - can be ommitted.
  */
 @Method(name="EditorOpenFile")
-native EDITOR ww_openFile(string aFilename, int? nSomeFlags);
+native EDITOR ww_openFile(string aFilename);
 
 /*
  * Returns a range of the lines currently selected in the editor passed as the 1st argument or
@@ -1922,5 +1934,24 @@ native MAP_OR_ARRAY macroc_jsonDecode(string stringToDecode);
  */
 @Method(name="EditorGetConfiguration", signature="P")
 native EDIT_CONFIGURATION macroc_editorGetConfiguration(EDITOR? editor);
+
+/*
+ * Opens the Windows Explorer in the current directory (the directory in which the edited file is located).
+ */
+@Method(name="OpenExplorerInCurrentDirectory", signature="iW")
+native boolean EdOpenExplorerInCurrentDirectory(EDITOR? editor);
+
+/*
+ * Return the identifier under the caret.
+ */
+@Method(name="EditorGetIdentifierNearCaret", signature="P")
+native string macroc_getSelectedIdentifier(EDITOR? editor);
+
+/*
+ * Execute the given command line with shell execute. Display an error of failure and
+ * return 0 in that case.
+ */
+@Method(name="ShellExecute", signature="is")
+native string xref_shellExecute(string command);
 
 

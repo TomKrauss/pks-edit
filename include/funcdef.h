@@ -160,13 +160,6 @@ extern int function_getNumberOfStaticallyDefinedFunctions();
 
 #define CMD_OPEN_FILE	0 
 #define CMD_OPEN_NEW_FILE	1 
-#define CMD_OPEN_FILE_DIR_GIVEN	2 
-#define CMD_OPEN_SPECIAL	3
-#define CMD_OPEN_HISTORY	4
-#define CMD_OPEN_HISTORY1	5
-#define CMD_OPEN_HISTORY2	6
-#define CMD_OPEN_HISTORY3	7
-#define CMD_OPEN_HISTORY4	8
 #define CMD_QUIT_FILE	9 
 #define CMD_SAVE_FILE_AND_CLOSE	10 
 #define CMD_SAVE_FILE_AS	11 

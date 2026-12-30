@@ -17,6 +17,18 @@ require "function_definitions";
 
 !
 
+static void SearchOnInternet() {
+	string identifier = EditorGetIdentifierNearCaret();
+	if (identifier == null) {
+		ShowInfoMessage("No current identifier.");
+		return;
+	}
+	identifier = PromptAssign("Enter the text to search:", identifier, "Search on Internet");
+	if (identifier != null) {
+		ShellExecute("https://www.google.de/?q="+identifier);
+	}
+}
+
 /*
  * Search the word under the cursor using the perplexity AI search engine.
  */

@@ -2095,26 +2095,26 @@ int EdIsDefined(long what)
 /*--------------------------------------------------------------------------
  * EdPromptAssign()
  */
-char* EdPromptAssign(char* prompt, char* init) {
+char* EdPromptAssign(char* prompt, char* init, char* pszTitle) {
 	static char buf[128];
+	if (!prompt) {
+		prompt = " > ";
+	}
 	RECORDED_FORM_ITEM_DESCRIPTOR recordedFormItems[] = {C_PUSH_STRING_LITERAL,  (unsigned char*)0};
 	RECORDED_FORM_DESCRIPTOR recordedForm = { 1, P_MAYOPEN, recordedFormItems };
 	DIALOG_ITEM_DESCRIPTOR dialogItems[] = {
 		{IDD_RO1,		.did_initialize = dlg_initializeLabel},
 		{IDD_STRING1,	128, 		0},
+		{IDD_SET_WINDOW_TEXT, .did_data = pszTitle},
 		{0}
 	};
 
-	if (!prompt) {
-		prompt = " > ";
-	}
 	dialogItems[0].did_data = prompt;
 	dialogItems[1].did_data = buf;
 	recordedFormItems->p.s = buf;
 	if (init) {
 		lstrcpy(buf, init);
-	}
-	else {
+	} else {
 		buf[0] = 0;
 	}
 
@@ -2122,7 +2122,7 @@ char* EdPromptAssign(char* prompt, char* init) {
 		.dd_items = dialogItems
 	};
 	if (win_callDialog(DLGPROMPT, &recordedForm, &dialogDescriptor) != IDOK) {
-		*buf = 0;
+		return 0;
 	}
 
 	return buf;

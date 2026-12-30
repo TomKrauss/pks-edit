@@ -1735,7 +1735,6 @@
     <None Include="pks_sys\pksactionbindings.json" />
     <None Include="pks_sys\pksbindings.grammar.json" />
     <None Include="pks_sys\pksedit.grammar.json" />
-    <None Include="pks_sys\pksedit.mac" />
     <None Include="pks_sys\pkseditconfig.json" />
     <None Include="pks_sys\pkseditini.json" />
     <None Include="pks_sys\pksgrep.grammar.json" />

@@ -35,7 +35,7 @@ typedef enum {
 	// lock opened files
 	O_LOCKFILES = 0x8,
 	// Restore previously opened files
-	O_AUTO_OPEN_HISTORY = 0x10,
+	O_AUTO_OPEN_FILE_FROM_HISTORY = 0x10,
 	// Automatically save all macros recorded / compiled when exiting
 	O_SAVE_MACROS_ON_EXIT = 0x40,
 	// Unlink temporary autosave files if not needed any more

@@ -742,17 +742,23 @@ extern void recorder_recordAutoInsertFunction(FTABLE* fp, int p);
  */
 extern void string_formatDate(char* szDbuf, EDTIME* ltime);
 
-/* Flags for EdEditFile */
+/* 
+* Flags for EdEditFile defining, how the passed arguments should be interpreted.
+*/
 typedef enum {
 	// Create a new file asking for a file name
 	OPEN_NEW_WITH_FILE_SELECTION = 0x1,
-	// Use the directory of the 
-	OPEN_DIRGIVEN = 0x40,
+	// Use the directory of the passed file name to show the file selector.
+	OPEN_IN_DIRECTORY = 0x40,
 	// Do not ask for a filename when opening existing files.
-	OPEN_FILE_NO_FILE_SELECTION = 0x80,
+	OPEN_WITHOUT_FILE_SELECTION = 0x80,
 	// Open a file from the history list. The flag will be shifted to the right by 12 in this case to retrieve the index of
 	// the file from the history list to open
-	OPEN_HISTORY = 0x100
+	OPEN_FILE_FROM_HISTORY = 0x100,
+	OPEN_HISTORY_FILE1 = OPEN_WITHOUT_FILE_SELECTION | OPEN_FILE_FROM_HISTORY | 0x0000,
+	OPEN_HISTORY_FILE2 = OPEN_WITHOUT_FILE_SELECTION | OPEN_FILE_FROM_HISTORY | 0x1000,
+	OPEN_HISTORY_FILE3 = OPEN_WITHOUT_FILE_SELECTION | OPEN_FILE_FROM_HISTORY | 0x2000,
+	OPEN_HISTORY_FILE4 = OPEN_WITHOUT_FILE_SELECTION | OPEN_FILE_FROM_HISTORY | 0x3000
 } OPEN_WINDOW_FLAGS;
 
 /*------------------------------------------------------------
