@@ -163,6 +163,7 @@ static void destroy_bytecodeBuffer(int nStart);
 static ANNOTATION*	_currentMethodAnnotations;
 static int			_localVariableIndex;
 static STRING_BUF*	_nativeMethodArgs;
+static PKS_VALUE_TYPE _currentStructConstructorType;
 IDENTIFIER_CONTEXT* _currentIdentifierContext;
 
 static void parser_startNativeMethod(PKS_VALUE_TYPE t) {
@@ -413,6 +414,44 @@ static void parser_processMethodAnnotations(char* pszMethod) {
 	}
 }
 
+static void init_anonymousContext() {
+	_nparam = 0;
+	_currentNativeMethodCalled  = 0;
+	_breaklevel = 0;
+	_shortcutJumpLevel = 0;
+	_iflevel = 0;
+	_localVariableIndex = 0;
+	_currentIdentifierContext = sym_pushContext(_currentIdentifierContext, 0);
+}
+
+static void finalize_anonymousContext() {
+	_currentIdentifierContext = sym_popContext(_currentIdentifierContext);
+}
+
+static void init_bytecodeBuffer(int nIndex) {
+	parser_switchToBuffer(nIndex);
+	_currentBytecodeBuffer->bb_current = _currentBytecodeBuffer->bb_start;
+}
+
+/*---------------------------------*/
+/* init_macroDefinition()				*/
+/*---------------------------------*/
+static void init_macroDefinition(void)
+{
+	_currentFunctionCallParamIndexP = _currentFunctionCallParamIndices;
+	init_anonymousContext();
+	init_bytecodeBuffer(0);
+}
+
+/*---------------------------------*/
+/* finalize_macroDefinition()					*/
+/*---------------------------------*/
+static void finalize_macroDefinition(void) {
+	destroy_annotations();
+	destroy_bytecodeBuffer(1);
+	finalize_anonymousContext();
+}
+
 static void parser_finalizeMacroDefinition(YYSTYPE *pYyval) {
 	char* pszMacroName = pYyval->ident.s;
 	bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lreturnid,0);
@@ -533,7 +572,13 @@ global_declarations:
 			| global_declarations constants ';'
 			| global_declarations global_var ';' 
 			| global_declarations T_TYPEDEF typedef ';'
-			| global_declarations T_STATIC { _bInHeaderDeclaration = FALSE; } block { _bInHeaderDeclaration = TRUE; } 
+			| global_declarations T_STATIC { 
+				_bInHeaderDeclaration = FALSE; 
+				init_anonymousContext();
+			} block { 
+				_bInHeaderDeclaration = TRUE; 
+				finalize_anonymousContext();
+			} 
 
 typedef:	enum_definition
 			| struct_definition
@@ -968,10 +1013,29 @@ simple_term: primary_expression {
 				$$.ident.type = $1.ident.type;
 			}
 
-constructor_expression: T_NEW T_TYPE_IDENTIFIER '(' ')' {
-				YY_EMIT(C_PUSH_NEW_INSTANCE, (GENERIC_DATA){$2.ident.type});
-				$$.ident.type = $2.ident.type;
-			}
+constructor_expression: T_NEW T_TYPE_IDENTIFIER {
+				_currentStructConstructorType = $2.ident.type;
+				YY_EMIT(C_PUSH_NEW_INSTANCE, (GENERIC_DATA){_currentStructConstructorType});
+				$$.ident.type = _currentStructConstructorType;
+			} '(' constructor_arguments ')'
+
+constructor_arguments: 
+			| non_empty_constructor_args
+
+non_empty_constructor_args:
+			constructor_argument
+			| non_empty_constructor_args ',' constructor_argument
+
+constructor_argument: T_IDENT ':' {
+					_assignedSlotType = parser_pushFieldIndexWithError(_currentStructConstructorType, $1.ident.s);
+				} expression[expr] {
+					_currentBytecodeBuffer->bb_current = bytecode_emitInstruction(_currentBytecodeBuffer, C_ASSIGN_SLOT, (GENERIC_DATA) { 0 });
+					if (typesAreAssignmentIncompatible(_assignedSlotType, $expr.ident.type)) {
+						yywarning("Assigning expression of type %s to struct member %s of type %s", types_nameFor($expr.ident.type), $1.ident.s, 
+						types_nameFor(_assignedSlotType));
+					}
+					freeident(&$1.ident);
+				}
 
 type_cast:	'(' type_name ')'	{	
 				$$.ident.type = $2.ident.type;
@@ -1607,11 +1671,6 @@ static void freeitem(char **p) {
 }
 
 
-static void init_bytecodeBuffer(int nIndex) {
-	parser_switchToBuffer(nIndex);
-	_currentBytecodeBuffer->bb_current = _currentBytecodeBuffer->bb_start;
-}
-
 static void destroy_bytecodeBuffer(int nStart) {
 	for (int i = nStart; i < DIM(_buffers); i++) {
 		if (_buffers[i].bb_start) {
@@ -1651,31 +1710,6 @@ static void finalize_header() {
 		hashmap_destroySet(_typeNames);
 		_typeNames = 0;
 	}
-}
-
-/*---------------------------------*/
-/* init_macroDefinition()				*/
-/*---------------------------------*/
-static void init_macroDefinition(void)
-{
-	_currentFunctionCallParamIndexP = _currentFunctionCallParamIndices;
-	_nparam = 0;
-	_currentNativeMethodCalled  = 0;
-	_breaklevel = 0;
-	_shortcutJumpLevel = 0;
-	_iflevel    = 0;
-	_localVariableIndex = 0;
-	_currentIdentifierContext = sym_pushContext(_currentIdentifierContext, 0);
-	init_bytecodeBuffer(0);
-}
-
-/*---------------------------------*/
-/* finalize_macroDefinition()					*/
-/*---------------------------------*/
-static void finalize_macroDefinition(void) {
-	destroy_annotations();
-	destroy_bytecodeBuffer(1);
-	_currentIdentifierContext = sym_popContext(_currentIdentifierContext);
 }
 
 #if 0

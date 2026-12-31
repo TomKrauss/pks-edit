@@ -34,10 +34,7 @@ static void Test-JsonEncodingSorted() {
 	JSON_ENCODING_OPTIONS options;
 
 	testMap["nestedArray"] = [3,6,1];
-	options = new JSON_ENCODING_OPTIONS();
-	options.prettyPrint = true;
-	options.indentSize = 5;
-	options.sortKeys = true;
+	options = new JSON_ENCODING_OPTIONS(prettyPrint: true, indentSize: 5, sortKeys: true);
 	result = JsonEncode(testMap, options);
 	lines = StringTokenize(result, '\n');
 	AssertEquals(12, size(lines));
@@ -100,9 +97,7 @@ static void Test-JsonEncoding() {
 	string result;
 	JSON_ENCODING_OPTIONS options;
 
-	options = new JSON_ENCODING_OPTIONS();
-	options.prettyPrint = true;
-	options.indentSize = 5;
+	options = new JSON_ENCODING_OPTIONS(prettyPrint: true, indentSize: 5);
 	result = JsonEncode(testMap, options);
 	AssertNotNull(result);
 	AssertTrue(IndexOf(result, "2.400") > 0, true);

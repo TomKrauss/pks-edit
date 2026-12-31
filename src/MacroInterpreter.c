@@ -78,7 +78,13 @@ extern BYTECODE_BUFFER _currentRecordingBuffer;
 int			_playing;
 static ARRAY_LIST* _contextStack;
 static EXECUTION_CONTEXT* _currentExecutionContext;
-static jmp_buf _currentJumpBuffer;
+
+typedef struct {
+	jmp_buf buf;
+	BOOLEAN is_valid;
+} SAFE_JMP_BUF;
+
+static SAFE_JMP_BUF _currentJumpBuffer;
 static COM_FORM* _currentFormInstruction;
 static const PKS_VALUE NIL = { .pkv_type = PKS_VT_NIL };
 
@@ -100,8 +106,10 @@ void interpreter_raiseError(const char* pFormat, ...) {
 	sprintf(szMessage, "%.256s during execution of %.256s", szBuffer, _currentExecutionContext->ec_currentFunction);
 	DEBUG_ACTION action = debugger_open(_currentExecutionContext, szMessage);
 	if (action == DA_ABORT) {
-		longjmp(_currentJumpBuffer, 1);
-		// not reached
+		if (_currentJumpBuffer.is_valid) {
+			longjmp(_currentJumpBuffer.buf, 1);
+			// not reached
+		}
 	}
 	if (action == DA_STEP) {
 		_debugConfiguration.dc_stepping = TRUE;
@@ -997,7 +1005,7 @@ static void interpreter_assignOffset(EXECUTION_CONTEXT* pContext) {
 		}
 		memory_setNestedObject(target, nIndex, v);
 	}
-	interpreter_pushValueOntoStack(pContext, v);
+	interpreter_pushValueOntoStack(pContext, target);
 }
 
 
@@ -1227,7 +1235,7 @@ static int macro_interpretByteCodes(MACRO* mp) {
 	EXECUTION_CONTEXT* pContext = interpreter_pushExecutionContext(mp);
 
 	__try {
-		if (level == 0 && setjmp(_currentJumpBuffer)) {
+		if (level == 0 && (_currentJumpBuffer.is_valid = TRUE, setjmp(_currentJumpBuffer.buf))) {
 			// TODO: more cleanup!
 			interpreter_cleanupContextStacks();
 			level = 0;
@@ -1235,6 +1243,7 @@ static int macro_interpretByteCodes(MACRO* mp) {
 			_currentExecutionContext = 0;
 			progress_closeMonitor(0);
 			mp->mc_running = FALSE;
+			_currentJumpBuffer.is_valid = FALSE;
 			return -1;
 		}
 		level++;
@@ -1265,8 +1274,9 @@ int interpreter_initializeNamespace(MACRO* mpNamespace, BOOL bSetJump) {
 	ecNamespace.ec_currentFunction = szBuf;
 	_currentExecutionContext = &ecNamespace;
 	interpreter_allocateStack(_currentExecutionContext);
-	if (bSetJump && setjmp(_currentJumpBuffer)) {
+	if (bSetJump && (_currentJumpBuffer.is_valid = TRUE, setjmp(_currentJumpBuffer.buf))) {
 		interpreter_deallocateStack(_currentExecutionContext);
+		_currentJumpBuffer.is_valid = FALSE;
 		_currentExecutionContext = 0;
 		return -1;
 	}

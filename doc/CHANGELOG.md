@@ -58,6 +58,7 @@ an improved support for the "Search on Internet ..." function.
 - PKSMacroC supports now constant number expressions, when defining enum values such as `((OTHER_ENUM + 12) << 8)`.
 - PKSMacroC supports now ternary operators (e.g. `a ? b : c`) in expressions.
 - PKSMacroC namespaces support the specification of a comment now.
+- PKSMacroC struct constructors support named parameters for direct initialization now.
 - PKSMacroC supports namespace initialization code now by using `static { my_code... ; _}`. This will allow to initialize
   global variables of type struct etc...
 - PKSMacroC compiler treats now a wrong number of parameters passed to a function as an error rather than silently ignoring the wrong call.

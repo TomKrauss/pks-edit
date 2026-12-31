@@ -15,17 +15,56 @@
 
 require "function_definitions";
 
+/*
+ * The type allowing us to define the search engines one may use.
+ */
+typedef struct {
+	// name of the search engine
+	string se_name;
+	// The command to execute - actual word to look for in the command must be named $1
+	string se_command;
+} SEARCH_ENGINE;
+
+static SEARCH_ENGINE[] _searchEngines = [];
+
+static {
+	_searchEngines = [
+		new SEARCH_ENGINE(se_name: "Google", se_command: "https://www.google.com/search?q=$1"),
+		new SEARCH_ENGINE(se_name: "Bing", se_command: "https://www.bing.com/search?q=$1")
+	];
+}
+
 !
 
-static void SearchOnInternet() {
+static string GetDefaultSearchEngine() {
+
+}
+
+static SEARCH_ENGINE FindSearchEngineNamed(string engine) {
+	for (SEARCH_ENGINE se : _searchEngines) {
+		if (se.se_name == engine) {
+			return se;
+		}
+	}
+	return null;
+}
+
+void SearchOnInternet() {
+	string defaultEngine = "Bing";
 	string identifier = EditorGetIdentifierNearCaret();
 	if (identifier == null) {
 		ShowInfoMessage("No current identifier.");
 		return;
 	}
-	identifier = PromptAssign("Enter the text to search:", identifier, "Search on Internet");
+	identifier = PromptAssign("Lookup search term:", identifier, "Search using " + defaultEngine);
 	if (identifier != null) {
-		ShellExecute("https://www.google.de/?q="+identifier);
+		SEARCH_ENGINE engine = FindSearchEngineNamed(defaultEngine);
+		if (engine == null) {
+			ShowInfoMessage("Cannot find search engine " + defaultEngine);
+			return;
+		}
+		string command = StringReplace(engine.se_command, "$1", identifier, 0, 1);
+		ShellExecute(command);
 	}
 }
 

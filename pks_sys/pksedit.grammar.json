@@ -98,7 +98,12 @@
         },
         {
           "match": "<@[A-Za-z0-9_-]+>",
-          "name": "pksedit.command.identifier",
+          "name": "pksedit.annotation",
+          "style": "annotation"
+        },
+        {
+          "match": "<[A-Za-z_][A-Za-z0-9_-]*>:",
+          "name": "pksedit.named.argument",
           "style": "annotation"
         },
         {
@@ -163,11 +168,6 @@
           "match": "<-?[0-9_.]+d?>",
           "name": "constant.numeric",
           "style": "literal"
-        },
-        {
-          "match": "<[A-Za-z0-9_-]+>",
-          "name": "pksmacroc.identifier",
-          "style": "default"
         },
         {
           "match": "[?*%/+\\[\\]{}^&|!-]{1,2}",

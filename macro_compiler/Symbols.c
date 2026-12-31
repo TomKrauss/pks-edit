@@ -320,6 +320,9 @@ PKS_VALUE sym_getVariable(IDENTIFIER_CONTEXT* pContext, char *symbolname) {
 	IDENTIFIER_CONTEXT* pFound = sym_findContext(pContext, symbolname, &entry, FALSE);
 	if (!pFound) {
 		interpreter_raiseError("undefined symbol %s", symbolname);
+		return (PKS_VALUE) {
+			.pkv_type = PKS_VT_NIL
+		};
 	}
 	SYMBOL 	sym = *(SYMBOL*)entry.he_value;
 	SYMBOL_TYPE sType = sym.s_type;
