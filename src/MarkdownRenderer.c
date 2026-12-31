@@ -1825,7 +1825,7 @@ static TEXT_RUN* mdr_appendRun(TEXT_RUN** pRuns, MDR_ELEMENT_FORMAT* pFormat, si
 static char* mdr_processUrlWithBase(const char* pszBaseURL, char* pszLink, BOOL bAuto) {
 	char szFullURL[EDMAXPATHLEN];
 	if (bAuto && strchr(pszLink, '/') == 0) {
-		sprintf(szFullURL, "https://%s", pszLink);
+		snprintf(szFullURL, sizeof szFullURL, "https://%s", pszLink);
 		return _strdup(szFullURL);
 	}
 	if (pszBaseURL && pszLink[0] != '#' && strstr(pszLink, "//") == 0) {

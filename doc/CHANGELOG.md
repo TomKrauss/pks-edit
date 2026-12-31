@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.11.0] - unreleased
 
+Release 2.11.0 brings many major improvements to the PKSMacroC compiler and lots of fixes regarding potential
+overflows. It also contains a whole bunch of other improvements like I18N support for action bindings or
+an improved support for the "Search on Internet ..." function.
+
 ### Added
 - The method annotation `@RunOnCompile` can be attached to a method in a PKSMacroC
   file to run this method at file compilation time.
@@ -102,6 +106,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - If the CTAG file contained `\t` characters in the search pattern, the corresponding CTAG entry was parsed the wrong way.
 - A potential crash was fixed, which occurred, when `require` a very long name space or file name in PKSMacroC files.
 - A potential crash was fixed, which occurred, when trying to use code completion on a very long word under the cursor (> 256 characters).
+- Various potential crashes in the PKSMacroC decompiler were fixed, which occurred, when using long, long variable names
+  and complex nested expressions.
 
 ## [2.10.1] - 2025-03-30
 

@@ -243,13 +243,10 @@ void decompile_printValue(char* pszBuf, size_t nMaxChars, PKS_VALUE v) {
 			PKS_VALUE vNested = memory_getNestedObject(v, i);
 			decompile_printValue(szTemp, sizeof szTemp, vNested);
 			snprintf(szTemp2, sizeof szTemp2, "%d: %s", i, szTemp);
-			if (strlen(szTemp2) + strlen(pszBuf) >= nMaxChars) {
-				break;
-			}
 			if (i > 0) {
-				strcat(pszBuf, ", ");
+				strncat(pszBuf, ", ", nMaxChars);
 			}
-			strcat(pszBuf, szTemp2);
+			strncat(pszBuf, szTemp2, nMaxChars);
 		}
 	} else if (v.pkv_type == PKS_VT_MAP) {
 		// TODO: print contents
@@ -664,7 +661,10 @@ static DECOMPILATION_STACK_ELEMENT* decompile_printBinaryExpression(COM_BINOP *c
  * decompile_pushString()
  */
 static DECOMPILATION_STACK_ELEMENT* decompile_pushString(void* cp, const char* szString, DECOMPILATION_STACK_ELEMENT* pStackCurrent,
-		DECOMPILATION_STACK_ELEMENT* pStack) {
+		DECOMPILATION_STACK_ELEMENT* pStack, DECOMPILATION_STACK_ELEMENT* pStackEnd) {
+	if (pStackCurrent >= pStackEnd) {
+		return pStackCurrent;
+	}
 	pStackCurrent->dse_instruction = (COM_0FUNC*)cp;
 	pStackCurrent->dse_printed = _strdup(szString);
 	pStackCurrent++;
@@ -673,7 +673,11 @@ static DECOMPILATION_STACK_ELEMENT* decompile_pushString(void* cp, const char* s
 /*
  * decompile_printPushOperation()
  */
-static DECOMPILATION_STACK_ELEMENT* decompile_printPushOperation(COM_CHAR1* cp, DECOMPILATION_STACK_ELEMENT* pStackCurrent, DECOMPILATION_STACK_ELEMENT* pStack, NATIVE_FUNCTION* pFunc, int nParamIndex) {
+static DECOMPILATION_STACK_ELEMENT* decompile_printPushOperation(COM_CHAR1* cp, DECOMPILATION_STACK_ELEMENT* pStackCurrent, 
+		DECOMPILATION_STACK_ELEMENT* pStack, NATIVE_FUNCTION* pFunc, int nParamIndex, DECOMPILATION_STACK_ELEMENT* pStackEnd) {
+	if (pStackCurrent >= pStackEnd) {
+		return pStackCurrent;
+	}
 	PARAMETER_TYPE_DESCRIPTOR pDescriptor = (PARAMETER_TYPE_DESCRIPTOR) {
 		.pt_type = PARAM_TYPE_VOID
 	};
@@ -992,7 +996,7 @@ unsigned char* decompile_printMacroSignature(MACRO* mp, STRING_BUF* pBuf, unsign
 /*
  * Print the elemenents currently contained on the stack and place them as a single element onto the stack.
  */
-static DECOMPILATION_STACK_ELEMENT* decompile_printStackElements(void *sp, DECOMPILATION_STACK_ELEMENT* pStack, DECOMPILATION_STACK_ELEMENT* pStackCurrent) {
+static DECOMPILATION_STACK_ELEMENT* decompile_printStackElements(void *sp, DECOMPILATION_STACK_ELEMENT* pStack, DECOMPILATION_STACK_ELEMENT* pStackCurrent, DECOMPILATION_STACK_ELEMENT* pStackEnd) {
 	DECOMPILATION_STACK_ELEMENT* pStackP = pStack;
 	STRING_BUF* pBufTemp = stringbuf_create(256);
 	while (pStackP < pStackCurrent) {
@@ -1005,7 +1009,7 @@ static DECOMPILATION_STACK_ELEMENT* decompile_printStackElements(void *sp, DECOM
 	while (pStackCurrent > pStack) {
 		pStackCurrent = decompile_popStack(pStackCurrent, pStack);
 	}
-	pStackCurrent = decompile_pushString(sp, stringbuf_getString(pBufTemp), pStackCurrent, pStack);
+	pStackCurrent = decompile_pushString(sp, stringbuf_getString(pBufTemp), pStackCurrent, pStack, pStackEnd);
 	stringbuf_destroy(pBufTemp);
 	return pStackCurrent;
 }
@@ -1083,7 +1087,7 @@ static void decompile_macroCode(STRING_BUF* pBuf, DECOMPILE_OPTIONS *pOptions)
 					}
 				}
 			}
-			pStackCurrent = decompile_printPushOperation((COM_CHAR1*)sp, pStackCurrent, pStack, pCurrentFunctionDescriptor, nParamIndex);
+			pStackCurrent = decompile_printPushOperation((COM_CHAR1*)sp, pStackCurrent, pStack, pCurrentFunctionDescriptor, nParamIndex, pStackEnd);
 			sp += interpreter_getParameterSize(*sp, sp + 1);
 			nParamIndex++;
 			nPreviousOpCode = opCode;
@@ -1092,7 +1096,7 @@ static void decompile_macroCode(STRING_BUF* pBuf, DECOMPILE_OPTIONS *pOptions)
 		nParamIndex = 1;
 		pCurrentFunctionDescriptor = NULL;
 		if (pFoundMark && pFoundMark->cfmi_mark == CFM_TERNARY_END) {
-			pStackCurrent = decompile_printStackElements(sp, pStack, pStackCurrent);
+			pStackCurrent = decompile_printStackElements(sp, pStack, pStackCurrent, pStackEnd);
 		}
 		if (C_ISCMD(opCode)) {
 			pStackCurrent = decompile_function((COM_1FUNC*)sp, pStackCurrent, pStack);
@@ -1109,10 +1113,10 @@ static void decompile_macroCode(STRING_BUF* pBuf, DECOMPILE_OPTIONS *pOptions)
 					decompile_print(pBuf, " {\n");
 				}
 				else if (pFoundMark->cfmi_mark == CFM_TERNARY) {
-					pStackCurrent = decompile_pushString(cp, " ? ", pStackCurrent, pStack);
+					pStackCurrent = decompile_pushString(cp, " ? ", pStackCurrent, pStack, pStackEnd);
 				}
 				else if (pFoundMark->cfmi_mark == CFM_TERNARY_RIGHT_SIDE) {
-					pStackCurrent = decompile_pushString(cp, " : ", pStackCurrent, pStack);
+					pStackCurrent = decompile_pushString(cp, " : ", pStackCurrent, pStack, pStackEnd);
 				}
 				else {
 					decompile_print(pBuf, "%s (", bWhile ? "while" : "if");

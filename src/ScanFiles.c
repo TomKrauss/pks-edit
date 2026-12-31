@@ -402,7 +402,7 @@ int find_matchesInFiles(SEARCH_AND_REPLACE_PARAMETER* pParams, FIND_IN_FILES_ACT
 	_searchContext.sc_fileName = stepfile;
 	char* pMode = nOptions & RE_APPEND_TO_SEARCH_RESULTS ? "a" : "w";
 	_searchContext.sc_file = _fsopen(stepfile, pMode, _SH_DENYNO);
-	sprintf(title, "Matches of '%s' in '%s'\n", pSearchExpression, pPathes);
+	snprintf(title, sizeof title, "Matches of '%s' in '%s'\n", pSearchExpression, pPathes);
 	fprintf(_searchContext.sc_file, "%s\n", title);
 	FTABLE* fp;
 	if (ft_activateWindowOfFileNamed(stepfile)) {

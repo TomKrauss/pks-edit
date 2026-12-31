@@ -153,7 +153,7 @@ static int compiler_nextFromFilestream(COMPILER_INPUT_STREAM* pStream) {
 static int compiler_compileDependentFile(COMPILER_CONFIGURATION* pBaseConfig, const char* pszFilename) {
 	FILE* fp = fopen(pszFilename, "r");
 	if (!fp) {
-		pBaseConfig->cb_showStatus("Cannot open input file %s", pszFilename);
+		pBaseConfig->cb_showStatus("Cannot open input file %.200s", pszFilename);
 		return 0;
 	}
 	COMPILER_INPUT_STREAM inputStream = {
