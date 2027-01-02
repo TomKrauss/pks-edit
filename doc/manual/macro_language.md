@@ -165,6 +165,10 @@ Values may have one of the following types:
    use map["key"] = value, to access a value in a map use map["key"]. Maps can also be created using a _map constructor_, which has a syntax like
    in the following sample `{ "x": 42 }` (a map with one association of "x" with the value 42) or `{ "a": v1, "b": "anotherString" }` (map
    with two associations "a" with the value of variable v1 and "b" associated with the string "anotherString").
+- `struct` structured types can be defined using the `typedef struct { ... }` syntax. Structured types may contain arbitrary fields of any type (including other structured types). 
+   Structured types are typically used to define a _record_ type with a fixed set of fields.You can access the fields of a structured type using the `.` operator as in `myStruct.field1`.
+   You may create a new instance of a structured type using the `new` operator as in `myStruct = new MyStructType();`. One can pass a named parameter list to the 
+   constructor as in `myStruct = new MyStructType(field1: 42, field2: "hello");`.
 
 PKSMacoC will try to coerce values to their "right" types or you may `cast` a value type to another explicitly using a cast operator. The following examples
 shows implicit and explicit coercions.
@@ -352,7 +356,8 @@ of the file as in the following sample.
 namespace unittest;
 ``` 
 
-If no explicit namespace is defined, a namespace named `default` is active.
+If no explicit namespace is defined, a namespace named `default` is active. You may also enclose the namespace name in quotes to allow for more complex namespace names 
+such as `namespace "my test";` or `namespace "default";`.
 
 You may make a macro method `static` to restrict its visibility. This restriction is currently only used to make the 
 corresponding function not visible by default at places where macro fuction names are displayed in the UI (macro editor, action list, etc...). 

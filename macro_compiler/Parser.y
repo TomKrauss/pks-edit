@@ -458,6 +458,17 @@ static void finalize_macroDefinition(void) {
 	finalize_anonymousContext();
 }
 
+static void define_namespace(const char* pszNamespace) {
+	if (!*pszNamespace) {
+		yyerror("Illegal empty namespace name.");
+		return;
+	}
+	_currentNamespaceIndex = macro_lookupNamespace(pszNamespace, _yyCurrentComment ? stringbuf_getString(_yyCurrentComment) : 0);
+	if (_yyCurrentComment) {
+		stringbuf_reset(_yyCurrentComment);
+	}
+}
+
 static void parser_finalizeMacroDefinition(YYSTYPE *pYyval) {
 	char* pszMacroName = pYyval->ident.s;
 	bytecode_generateAutoLabelNamePrefix(_currentBytecodeBuffer, lreturnid,0);
@@ -555,11 +566,12 @@ namespace:  {
 				_currentNamespaceIndex = macro_lookupNamespace(MACRO_NAMESPACE_DEFAULT, 0);
 			}
 			| T_NAMESPACE T_IDENT ';' {
-				_currentNamespaceIndex = macro_lookupNamespace($2.ident.s, _yyCurrentComment ? stringbuf_getString(_yyCurrentComment) : 0);
+				define_namespace($2.ident.s);
 				freeident(&$2.ident);
-				if (_yyCurrentComment) {
-					stringbuf_reset(_yyCurrentComment);
-				}
+			}
+			| T_NAMESPACE T_STRING ';' {
+				define_namespace($2.ident.s);
+				freeident(&$2.ident);
 			}
 
 prerequisites:
