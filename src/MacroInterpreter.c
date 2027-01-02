@@ -257,12 +257,13 @@ static void interpreter_cleanupContextStacks() {
  * value or a struct field).
  */
 PKS_VALUE interpreter_registerType(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
-	if (nArgs < 4) {
+	if (nArgs < 5) {
 		interpreter_raiseError("Illegal type registration - not enough parameters");
 		return NIL;
 	}
 	int nProps = pValues[3].pkv_data.intValue;
-	int nIdx = 4;
+	int nTypeIndex = pValues[4].pkv_data.intValue;
+	int nIdx = 5;
 	BOOL bUnionType = nIdx + nProps == nArgs;
 	BOOL bTypeInfoPresent = nIdx + nProps * 4 == nArgs;
 	if (nProps < 0 || (!bTypeInfoPresent && !bUnionType && nIdx + nProps * 3 != nArgs)) {
@@ -295,7 +296,7 @@ PKS_VALUE interpreter_registerType(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValu
 			}
 		}
 	}
-	types_register(-1, &descriptor);
+	types_register(nTypeIndex, &descriptor);
 	free(descriptor.ptd_elements.ptd_enumValues);
 	return (PKS_VALUE) { .pkv_type = PKS_VT_BOOLEAN, .pkv_data.booleanValue = 1 };
 }
@@ -997,7 +998,8 @@ static void interpreter_assignOffset(EXECUTION_CONTEXT* pContext) {
 	}
 	else {
 		if (target.pkv_type != PKS_VT_OBJECT_ARRAY && !types_isStructuredType(target.pkv_type)) {
-			interpreter_raiseError("Illegal target object of type %s for offset assignment.", types_nameFor(target.pkv_type));
+			interpreter_raiseError("Illegal target object of type %s for offset assignment (is neither array nor struct).", 
+				types_nameFor(target.pkv_type));
 		}
 		int nIndex = interpreter_coerce(pContext, vOffset, PKS_VT_NUMBER).pkv_data.intValue;
 		if (nIndex < 0) {

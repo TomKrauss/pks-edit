@@ -74,11 +74,11 @@ EdCompileMacros(long ), EdDocTypes(long ), EdIsDefined(long ), ft_cloneWindow(BO
 EdShowClipboard(long ), EdSaveAllFiles(), EdSetExtendSelectionMode(long ), macroc_findOnInternet(),
 macroc_getSelectedIdentifier(),
 macroc_print(const char*), macroc_println(const char*), macroc_clearConsole(),
-interpreter_typeOf(), interpreter_foreach(), interpreter_size(), interpreter_createArray(), interpreter_createMap(), interpreter_registerType(), macroc_toupper(), macroc_fileOpen(), macroc_fileClose(), macroc_fileReadLine(), macroc_fileWriteLine(), macroc_indexOf(), macroc_stringTokenize(), macroc_tolower(), macro_getFunctionNamesMatching(), macroc_fileTest(), macroc_jsonEncode(),
+interpreter_typeOf(), interpreter_foreach(), interpreter_size(), interpreter_createArray(), interpreter_createMap(), interpreter_registerType(), macroc_toupper(), macroc_fileOpen(), macroc_fileClose(), macroc_fileReadLine(), macroc_fileReadBytes(), macroc_fileWriteLine(), macroc_indexOf(), macroc_stringTokenize(), macroc_tolower(), macro_getFunctionNamesMatching(), macroc_fileTest(), macroc_jsonEncode(),
 macroc_jsonDecode(), macroc_editorHasSelection(), macroc_editorGetConfiguration(),
 macroc_fileListFiles(), edit_replaceText(), edit_getAllEditors(), edit_getCaretPosition(), macroc_pathCreateFromSegments(), macroc_join(),
 macroc_fold(), macroc_showInfoMessage(),
-edit_getSelectedLineRange(), edit_getLineLen(), edit_setCaret(), edit_getLineText(),macroc_findPattern(), edit_replaceLines(), edit_replaceSpacesWithTabs(), edit_replaceTabsWithSpaces(), op_changeEditorOption();
+edit_getSelectedLineRange(), edit_getLineLen(), edit_setCaret(), edit_getLineText(),macroc_findPattern(), edit_replaceLines(), edit_replaceSpacesWithTabs(), edit_replaceTabsWithSpaces(), op_changeEditorOption(), file_searchFileInPKSEditLocationFlags();
 
 /*
  * Used for testing themes: can be used to reload the theme definitions from the
@@ -333,6 +333,8 @@ NATIVE_FUNCTION _functionTable[MAX_NATIVE_FUNCTIONS] = {
 {/*181*/macroc_editorHasSelection, -1, 0, "EditorHasSelection", NULL, "BW" },
 {/*182*/  macroc_getSelectedIdentifier, -1, EW_NEEDSCURRF | EW_FINDCURS, "EditorGetIdentifierNearCaret",  NULL,  "P" },
 {/*183*/  xref_shellExecute, -1, 0, "ShellExecute",  NULL,  "is" },
+{/*184*/  file_searchFileInPKSEditLocationFlags, -1, 0, "SearchConfigurationFile",  NULL,  "sse_CONFIG" },
+{/*185*/macroc_fileReadBytes, -1, 0, "FileReadBytes", NULL, "P" },
 0
 };
 

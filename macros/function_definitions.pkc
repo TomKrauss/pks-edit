@@ -11,6 +11,7 @@
  *
  */
 
+namespace function_definitions;
 
 /*
  * Represents a type which allows to have object being either a map or an array list.
@@ -181,6 +182,24 @@ typedef enum {
     // If added to another option - extend the current selection
     MOT_EXTEND_SELECTION = 0x100
 } CARET_MOVEMENT_OPTTION;
+
+/*
+ * Configuration flags for searching files in PKS Edit locations.
+ */
+typedef enum {
+	// search in a PKS_SYS directory of the PKS Edit installation
+	CFSF_SEARCH_LOCAL_PKS_SYS = 0x8,
+	// search in a PKS_SYS relative to the current path
+	CFSF_SEARCH_APP_PKS_SYS = 0x1,
+	// search in a PKS_SYS extension directory in the users home directory
+	CFSF_SEARCH_PKS_SYS_EXTENSION_DIR = 0x2,
+	// search in a potential PKS_SYS override directory in the users home directory
+	CFSF_SEARCH_PKS_SYS_OVERRIDE_DIR = 0x20,
+	// search interpreting the filename as an absolute path
+	CFSF_SEARCH_ABSOLUTE = 0x10,
+	// Search in all locations
+	CFSF_SEARCH_ALL = CFSF_SEARCH_LOCAL_PKS_SYS | CFSF_SEARCH_APP_PKS_SYS | CFSF_SEARCH_PKS_SYS_EXTENSION_DIR | CFSF_SEARCH_PKS_SYS_OVERRIDE_DIR | CFSF_SEARCH_ABSOLUTE
+} CONFIG_FILE_SEARCH_FLAGS;
 
 // The flags to pass when compile a PKSMacroC file
 typedef enum {
@@ -1702,6 +1721,14 @@ native int GetLastError();
 native string macroc_fileReadLine(FILE file);
 
 /*
+ * Read a number of bytees from the input file specified and return the string read.
+ * @see FileClose
+ * @see FileOpen
+ */
+@Method(name="FileReadBytes", signature="P")
+native string macroc_fileReadBytes(FILE file, int nBytes);
+
+/*
  * Write one one line from the input file specified and including the terminating newline.
  * @see FileClose
  * @see FileOpen
@@ -1953,5 +1980,12 @@ native string macroc_getSelectedIdentifier(EDITOR? editor);
  */
 @Method(name="ShellExecute", signature="is")
 native string xref_shellExecute(string command);
+
+/*
+ * Searches a file in the "wellknown" PKS Edit locations defined by the passed search flags and
+ * returns the result. If the file cannot be found, null is returned.
+ */
+@Method(name="SearchConfigurationFile", signature="sse_CONFIG")
+native string file_searchFileInPKSEditLocationFlags(string filename, CONFIG_FILE_SEARCH_FLAGS flags);
 
 

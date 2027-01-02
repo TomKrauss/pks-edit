@@ -651,11 +651,18 @@ void interpreter_evaluateBinaryExpression(EXECUTION_CONTEXT* pContext, COM_BINOP
 	case BIN_ADD: {
 		const char* pszP1 = p1 ? p1 : "null";
 		const char* pszP2 = p2 ? p2 : "null";
-		if (strlen(pszP1) + strlen(pszP2) >= sizeof buf) {
+		size_t l1 = strlen(pszP1);
+		size_t total = l1 + strlen(pszP2)+1;
+		char* pszTemp = malloc(total);
+		if (!pszTemp) {
 			interpreter_raiseError("+ operation on strings: result to large");
 		}
 		else {
-			strcat(strcpy(buf, pszP1), pszP2);
+			strcpy(pszTemp, pszP1);
+			strcpy(pszTemp + l1, pszP2);
+			interpreter_pushValueOntoStack(pContext, interpreter_allocateString(pContext, pszTemp));
+			free(pszTemp);
+			return;
 		}
 		break;
 	}

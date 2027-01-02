@@ -1200,9 +1200,13 @@ static void decompile_macroCode(STRING_BUF* pBuf, DECOMPILE_OPTIONS *pOptions)
 			decompile_print(pBuf, ";\n");
 		}
 		else if (opCode == C_ASSIGN_SLOT) {
-			char szBuf[512];
+			char szBuf[300];
 			decompile_indent(pBuf, nIndent);
-			decompile_printArrayAccess(szBuf, sizeof szBuf, pStackCurrent, -3, -2);
+			int idx = -2;
+			if (pStackCurrent - pStack > 2) {
+				idx = -3;
+			}
+			decompile_printArrayAccess(szBuf, sizeof szBuf, pStackCurrent, idx, idx+1);
 			decompile_print(pBuf, szBuf);
 			decompile_print(pBuf, " = ");
 			pStackCurrent = decompile_flushStack(pBuf, pStackCurrent, pStack);

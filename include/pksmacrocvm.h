@@ -191,7 +191,12 @@ extern PKS_TYPE_DESCRIPTOR* types_getTypeDescriptor(const char* pszTypeName);
 /*
  * Returns the "type descriptor" for the PKS value type or null of an unknown value type is passed.
  */
-extern PKS_TYPE_DESCRIPTOR* types_getTypeDescriptorForType(PKS_VALUE_TYPE type);
+extern PKS_TYPE_DESCRIPTOR* types_getDescriptorForType(PKS_VALUE_TYPE type);
+
+/*
+ * Determine the next free type index. Allocate or resize the type table if needed.
+ */
+extern int types_getNextTypeIndex();
 
 /*
  * Answer true, if the passed type exists.

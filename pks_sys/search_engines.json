@@ -1,0 +1,28 @@
+[
+	{"Google": "https://www.google.com/search?q=$1"},
+	{"Bing": "https://www.bing.com/search?q=$1"},
+	{"Yahoo": "https://search.yahoo.com/search?q=$1"},
+	{"DuckDuckGo": "https://duckduckgo.com/?q=$1" },
+	{"Ecosia": "https://www.ecosia.org/search?q=$1"},
+	{"Brave": "https://brave.com/?q=$1"},
+	{"Perplexity": "https://perplexity.ai/?q=$1"},
+	{"Github Code": "https://github.com/search?type=code&q=$1"},
+	{"Github Repositories": "https://github.com/search?type=repository&q=$1"},
+	{"Reddit": "https://www.reddit.com/search?q=$1"},
+	{"Ask": "https://www.ask.com/web?q=$1"},
+	{"Startpage": "https://www.startpage.com/sp/search?q=$1"},
+	{"Infinity Search": "https://infinitysearch.co/results?q=$1"},
+	{"Aol": "https://search.aol.com/aol/search?q=$1"},
+	{"excite": "https://results.excite.com/serp?q=$1"},
+	{"Search": "https://www.search.com/web?q=$1"},
+	{"Answers": "https://www.answers.com/search?q=$1"},
+	{"Lycos": "https://search20.lycos.com/web/?q=$1"},
+	{"Infospace": "https://infospace.com/serp?q=$1"},
+	{"WebCrawler": "https://www.webcrawler.com/serp?q=$1"},
+	{"Babylon": "http://search.babylon.com/?q=$1"},
+	{"Baidu": "https://www.baidu.com/?q=$1"},
+	{"Kiddle": "https://www.kiddle.co/s.php?q=$1"},
+	{"Yandex": "https://yandex.com/search/?text=$1"},
+	{"Wolfram|Alpha": "https://www.wolframalpha.com/input/?i=$1"}
+
+]

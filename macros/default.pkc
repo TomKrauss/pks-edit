@@ -27,20 +27,57 @@ typedef struct {
 
 static SEARCH_ENGINE[] _searchEngines = [];
 
-static {
+!
+
+static string GetDefaultSearchEngine() {
+	ReadSearchEnginesFromConfigFile();
+	return ((SEARCH_ENGINE)_searchEngines[0]).se_name;
+}
+
+static void ReadSearchEnginesFromConfigFile() {
+	// Search Engines already initialized.
+	if (size(_searchEngines) > 0) {
+		return;
+	}
+	MAP_OR_ARRAY data;
+	string inputFile = SearchConfigurationFile("search_engines.json", CFSF_SEARCH_ALL);
+	if (inputFile != null) {
+		string contents = ReadFileAsString(inputFile);
+		if (contents != null) {
+			data = JsonDecode(contents);
+			for (map m : data) {
+				if (size(m) > 0) {
+					_searchEngines += new SEARCH_ENGINE(se_name: MapKeys(m)[0], se_command: MapValues(m)[0]);
+				}
+			}
+		}
+	}
+	if (size(_searchEngines) == 0) {
+		return;
+	}
 	_searchEngines = [
 		new SEARCH_ENGINE(se_name: "Google", se_command: "https://www.google.com/search?q=$1"),
 		new SEARCH_ENGINE(se_name: "Bing", se_command: "https://www.bing.com/search?q=$1")
 	];
 }
 
-!
+static string ReadFileAsString(string filename) {
+	FILE fp = FileOpen(filename, "r");
+	string result = "";
+	string temp;
 
-static string GetDefaultSearchEngine() {
-
+	if (fp == null) {
+		return null;
+	}
+	while(( temp = FileReadBytes(fp, 8192)) != null) {
+		result += temp;
+	}
+	FileClose(fp);
+	return result;
 }
 
 static SEARCH_ENGINE FindSearchEngineNamed(string engine) {
+	ReadSearchEnginesFromConfigFile();
 	for (SEARCH_ENGINE se : _searchEngines) {
 		if (se.se_name == engine) {
 			return se;

@@ -6,7 +6,7 @@
       "analyzer": "json",
       "patterns": [
         {
-          "match": "<\"[A-Za-z0-9_-]+\":",
+          "match": "<\"[A-Za-z0-9_ |+.-]+\":",
           "name": "string.json.key",
           "style": "identifier"
         },

@@ -253,12 +253,18 @@ static void parser_finalizeTypeDescriptor(char* pszTypename) {
 	compiler_addCrossReference(_compilerConfiguration, pszTypename, yylineno, _currentTypeDescriptor->ptd_isUnionType ? TK_UNION : TK_TYPEDEF);
 	_currentTypeDescriptor->ptd_name = pszTypename;
 	BOOL bUnionType = _currentTypeDescriptor->ptd_isUnionType;
-	types_register(-1, _currentTypeDescriptor);
-	int nParams = 4;
+	int nTypeIndex = types_getNextTypeIndex();
+	nTypeIndex = types_register(nTypeIndex, _currentTypeDescriptor);
+	if (nTypeIndex < 0) {
+		yyerror("Too many types defined - maximum number of types exceeded.");
+		return;
+	}
+	int nParams = 5;
 	YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=pszTypename});
 	YY_EMIT(C_PUSH_STRING_LITERAL, (GENERIC_DATA){.string=(char*)_currentTypeDescriptor->ptd_documentation});
 	YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=_currentTypeDescriptor->ptd_isEnumType});
 	YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=_currentTypeDescriptor->ptd_numberOfProperties});
+	YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.intValue=nTypeIndex});
 	for (int i = 0; i < _currentTypeDescriptor->ptd_numberOfProperties; i++) {
 		if (bUnionType) {
 			YY_EMIT(C_PUSH_INTEGER_LITERAL, (GENERIC_DATA){.longValue=(long)_currentTypeDescriptor->ptd_elements.ptd_subTypes[i]});

@@ -346,8 +346,7 @@ PKS_VALUE macroc_pathCreateFromSegments(EXECUTION_CONTEXT* pContext, PKS_VALUE* 
  */
 PKS_VALUE macroc_fileReadLine(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
 	PKS_VALUE_TYPE t = PKS_VT_FILE;
-	if (nArgs < 1 || pValues[0].pkv_type != t) {
-		interpreter_raiseError("No file pointer passed to FileReadLine");
+	if (!macroc_expectArgumentTypes(1, (const PKS_VALUE_TYPE[]) { t }, nArgs, pValues, "FileReadLine")) {
 		return PKS_V_NIL;
 	}
 	FILE* fp = memory_handleForValue(pValues[0]);
@@ -358,6 +357,36 @@ PKS_VALUE macroc_fileReadLine(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, i
 			_linebuf[strcspn(_linebuf, "\r\n")] = 0;
 			return memory_createObject(pContext, PKS_VT_STRING, 0, _linebuf);
 		}
+	}
+	return PKS_V_NIL;
+}
+
+/*
+ * Implements the FileReadBytes() method, which reads and returns up to a specified number of bytes from a file.
+ */
+PKS_VALUE macroc_fileReadBytes(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int nArgs) {
+	PKS_VALUE_TYPE t = PKS_VT_FILE;
+	if (!macroc_expectArgumentTypes(2, (const PKS_VALUE_TYPE[]) { t, PKS_VT_NUMBER }, nArgs, pValues, "FileReadBytes")) {
+		return PKS_V_NIL;
+	}
+	FILE* fp = memory_handleForValue(pValues[0]);
+	if (fp == 0) {
+		interpreter_raiseError("0 filepointer used in FileReadBytes");
+	} else {
+		long long size = pValues[1].pkv_data.longValue;
+		char* pBuf = calloc(size+1, 1);
+		if (pBuf == 0) {
+			interpreter_raiseError("Not enough memory to read %ld bytes in FileReadBytes", size);
+			return PKS_V_NIL;
+		}
+		size_t nGot = fread(pBuf, 1, size, fp);
+		if (nGot == 0) {
+			return PKS_V_NIL;
+		}
+		pBuf[nGot] = 0;
+		PKS_VALUE result = memory_createObject(pContext, PKS_VT_STRING, 0, pBuf);
+		free(pBuf);
+		return result;
 	}
 	return PKS_V_NIL;
 }
@@ -908,7 +937,7 @@ PKS_VALUE macroc_jsonEncode(EXECUTION_CONTEXT* pContext, PKS_VALUE* pValues, int
 		.jeo_outputBuffer = stringbuf_create(1024)
 	};
 	if (nArgs > 1) {
-		PKS_TYPE_DESCRIPTOR *pd = types_getTypeDescriptorForType(pValues[1].pkv_type);
+		PKS_TYPE_DESCRIPTOR *pd = types_getDescriptorForType(pValues[1].pkv_type);
 		if (pd != 0 && pd->ptd_numberOfProperties >= 2) {
 			PKS_VALUE vOptions = pValues[1];
 			PKS_VALUE pPretty = memory_getNestedObject(vOptions, 0);

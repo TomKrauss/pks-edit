@@ -59,12 +59,23 @@ extern int file_createFile(char* fn);
  */
 extern int file_createFileWithMode(char* fn, int mode);
 
+/*
+ * Configuration flags for searching files in PKS Edit locations.
+ */
 typedef enum enumCONFIG_FILE_SEARCH_FLAGS {
+	// search in a PKS_SYS directory of the PKS Edit installation
 	CFSF_SEARCH_LOCAL_PKS_SYS = 0x8,
+	// search in a PKS_SYS relative to the current path
 	CFSF_SEARCH_APP_PKS_SYS = 0x1,
+	// search in a PKS_SYS extension directory in the users home directory
 	CFSF_SEARCH_PKS_SYS_EXTENSION_DIR = 0x2,
+	// search in a potential PKS_SYS override directory in the users home directory
 	CFSF_SEARCH_PKS_SYS_OVERRIDE_DIR = 0x20,
+	// search interpreting the filename as an absolute path
 	CFSF_SEARCH_ABSOLUTE = 0x10,
+	// Search in all locations
+	CFSF_SEARCH_ALL = CFSF_SEARCH_LOCAL_PKS_SYS | CFSF_SEARCH_APP_PKS_SYS |
+						CFSF_SEARCH_PKS_SYS_EXTENSION_DIR | CFSF_SEARCH_PKS_SYS_OVERRIDE_DIR | CFSF_SEARCH_ABSOLUTE
 } CONFIG_FILE_SEARCH_FLAGS;
 
 /*--------------------------------------------------------------------------
