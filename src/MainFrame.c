@@ -1851,7 +1851,7 @@ static void mainframe_updateTitle() {
 	}
 	lastCount = nCount;
 	if (nCount > 1 && mainWindowIsOther) {
-		sprintf_s(szTitle, sizeof szTitle, "* %s * (%d)", _applicationName, nCount);
+		snprintf(szTitle, sizeof szTitle, "* %s * (%d)", _applicationName, nCount);
 	}
 	else {
 		lstrcpy(szTitle, _applicationName);

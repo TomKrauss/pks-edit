@@ -37,7 +37,7 @@ typedef struct tagSYMBOL {
 		struct {
 			int				s_managed : 1;			// 0 in the context of the compilation - not managed by object memory
 			int				s_pointer : 1;			// pointer type symbols to be dynamically allocated and freed have this flag set
-			PKS_VALUE_TYPE	s_valueType : 8;		// the value type for variables and constants otherwise 0
+			PKS_VALUE_TYPE	s_valueType : 14;		// the value type for variables and constants otherwise 0
 			GENERIC_DATA	s_data;					// the data.
 		} symbol;
 		PKS_VALUE value;

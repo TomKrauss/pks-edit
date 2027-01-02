@@ -23,7 +23,666 @@ typedef struct {
 
 static int _localVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongName;
 
+    typedef struct {
+    string myField_0_0;
+    string myField_0_1;
+    string myField_0_2;
+    } MY_STRUCT0;
+    typedef struct {
+    string myField_1_0;
+    string myField_1_1;
+    string myField_1_2;
+    } MY_STRUCT1;
+    typedef struct {
+    string myField_2_0;
+    string myField_2_1;
+    string myField_2_2;
+    } MY_STRUCT2;
+    typedef struct {
+    string myField_3_0;
+    string myField_3_1;
+    string myField_3_2;
+    } MY_STRUCT3;
+    typedef struct {
+    string myField_4_0;
+    string myField_4_1;
+    string myField_4_2;
+    } MY_STRUCT4;
+    typedef struct {
+    string myField_5_0;
+    string myField_5_1;
+    string myField_5_2;
+    } MY_STRUCT5;
+    typedef struct {
+    string myField_6_0;
+    string myField_6_1;
+    string myField_6_2;
+    } MY_STRUCT6;
+    typedef struct {
+    string myField_7_0;
+    string myField_7_1;
+    string myField_7_2;
+    } MY_STRUCT7;
+    typedef struct {
+    string myField_8_0;
+    string myField_8_1;
+    string myField_8_2;
+    } MY_STRUCT8;
+    typedef struct {
+    string myField_9_0;
+    string myField_9_1;
+    string myField_9_2;
+    } MY_STRUCT9;
+    typedef struct {
+    string myField_10_0;
+    string myField_10_1;
+    string myField_10_2;
+    } MY_STRUCT10;
+    typedef struct {
+    string myField_11_0;
+    string myField_11_1;
+    string myField_11_2;
+    } MY_STRUCT11;
+    typedef struct {
+    string myField_12_0;
+    string myField_12_1;
+    string myField_12_2;
+    } MY_STRUCT12;
+    typedef struct {
+    string myField_13_0;
+    string myField_13_1;
+    string myField_13_2;
+    } MY_STRUCT13;
+    typedef struct {
+    string myField_14_0;
+    string myField_14_1;
+    string myField_14_2;
+    } MY_STRUCT14;
+    typedef struct {
+    string myField_15_0;
+    string myField_15_1;
+    string myField_15_2;
+    } MY_STRUCT15;
+    typedef struct {
+    string myField_16_0;
+    string myField_16_1;
+    string myField_16_2;
+    } MY_STRUCT16;
+    typedef struct {
+    string myField_17_0;
+    string myField_17_1;
+    string myField_17_2;
+    } MY_STRUCT17;
+    typedef struct {
+    string myField_18_0;
+    string myField_18_1;
+    string myField_18_2;
+    } MY_STRUCT18;
+    typedef struct {
+    string myField_19_0;
+    string myField_19_1;
+    string myField_19_2;
+    } MY_STRUCT19;
+    typedef struct {
+    string myField_20_0;
+    string myField_20_1;
+    string myField_20_2;
+    } MY_STRUCT20;
+    typedef struct {
+    string myField_21_0;
+    string myField_21_1;
+    string myField_21_2;
+    } MY_STRUCT21;
+    typedef struct {
+    string myField_22_0;
+    string myField_22_1;
+    string myField_22_2;
+    } MY_STRUCT22;
+    typedef struct {
+    string myField_23_0;
+    string myField_23_1;
+    string myField_23_2;
+    } MY_STRUCT23;
+    typedef struct {
+    string myField_24_0;
+    string myField_24_1;
+    string myField_24_2;
+    } MY_STRUCT24;
+    typedef struct {
+    string myField_25_0;
+    string myField_25_1;
+    string myField_25_2;
+    } MY_STRUCT25;
+    typedef struct {
+    string myField_26_0;
+    string myField_26_1;
+    string myField_26_2;
+    } MY_STRUCT26;
+    typedef struct {
+    string myField_27_0;
+    string myField_27_1;
+    string myField_27_2;
+    } MY_STRUCT27;
+    typedef struct {
+    string myField_28_0;
+    string myField_28_1;
+    string myField_28_2;
+    } MY_STRUCT28;
+    typedef struct {
+    string myField_29_0;
+    string myField_29_1;
+    string myField_29_2;
+    } MY_STRUCT29;
+    typedef struct {
+    string myField_30_0;
+    string myField_30_1;
+    string myField_30_2;
+    } MY_STRUCT30;
+    typedef struct {
+    string myField_31_0;
+    string myField_31_1;
+    string myField_31_2;
+    } MY_STRUCT31;
+    typedef struct {
+    string myField_32_0;
+    string myField_32_1;
+    string myField_32_2;
+    } MY_STRUCT32;
+    typedef struct {
+    string myField_33_0;
+    string myField_33_1;
+    string myField_33_2;
+    } MY_STRUCT33;
+    typedef struct {
+    string myField_34_0;
+    string myField_34_1;
+    string myField_34_2;
+    } MY_STRUCT34;
+    typedef struct {
+    string myField_35_0;
+    string myField_35_1;
+    string myField_35_2;
+    } MY_STRUCT35;
+    typedef struct {
+    string myField_36_0;
+    string myField_36_1;
+    string myField_36_2;
+    } MY_STRUCT36;
+    typedef struct {
+    string myField_37_0;
+    string myField_37_1;
+    string myField_37_2;
+    } MY_STRUCT37;
+    typedef struct {
+    string myField_38_0;
+    string myField_38_1;
+    string myField_38_2;
+    } MY_STRUCT38;
+    typedef struct {
+    string myField_39_0;
+    string myField_39_1;
+    string myField_39_2;
+    } MY_STRUCT39;
+    typedef struct {
+    string myField_40_0;
+    string myField_40_1;
+    string myField_40_2;
+    } MY_STRUCT40;
+    typedef struct {
+    string myField_41_0;
+    string myField_41_1;
+    string myField_41_2;
+    } MY_STRUCT41;
+    typedef struct {
+    string myField_42_0;
+    string myField_42_1;
+    string myField_42_2;
+    } MY_STRUCT42;
+    typedef struct {
+    string myField_43_0;
+    string myField_43_1;
+    string myField_43_2;
+    } MY_STRUCT43;
+    typedef struct {
+    string myField_44_0;
+    string myField_44_1;
+    string myField_44_2;
+    } MY_STRUCT44;
+    typedef struct {
+    string myField_45_0;
+    string myField_45_1;
+    string myField_45_2;
+    } MY_STRUCT45;
+    typedef struct {
+    string myField_46_0;
+    string myField_46_1;
+    string myField_46_2;
+    } MY_STRUCT46;
+    typedef struct {
+    string myField_47_0;
+    string myField_47_1;
+    string myField_47_2;
+    } MY_STRUCT47;
+    typedef struct {
+    string myField_48_0;
+    string myField_48_1;
+    string myField_48_2;
+    } MY_STRUCT48;
+    typedef struct {
+    string myField_49_0;
+    string myField_49_1;
+    string myField_49_2;
+    } MY_STRUCT49;
+    typedef struct {
+    string myField_50_0;
+    string myField_50_1;
+    string myField_50_2;
+    } MY_STRUCT50;
+    typedef struct {
+    string myField_51_0;
+    string myField_51_1;
+    string myField_51_2;
+    } MY_STRUCT51;
+    typedef struct {
+    string myField_52_0;
+    string myField_52_1;
+    string myField_52_2;
+    } MY_STRUCT52;
+    typedef struct {
+    string myField_53_0;
+    string myField_53_1;
+    string myField_53_2;
+    } MY_STRUCT53;
+    typedef struct {
+    string myField_54_0;
+    string myField_54_1;
+    string myField_54_2;
+    } MY_STRUCT54;
+    typedef struct {
+    string myField_55_0;
+    string myField_55_1;
+    string myField_55_2;
+    } MY_STRUCT55;
+    typedef struct {
+    string myField_56_0;
+    string myField_56_1;
+    string myField_56_2;
+    } MY_STRUCT56;
+    typedef struct {
+    string myField_57_0;
+    string myField_57_1;
+    string myField_57_2;
+    } MY_STRUCT57;
+    typedef struct {
+    string myField_58_0;
+    string myField_58_1;
+    string myField_58_2;
+    } MY_STRUCT58;
+    typedef struct {
+    string myField_59_0;
+    string myField_59_1;
+    string myField_59_2;
+    } MY_STRUCT59;
+    typedef struct {
+    string myField_60_0;
+    string myField_60_1;
+    string myField_60_2;
+    } MY_STRUCT60;
+    typedef struct {
+    string myField_61_0;
+    string myField_61_1;
+    string myField_61_2;
+    } MY_STRUCT61;
+    typedef struct {
+    string myField_62_0;
+    string myField_62_1;
+    string myField_62_2;
+    } MY_STRUCT62;
+    typedef struct {
+    string myField_63_0;
+    string myField_63_1;
+    string myField_63_2;
+    } MY_STRUCT63;
+    typedef struct {
+    string myField_64_0;
+    string myField_64_1;
+    string myField_64_2;
+    } MY_STRUCT64;
+    typedef struct {
+    string myField_65_0;
+    string myField_65_1;
+    string myField_65_2;
+    } MY_STRUCT65;
+    typedef struct {
+    string myField_66_0;
+    string myField_66_1;
+    string myField_66_2;
+    } MY_STRUCT66;
+    typedef struct {
+    string myField_67_0;
+    string myField_67_1;
+    string myField_67_2;
+    } MY_STRUCT67;
+    typedef struct {
+    string myField_68_0;
+    string myField_68_1;
+    string myField_68_2;
+    } MY_STRUCT68;
+    typedef struct {
+    string myField_69_0;
+    string myField_69_1;
+    string myField_69_2;
+    } MY_STRUCT69;
+    typedef struct {
+    string myField_70_0;
+    string myField_70_1;
+    string myField_70_2;
+    } MY_STRUCT70;
+    typedef struct {
+    string myField_71_0;
+    string myField_71_1;
+    string myField_71_2;
+    } MY_STRUCT71;
+    typedef struct {
+    string myField_72_0;
+    string myField_72_1;
+    string myField_72_2;
+    } MY_STRUCT72;
+    typedef struct {
+    string myField_73_0;
+    string myField_73_1;
+    string myField_73_2;
+    } MY_STRUCT73;
+    typedef struct {
+    string myField_74_0;
+    string myField_74_1;
+    string myField_74_2;
+    } MY_STRUCT74;
+    typedef struct {
+    string myField_75_0;
+    string myField_75_1;
+    string myField_75_2;
+    } MY_STRUCT75;
+    typedef struct {
+    string myField_76_0;
+    string myField_76_1;
+    string myField_76_2;
+    } MY_STRUCT76;
+    typedef struct {
+    string myField_77_0;
+    string myField_77_1;
+    string myField_77_2;
+    } MY_STRUCT77;
+    typedef struct {
+    string myField_78_0;
+    string myField_78_1;
+    string myField_78_2;
+    } MY_STRUCT78;
+    typedef struct {
+    string myField_79_0;
+    string myField_79_1;
+    string myField_79_2;
+    } MY_STRUCT79;
+    typedef struct {
+    string myField_80_0;
+    string myField_80_1;
+    string myField_80_2;
+    } MY_STRUCT80;
+    typedef struct {
+    string myField_81_0;
+    string myField_81_1;
+    string myField_81_2;
+    } MY_STRUCT81;
+    typedef struct {
+    string myField_82_0;
+    string myField_82_1;
+    string myField_82_2;
+    } MY_STRUCT82;
+    typedef struct {
+    string myField_83_0;
+    string myField_83_1;
+    string myField_83_2;
+    } MY_STRUCT83;
+    typedef struct {
+    string myField_84_0;
+    string myField_84_1;
+    string myField_84_2;
+    } MY_STRUCT84;
+    typedef struct {
+    string myField_85_0;
+    string myField_85_1;
+    string myField_85_2;
+    } MY_STRUCT85;
+    typedef struct {
+    string myField_86_0;
+    string myField_86_1;
+    string myField_86_2;
+    } MY_STRUCT86;
+    typedef struct {
+    string myField_87_0;
+    string myField_87_1;
+    string myField_87_2;
+    } MY_STRUCT87;
+    typedef struct {
+    string myField_88_0;
+    string myField_88_1;
+    string myField_88_2;
+    } MY_STRUCT88;
+    typedef struct {
+    string myField_89_0;
+    string myField_89_1;
+    string myField_89_2;
+    } MY_STRUCT89;
+    typedef struct {
+    string myField_90_0;
+    string myField_90_1;
+    string myField_90_2;
+    } MY_STRUCT90;
+    typedef struct {
+    string myField_91_0;
+    string myField_91_1;
+    string myField_91_2;
+    } MY_STRUCT91;
+    typedef struct {
+    string myField_92_0;
+    string myField_92_1;
+    string myField_92_2;
+    } MY_STRUCT92;
+    typedef struct {
+    string myField_93_0;
+    string myField_93_1;
+    string myField_93_2;
+    } MY_STRUCT93;
+    typedef struct {
+    string myField_94_0;
+    string myField_94_1;
+    string myField_94_2;
+    } MY_STRUCT94;
+    typedef struct {
+    string myField_95_0;
+    string myField_95_1;
+    string myField_95_2;
+    } MY_STRUCT95;
+    typedef struct {
+    string myField_96_0;
+    string myField_96_1;
+    string myField_96_2;
+    } MY_STRUCT96;
+    typedef struct {
+    string myField_97_0;
+    string myField_97_1;
+    string myField_97_2;
+    } MY_STRUCT97;
+    typedef struct {
+    string myField_98_0;
+    string myField_98_1;
+    string myField_98_2;
+    } MY_STRUCT98;
+    typedef struct {
+    string myField_99_0;
+    string myField_99_1;
+    string myField_99_2;
+    } MY_STRUCT99;
+    typedef struct {
+    string myField_100_0;
+    string myField_100_1;
+    string myField_100_2;
+    } MY_STRUCT100;
+    typedef struct {
+    string myField_101_0;
+    string myField_101_1;
+    string myField_101_2;
+    } MY_STRUCT101;
+    typedef struct {
+    string myField_102_0;
+    string myField_102_1;
+    string myField_102_2;
+    } MY_STRUCT102;
+    typedef struct {
+    string myField_103_0;
+    string myField_103_1;
+    string myField_103_2;
+    } MY_STRUCT103;
+    typedef struct {
+    string myField_104_0;
+    string myField_104_1;
+    string myField_104_2;
+    } MY_STRUCT104;
+    typedef struct {
+    string myField_105_0;
+    string myField_105_1;
+    string myField_105_2;
+    } MY_STRUCT105;
+    typedef struct {
+    string myField_106_0;
+    string myField_106_1;
+    string myField_106_2;
+    } MY_STRUCT106;
+    typedef struct {
+    string myField_107_0;
+    string myField_107_1;
+    string myField_107_2;
+    } MY_STRUCT107;
+    typedef struct {
+    string myField_108_0;
+    string myField_108_1;
+    string myField_108_2;
+    } MY_STRUCT108;
+    typedef struct {
+    string myField_109_0;
+    string myField_109_1;
+    string myField_109_2;
+    } MY_STRUCT109;
+    typedef struct {
+    string myField_110_0;
+    string myField_110_1;
+    string myField_110_2;
+    } MY_STRUCT110;
+    typedef struct {
+    string myField_111_0;
+    string myField_111_1;
+    string myField_111_2;
+    } MY_STRUCT111;
+    typedef struct {
+    string myField_112_0;
+    string myField_112_1;
+    string myField_112_2;
+    } MY_STRUCT112;
+    typedef struct {
+    string myField_113_0;
+    string myField_113_1;
+    string myField_113_2;
+    } MY_STRUCT113;
+    typedef struct {
+    string myField_114_0;
+    string myField_114_1;
+    string myField_114_2;
+    } MY_STRUCT114;
+    typedef struct {
+    string myField_115_0;
+    string myField_115_1;
+    string myField_115_2;
+    } MY_STRUCT115;
+    typedef struct {
+    string myField_116_0;
+    string myField_116_1;
+    string myField_116_2;
+    } MY_STRUCT116;
+    typedef struct {
+    string myField_117_0;
+    string myField_117_1;
+    string myField_117_2;
+    } MY_STRUCT117;
+    typedef struct {
+    string myField_118_0;
+    string myField_118_1;
+    string myField_118_2;
+    } MY_STRUCT118;
+    typedef struct {
+    string myField_119_0;
+    string myField_119_1;
+    string myField_119_2;
+    } MY_STRUCT119;
+    typedef struct {
+    string myField_120_0;
+    string myField_120_1;
+    string myField_120_2;
+    } MY_STRUCT120;
+    typedef struct {
+    string myField_121_0;
+    string myField_121_1;
+    string myField_121_2;
+    } MY_STRUCT121;
+    typedef struct {
+    string myField_122_0;
+    string myField_122_1;
+    string myField_122_2;
+    } MY_STRUCT122;
+    typedef struct {
+    string myField_123_0;
+    string myField_123_1;
+    string myField_123_2;
+    } MY_STRUCT123;
+    typedef struct {
+    string myField_124_0;
+    string myField_124_1;
+    string myField_124_2;
+    } MY_STRUCT124;
+    typedef struct {
+    string myField_125_0;
+    string myField_125_1;
+    string myField_125_2;
+    } MY_STRUCT125;
+    typedef struct {
+    string myField_126_0;
+    string myField_126_1;
+    string myField_126_2;
+    } MY_STRUCT126;
+    typedef struct {
+    string myField_127_0;
+    string myField_127_1;
+    string myField_127_2;
+    } MY_STRUCT127;
+
+
 !
+
+
+void CreateManyTypeDefs() {
+	for (int i = 0; i < 128; i++) {
+		EditorInsertText("    typedef struct {\n");
+		for (int j = 0; j < 3; j++) {
+			EditorInsertText("    string myField_" + i + "_" + j + ";\n");
+		}
+		EditorInsertText("    } MY_STRUCT" + i + ";\n");
+	}
+}
+
+void CreateManyVariables() {
+	for (int i = 0; i < 300; i++) {
+		EditorInsertText("    string i" + i + ";\n");
+	}
+}
 
 /*
  * This is a huge comment with a lot of text in it.
@@ -122,11 +781,313 @@ static int _localVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLong
  * This is a huge comment with a lot of text in it.
  */
 void veryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodNameveryLongMethodName() {
+    string i0;
+    string i1;
+    string v2;
+    string v3;
+    string v4;
+    string v5;
+    string v6;
+    string v7;
+    string v8;
+    string v9;
+    string v10;
+    string v11;
+    string v12;
+    string v13;
+    string v14;
+    string v15;
+    string v16;
+    string v17;
+    string v18;
+    string v19;
+    string v20;
+    string v21;
+    string v22;
+    string v23;
+    string v24;
+    string v25;
+    string v26;
+    string v27;
+    string v28;
+    string v29;
+    string v30;
+    string v31;
+    string v32;
+    string v33;
+    string v34;
+    string v35;
+    string v36;
+    string v37;
+    string v38;
+    string v39;
+    string v40;
+    string v41;
+    string v42;
+    string v43;
+    string v44;
+    string v45;
+    string v46;
+    string v47;
+    string v48;
+    string v49;
+    string v50;
+    string v51;
+    string v52;
+    string v53;
+    string v54;
+    string v55;
+    string v56;
+    string v57;
+    string v58;
+    string v59;
+    string v60;
+    string v61;
+    string v62;
+    string v63;
+    string v64;
+    string v65;
+    string v66;
+    string v67;
+    string v68;
+    string v69;
+    string v70;
+    string v71;
+    string v72;
+    string v73;
+    string v74;
+    string v75;
+    string v76;
+    string v77;
+    string v78;
+    string v79;
+    string v80;
+    string v81;
+    string v82;
+    string v83;
+    string v84;
+    string v85;
+    string v86;
+    string v87;
+    string v88;
+    string v89;
+    string v90;
+    string v91;
+    string v92;
+    string v93;
+    string v94;
+    string v95;
+    string v96;
+    string v97;
+    string v98;
+    string v99;
+    string v100;
+    string v101;
+    string v102;
+    string v103;
+    string v104;
+    string v105;
+    string v106;
+    string v107;
+    string v108;
+    string v109;
+    string v110;
+    string v111;
+    string v112;
+    string v113;
+    string v114;
+    string v115;
+    string v116;
+    string v117;
+    string v118;
+    string v119;
+    string v120;
+    string v121;
+    string v122;
+    string v123;
+    string v124;
+    string v125;
+    string v126;
+    string v127;
+    string v128;
+    string v129;
+    string v130;
+    string v131;
+    string v132;
+    string v133;
+    string v134;
+    string v135;
+    string v136;
+    string v137;
+    string v138;
+    string v139;
+    string v140;
+    string v141;
+    string v142;
+    string v143;
+    string v144;
+    string v145;
+    string v146;
+    string v147;
+    string v148;
+    string v149;
+    string v150;
+    string v151;
+    string v152;
+    string v153;
+    string v154;
+    string v155;
+    string v156;
+    string v157;
+    string v158;
+    string v159;
+    string v160;
+    string v161;
+    string v162;
+    string v163;
+    string v164;
+    string v165;
+    string v166;
+    string v167;
+    string v168;
+    string v169;
+    string v170;
+    string v171;
+    string v172;
+    string v173;
+    string v174;
+    string v175;
+    string v176;
+    string v177;
+    string v178;
+    string v179;
+    string v180;
+    string v181;
+    string v182;
+    string v183;
+    string v184;
+    string v185;
+    string v186;
+    string v187;
+    string v188;
+    string v189;
+    string v190;
+    string v191;
+    string v192;
+    string v193;
+    string v194;
+    string v195;
+    string v196;
+    string v197;
+    string v198;
+    string v199;
+    string v200;
+    string v201;
+    string v202;
+    string v203;
+    string v204;
+    string v205;
+    string v206;
+    string v207;
+    string v208;
+    string v209;
+    string v210;
+    string v211;
+    string v212;
+    string v213;
+    string v214;
+    string v215;
+    string v216;
+    string v217;
+    string v218;
+    string v219;
+    string v220;
+    string v221;
+    string v222;
+    string v223;
+    string v224;
+    string v225;
+    string v226;
+    string v227;
+    string v228;
+    string v229;
+    string v230;
+    string v231;
+    string v232;
+    string v233;
+    string v234;
+    string v235;
+    string v236;
+    string v237;
+    string v238;
+    string v239;
+    string v240;
+    string v241;
+    string v242;
+    string v243;
+    string v244;
+    string v245;
+    string v246;
+    string v247;
+    string v248;
+    string v249;
+    string v250;
+    string v251;
+    string v252;
+    string v253;
+    string v254;
+    string v255;
+    string v256;
+    string v257;
+    string v258;
+    string v259;
+    string v260;
+    string v261;
+    string v262;
+    string v263;
+    string v264;
+    string v265;
+    string v266;
+    string v267;
+    string v268;
+    string v269;
+    string v270;
+    string v271;
+    string v272;
+    string v273;
+    string v274;
+    string v275;
+    string v276;
+    string v277;
+    string v278;
+    string v279;
+    string v280;
+    string v281;
+    string v282;
+    string v283;
+    string v284;
+    string v285;
+    string v286;
+    string v287;
+    string v288;
+    string v289;
+    string v290;
+    string v291;
+    string v292;
+    string v293;
+    string v294;
+    string v295;
+    string v296;
+    string v297;
+    string v298;
+    string v299;
 	LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_STRUCT v1;
 	int longlonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableNamelonglonglongVariableName;
 	string[] array;
 	int longlonglonglonglonglonglonglonglonglongV;
 	int result;
+	MY_STRUCT127 s127 = new MY_STRUCT127();
+
 	_localVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongNamelocalVariableWithAVeryVeryLongLongName = 1;
 	v1 = new LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_LONG_LONG_TYPE_IDENTIFIER_STRUCT();
 	v1.long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_long_fieldName = 637428642;

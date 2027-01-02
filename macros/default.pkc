@@ -53,12 +53,11 @@ static void ReadSearchEnginesFromConfigFile() {
 		}
 	}
 	if (size(_searchEngines) == 0) {
-		return;
+		_searchEngines = [
+			new SEARCH_ENGINE(se_name: "Google", se_command: "https://www.google.com/search?q=$1"),
+			new SEARCH_ENGINE(se_name: "Bing", se_command: "https://www.bing.com/search?q=$1")
+		];
 	}
-	_searchEngines = [
-		new SEARCH_ENGINE(se_name: "Google", se_command: "https://www.google.com/search?q=$1"),
-		new SEARCH_ENGINE(se_name: "Bing", se_command: "https://www.bing.com/search?q=$1")
-	];
 }
 
 static string ReadFileAsString(string filename) {
@@ -87,7 +86,7 @@ static SEARCH_ENGINE FindSearchEngineNamed(string engine) {
 }
 
 void SearchOnInternet() {
-	string defaultEngine = "Bing";
+	string defaultEngine = GetDefaultSearchEngine();
 	string identifier = EditorGetIdentifierNearCaret();
 	if (identifier == null) {
 		ShowInfoMessage("No current identifier.");

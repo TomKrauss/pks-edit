@@ -44,13 +44,13 @@ static void log_levelMessageArgs(LOG_LEVEL logLevel, LPSTR fmt, va_list ap) {
 	} else if (logLevel == DEBUG_ERR) {
 		pszLevel = "ERROR";
 	}
-    vsprintf_s((LPSTR)buf, sizeof buf, (LPSTR)fmt,(LPSTR)ap);
+    vsnprintf((LPSTR)buf, sizeof buf, (LPSTR)fmt,(LPSTR)ap);
 	time_t rawtime;
 	rawtime = time(NULL);
 	struct tm* tm_info;
 	tm_info = localtime(&rawtime);
 	strftime(szTime, 26, "%Y-%m-%d %H:%M:%S", tm_info);
-	sprintf_s(bufTotal, sizeof bufTotal, "%s:%s:%s:%s\n", szAppName, pszLevel, szTime, buf);
+	snprintf(bufTotal, sizeof bufTotal, "%s:%s:%s:%s\n", szAppName, pszLevel, szTime, buf);
 	if (_pksEditLogfile == NULL && _pksSysFolder != NULL) {
 		char szLogFilename[1024];
 		szLogFilename[0] = 0;

@@ -117,7 +117,7 @@ static int error_openConfigurableAlert(int buttons, LPSTR fmt, va_list ap)
 {   char szBuf[1024];
 
 	// 1024 == maximum result size for wvsprintf
-    vsprintf_s(szBuf, sizeof szBuf, (LPSTR)fmt, ap);
+    vsnprintf(szBuf, sizeof szBuf, (LPSTR)fmt, ap);
 	int ret = error_displayAlertBoxWithOptions(buttons, szBuf);
 	return ret;
 }
@@ -196,7 +196,7 @@ void error_displayErrorToast(const char* fmt, va_list ap) {
 		return;
 	}
 	if (ap) {
-		vsprintf_s(szBuf, sizeof szBuf, bShowToast ? fmt : fmt + 1, ap);
+		vsnprintf(szBuf, sizeof szBuf, bShowToast ? fmt : fmt + 1, ap);
 	} else {
 		strmaxcpy(szBuf, fmt, sizeof szBuf);
 	}

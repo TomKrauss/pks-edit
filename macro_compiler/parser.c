@@ -4792,6 +4792,10 @@ static void destroy_bytecodeBuffer(int nStart) {
 static void init_header() {
 	init_bytecodeBuffer(-1);
 	_compilerConfiguration->cb_numberOfDependencies = (int)arraylist_size(_compilerConfiguration->cb_dependencies);
+	if (_typeNames != NULL) {
+		hashmap_destroySet(_typeNames);
+		_typeNames = 0;
+	}
 }
 
 static void init_native() {

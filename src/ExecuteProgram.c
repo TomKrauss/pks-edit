@@ -114,7 +114,7 @@ int EdExecute(long flags, LPSTR cmdline, LPSTR lpWorkingDirectory, LPSTR errfile
 			lstrcpy(outfile, errfile);
 		}
 		const char* pszInvoker = execute_determineCommandShellCommand(cmdline);
-		sprintf_s(szTemp, sizeof szTemp, pszInvoker, cmdline);
+		snprintf(szTemp, sizeof szTemp, pszInvoker, cmdline);
 		cmdline = szTemp;
 		dwCreationFlags = CREATE_NO_WINDOW;
 	}

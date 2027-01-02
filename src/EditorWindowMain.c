@@ -364,7 +364,7 @@ int ww_setwindowtitle(WINFO *wp, BOOL bRepaint) {
 		strcpy(buf, fp->title);
 	} else {
 		char* pName = ft_visibleName(fp);
-		sprintf_s(buf, sizeof buf, "#%d %s", nr, (LPSTR)pName);
+		snprintf(buf, sizeof buf, "#%d %s", nr, (LPSTR)pName);
 		if (ft_isFileModified(fp)) {
 			memmove(buf + 2, buf, sizeof buf - 2);
 			buf[0] = '*';

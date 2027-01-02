@@ -1108,7 +1108,7 @@ int EdPrint(PRINT_FLAGS what, const char* fname) {
 	_currentPrintScope.nlines = 
 		ln_cnt(_currentPrintScope.lp,_currentPrintScope.lplast);
 	if (what == PRT_CURRBLK) {
-		sprintf_s(message, sizeof message, "%s-selection", string_getBaseFilename(ft_visibleName(fp)));
+		snprintf(message, sizeof message, "%s-selection", string_getBaseFilename(ft_visibleName(fp)));
 	} else {
 		char* pBasename = string_getBaseFilename(ft_visibleName(fp));
 		strcpy(message, pBasename);

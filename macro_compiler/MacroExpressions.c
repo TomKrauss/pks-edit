@@ -24,6 +24,7 @@
 #include "stringutil.h"
 #include "symbols.h"
 #include "errordialogs.h"
+#include "documentmodel.h"
 
 extern long long number(char* s);
 
@@ -653,6 +654,12 @@ void interpreter_evaluateBinaryExpression(EXECUTION_CONTEXT* pContext, COM_BINOP
 		const char* pszP2 = p2 ? p2 : "null";
 		size_t l1 = strlen(pszP1);
 		size_t total = l1 + strlen(pszP2)+1;
+		if (total < LINEBUFSIZE) {
+			strcpy(_linebuf, pszP1);
+			strcpy(_linebuf + l1, pszP2);
+			interpreter_pushValueOntoStack(pContext, interpreter_allocateString(pContext, _linebuf));
+			return;
+		}
 		char* pszTemp = malloc(total);
 		if (!pszTemp) {
 			interpreter_raiseError("+ operation on strings: result to large");

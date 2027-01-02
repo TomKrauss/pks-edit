@@ -417,7 +417,7 @@ typedef struct tagCOM_ASSIGN {
 typedef struct tagCOM_DEFINE_SYMBOL {
 	unsigned char 	typ;			// Used with bytecdes C_DEFINE_PARAMETER or C_DEFINE_VARIABLE
 	unsigned char 	vartype;		// variable type
-	unsigned char	heapIndex;		// For non-global vars - the offset into the heap / the slot in the heap.
+	unsigned short	heapIndex;		// For non-global vars - the offset into the heap / the slot in the heap.
 	unsigned short	value;			// for array type variables the size of the array for parameters the index of the parameter or index for C_ASSIGN_SLOT
 	unsigned short 	size;			// size of total structure
 	unsigned char	name[1];		// variable name
